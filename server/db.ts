@@ -4,14 +4,20 @@ import path from 'node:path';
 import { BUILTIN_THEMES, DEFAULT_DATABASE, type DatabaseState } from './defaultData.ts';
 import type { Category, DeliveryZone, Product, ThemePreset } from '../src/types/store.ts';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const DATA_DIR = IS_SERVERLESS ? path.resolve('/tmp', 'data') : path.resolve(process.cwd(), 'data');
 const DB_PATH = path.resolve(DATA_DIR, 'store.json');
+const ROOT_SEED_PATH = path.resolve(process.cwd(), 'data/store.json');
 
 let state: DatabaseState | null = null;
 
 function ensureDir() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+  } catch {
+    // Read-only filesystem fallback
   }
 }
 
@@ -22,9 +28,10 @@ function cloneDefault(): DatabaseState {
 export function loadDb(): DatabaseState {
   if (state) return state;
   ensureDir();
-  if (fs.existsSync(DB_PATH)) {
+  const fileToRead = fs.existsSync(DB_PATH) ? DB_PATH : fs.existsSync(ROOT_SEED_PATH) ? ROOT_SEED_PATH : null;
+  if (fileToRead) {
     try {
-      const raw = fs.readFileSync(DB_PATH, 'utf8');
+      const raw = fs.readFileSync(fileToRead, 'utf8');
       const parsed = JSON.parse(raw) as Partial<DatabaseState>;
       const fallback = cloneDefault();
 
@@ -161,10 +168,15 @@ export function loadDb(): DatabaseState {
 
 export function saveDb(next: DatabaseState): void {
   state = next;
-  ensureDir();
-  const tmpPath = path.resolve(DATA_DIR, `store.${process.pid}.${Date.now()}.tmp`);
-  fs.writeFileSync(tmpPath, JSON.stringify(next, null, 2), 'utf8');
-  fs.renameSync(tmpPath, DB_PATH);
+  try {
+    ensureDir();
+    const tmpPath = path.resolve(DATA_DIR, `store.${process.pid}.${Date.now()}.tmp`);
+    fs.writeFileSync(tmpPath, JSON.stringify(next, null, 2), 'utf8');
+    fs.renameSync(tmpPath, DB_PATH);
+  } catch (err) {
+    // In read-only serverless lambdas, mutations are preserved in memory
+    console.warn('Filesystem write notice (state maintained in memory):', err);
+  }
 }
 
 // --- Password & Session Security ---
