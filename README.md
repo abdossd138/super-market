@@ -32,15 +32,19 @@ git push -u origin main
 
 ### 2️⃣ النشر على Vercel بضغطة زر واحدة (One-Click Vercel Deploy)
 
-المشروع مزود بملف `vercel.json` وملف `api/index.ts` لمعالجة الـ API تلقائياً بدون أي تعديل إضافي:
+المشروع مزود بملف `vercel.json` وحزمة `api/index.js` المجهزة لتعمل كـ Serverless Functions متوافقة 100%:
 
 1. افتح حسابك على [Vercel](https://vercel.com).
 2. اضغط على **"Add New Project"** ثم اختر مستودعك من GitHub.
-3. في قسم **Environment Variables** (المتغيرات البيئية)، أضف:
-   - `GEMINI_API_KEY`: مفتاح الـ API الخاص بـ Google Gemini (لتشغيل مساعد الذكاء الاصطناعي زيزو).
-   - *(اختياري)* `ADMIN_PASSCODE`: كلمة المرور الخاصة بلوحة التحكم `/admin`.
+3. في قسم **Environment Variables** (المتغيرات البيئية):
+   - `GEMINI_API_KEY`: مفتاح الـ API الخاص بـ Google Gemini.
+   - *(اختياري)* `ADMIN_PASSCODE`: كلمة المرور الخاصة بلوحة التحكم (الافتراضية: `admin1234`).
 4. اضغط على **"Deploy"**.
-5. سيتولى Vercel بناء الواجهة وتشغيل وظائف الـ Serverless فوراً!
+5. سيتولى Vercel بناء الموقع وربط الـ API تلقائياً!
+
+🔑 **دخول لوحة التحكم على Vercel**:
+- ادخل على الرابط: `https://your-domain.vercel.app/admin` أو اضغط زر "دخول الإدارة" أسفل الصفحة.
+- اكتب كلمة المرور: **`admin1234`** (أو كلمة المرور التي عينتها في `ADMIN_PASSCODE`).
 
 ---
 

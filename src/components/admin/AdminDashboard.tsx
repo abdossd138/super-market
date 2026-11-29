@@ -28,6 +28,7 @@ import type {
   OrderStatus,
   Product,
   PromoCode,
+  PublicStorePayload,
   StoreSettings,
 } from '../../types/store';
 import { BUILTIN_PRODUCT_IMAGES, buildWhatsAppUrl, getPaymentLabel } from '../../utils/whatsapp';
@@ -37,6 +38,7 @@ import { DesignStudioTab } from './DesignStudioTab';
 
 interface AdminDashboardProps {
   authToken: string;
+  initialData?: PublicStorePayload | null;
   onLogout: () => void;
   onBackToStore: () => void;
   onStoreUpdated: () => void;
@@ -64,6 +66,7 @@ const NAV_ITEMS: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[]
 
 export function AdminDashboard({
   authToken,
+  initialData,
   onLogout,
   onBackToStore,
   onStoreUpdated,
@@ -71,8 +74,22 @@ export function AdminDashboard({
 }: AdminDashboardProps) {
   const [tab, setTab] = useState<AdminTab>('orders');
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [data, setData] = useState<AdminDashboardPayload | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<AdminDashboardPayload | null>(() => {
+    if (initialData) {
+      return {
+        settings: initialData.settings,
+        themes: initialData.themes,
+        categories: initialData.categories,
+        products: initialData.products,
+        deliveryZones: initialData.deliveryZones,
+        promoCodes: [],
+        orders: [],
+        envPasscodeActive: false,
+      };
+    }
+    return null;
+  });
+  const [loading, setLoading] = useState(!initialData);
   const [toast, setToast] = useState('');
 
   const designSaveRef = useRef<(() => Promise<void>) | null>(null);

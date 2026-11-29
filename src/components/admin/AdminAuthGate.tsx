@@ -30,20 +30,32 @@ export function AdminAuthGate({
     setLoading(true);
     try {
       const endpoint = needsSetup ? '/api/admin/setup' : '/api/admin/login';
-      const res = await fetch(endpoint, {
+      let res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode: passcode.trim() }),
       });
-      const data = await res.json();
+      // If setup returned 409 or login returned 400, automatically try opposite endpoint
+      if (!res.ok && (res.status === 409 || res.status === 400)) {
+        const altEndpoint = needsSetup ? '/api/admin/login' : '/api/admin/setup';
+        const altRes = await fetch(altEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ passcode: passcode.trim() }),
+        });
+        if (altRes.ok) {
+          res = altRes;
+        }
+      }
+      const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.token) {
-        setError(data.error || 'تعذر تسجيل الدخول.');
+        setError(data.error || 'تعذر تسجيل الدخول. كلمة المرور الافتراضية هي admin1234');
       } else {
         setPasscode('');
         onAuthenticated(data.token);
       }
     } catch {
-      setError('حدث خطأ في الاتصال بالسيرفر.');
+      setError('حدث خطأ في الاتصال بالسيرفر. يرجى المحاولة مرة أخرى.');
     } finally {
       setLoading(false);
     }
@@ -143,6 +155,9 @@ export function AdminAuthGate({
                   {showPasscode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
+              <p className="text-[11px] text-slate-400 leading-normal">
+                كلمة المرور الافتراضية: <span className="font-mono text-[#C8FF00] font-bold">admin1234</span>
+              </p>
             </div>
 
             <motion.button

@@ -55,14 +55,20 @@ function AppContent() {
   const checkAdminStatus = useCallback(async (token: string | null) => {
     setCheckingAdmin(true);
     try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4000);
       const res = await fetch('/api/admin/status', {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (res.ok) {
-        const json = await res.json();
-        setNeedsAdminSetup(Boolean(json.needsSetup));
-        if (!json.authenticated) {
-          setAdminToken(null);
+        signal: controller.signal,
+      }).catch(() => null);
+      clearTimeout(timer);
+      if (res && res.ok) {
+        const json = await res.json().catch(() => null);
+        if (json) {
+          setNeedsAdminSetup(Boolean(json.needsSetup));
+          if (!json.authenticated && token) {
+            setAdminToken(null);
+          }
         }
       }
     } finally {
@@ -160,6 +166,7 @@ function AppContent() {
     return (
       <AdminDashboard
         authToken={adminToken}
+        initialData={storeData}
         onLogout={handleLogout}
         onBackToStore={handleExitAdmin}
         onStoreUpdated={refreshLocalFallback}
