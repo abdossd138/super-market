@@ -1,0 +1,8 @@
+{
+  "name": "Zest Market — سوبر ماركت دليفري",
+  "description": "سوبر ماركت دليفري عصري بطابع جينزي مع سلة تسوق، طلب فوري عبر واتساب، ولوحة تحكم شاملة لإدارة المنتجات والتصميمات.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

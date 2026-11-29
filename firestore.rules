@@ -1,0 +1,233 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        request.auth.token.email == 'abdo138sad@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidStoreConfig(data) {
+      return data.keys().hasAll(['storeName', 'whatsappNumber', 'currency', 'activeThemeId', 'isStoreOpen']) &&
+        data.keys().hasOnly([
+          'storeName', 'storeNameEn', 'storeLogo', 'defaultLang',
+          'announcementText', 'announcementTextEn', 'showAnnouncement',
+          'heroKicker', 'heroKickerEn', 'heroHeadline', 'heroHeadlineEn',
+          'heroSubheadline', 'heroSubheadlineEn', 'heroCtaLabel', 'heroCtaLabelEn',
+          'heroImage', 'whatsappNumber', 'currency', 'currencyEn',
+          'deliveryTimeEstimate', 'deliveryTimeEstimateEn', 'freeDeliveryThreshold',
+          'isStoreOpen', 'instagramHandle', 'tiktokHandle', 'footerNote', 'footerNoteEn',
+          'activeThemeId', 'catalogVersion'
+        ]) &&
+        data.storeName is string && data.storeName.size() >= 1 && data.storeName.size() <= 60 &&
+        data.whatsappNumber is string && data.whatsappNumber.size() >= 6 && data.whatsappNumber.size() <= 25 &&
+        data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 12 &&
+        data.activeThemeId is string && data.activeThemeId.size() >= 1 && data.activeThemeId.size() <= 60 &&
+        data.isStoreOpen is bool &&
+        (!('storeNameEn' in data) || (data.storeNameEn is string && data.storeNameEn.size() <= 60)) &&
+        (!('storeLogo' in data) || (data.storeLogo is string && data.storeLogo.size() <= 500000)) &&
+        (!('defaultLang' in data) || data.defaultLang in ['ar', 'en']) &&
+        (!('announcementText' in data) || (data.announcementText is string && data.announcementText.size() <= 160)) &&
+        (!('announcementTextEn' in data) || (data.announcementTextEn is string && data.announcementTextEn.size() <= 160)) &&
+        (!('showAnnouncement' in data) || data.showAnnouncement is bool) &&
+        (!('heroHeadline' in data) || (data.heroHeadline is string && data.heroHeadline.size() <= 140)) &&
+        (!('heroHeadlineEn' in data) || (data.heroHeadlineEn is string && data.heroHeadlineEn.size() <= 140)) &&
+        (!('freeDeliveryThreshold' in data) || (data.freeDeliveryThreshold is number && data.freeDeliveryThreshold >= 0)) &&
+        (!('catalogVersion' in data) || (data.catalogVersion is number && data.catalogVersion >= 1));
+    }
+
+    function isValidTheme(data) {
+      return data.keys().hasAll(['id', 'name', 'layoutMode', 'radiusStyle', 'glowIntensity', 'tokens']) &&
+        data.keys().hasOnly(['id', 'name', 'nameEn', 'subtitle', 'isBuiltIn', 'layoutMode', 'radiusStyle', 'glowIntensity', 'tokens']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 60 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 50 &&
+        (!('nameEn' in data) || (data.nameEn is string && data.nameEn.size() <= 50)) &&
+        (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() <= 100)) &&
+        (!('isBuiltIn' in data) || data.isBuiltIn is bool) &&
+        data.layoutMode in ['grid', 'bento', 'express'] &&
+        data.radiusStyle in ['sharp', 'modern', 'soft'] &&
+        data.glowIntensity in ['none', 'subtle', 'neon'] &&
+        data.tokens is map;
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['id', 'name', 'nameEn', 'sortOrder']) &&
+        data.keys().hasOnly(['id', 'name', 'nameEn', 'sortOrder']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 60 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 40 &&
+        data.nameEn is string && data.nameEn.size() >= 1 && data.nameEn.size() <= 40 &&
+        data.sortOrder is number;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['id', 'name', 'categoryId', 'price', 'unit', 'stock', 'image', 'inStock']) &&
+        data.keys().hasOnly([
+          'id', 'name', 'nameEn', 'brand', 'brandEn', 'categoryId', 'price', 'oldPrice',
+          'unit', 'unitEn', 'stock', 'badge', 'badgeEn',
+          'description', 'descriptionEn', 'image', 'featured', 'inStock', 'createdAt'
+        ]) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 60 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        (!('brand' in data) || (data.brand is string && data.brand.size() <= 50)) &&
+        (!('brandEn' in data) || (data.brandEn is string && data.brandEn.size() <= 50)) &&
+        data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 60 &&
+        data.price is number && data.price > 0 &&
+        (!('oldPrice' in data) || (data.oldPrice is number && data.oldPrice >= 0)) &&
+        data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 40 &&
+        data.stock is number && data.stock >= 0 &&
+        data.image is string && data.image.size() >= 1 && data.image.size() <= 900000 &&
+        (!('featured' in data) || data.featured is bool) &&
+        data.inStock is bool;
+    }
+
+    function isValidZone(data) {
+      return data.keys().hasAll(['id', 'name', 'fee', 'eta']) &&
+        data.keys().hasOnly(['id', 'name', 'nameEn', 'fee', 'eta', 'etaEn']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 60 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+        data.fee is number && data.fee >= 0 &&
+        data.eta is string && data.eta.size() >= 1 && data.eta.size() <= 40;
+    }
+
+    function isValidPromo(data) {
+      return data.keys().hasAll(['id', 'code', 'type', 'value', 'minOrder', 'active']) &&
+        data.keys().hasOnly(['id', 'code', 'type', 'value', 'minOrder', 'active']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 60 &&
+        data.code is string && data.code.size() >= 2 && data.code.size() <= 30 &&
+        data.type in ['percent', 'fixed'] &&
+        data.value is number && data.value > 0 &&
+        data.minOrder is number && data.minOrder >= 0 &&
+        data.active is bool;
+    }
+
+    function isValidOrderCreate(data) {
+      return data.keys().hasAll([
+          'id', 'orderNumber', 'customerName', 'customerPhone', 'zoneId', 'zoneName',
+          'address', 'paymentMethod', 'items', 'subtotal', 'deliveryFee', 'discount',
+          'total', 'status', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'orderNumber', 'customerName', 'customerPhone', 'zoneId', 'zoneName',
+          'address', 'notes', 'paymentMethod', 'items', 'subtotal', 'deliveryFee',
+          'discount', 'promoCode', 'total', 'status', 'createdAt'
+        ]) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 60 &&
+        data.orderNumber is string && data.orderNumber.size() >= 3 && data.orderNumber.size() <= 30 &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
+        data.customerPhone is string && data.customerPhone.size() >= 6 && data.customerPhone.size() <= 30 &&
+        data.zoneId is string && isValidId(data.zoneId) &&
+        data.zoneName is string && data.zoneName.size() >= 1 && data.zoneName.size() <= 60 &&
+        data.address is string && data.address.size() >= 3 && data.address.size() <= 250 &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+        (!('promoCode' in data) || (data.promoCode is string && data.promoCode.size() <= 30)) &&
+        data.paymentMethod in ['cash', 'instapay', 'wallet'] &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 50 &&
+        data.items[0] is map &&
+        data.subtotal is number && data.subtotal >= 0 &&
+        data.deliveryFee is number && data.deliveryFee >= 0 &&
+        data.discount is number && data.discount >= 0 &&
+        data.total is number && data.total >= 0 &&
+        data.status == 'pending' &&
+        data.createdAt == request.time;
+    }
+
+    function isValidOrderUpdate(data) {
+      return data.status in ['pending', 'preparing', 'on_the_way', 'delivered', 'cancelled'] &&
+        data.createdAt == existing().createdAt &&
+        data.orderNumber == existing().orderNumber &&
+        data.total == existing().total;
+    }
+
+    // --- Collection Match Blocks ---
+
+    match /test/connection {
+      allow get: if true;
+    }
+
+    match /admins/{uid} {
+      allow get: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(uid);
+    }
+
+    match /storeConfig/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if false;
+      allow create, update: if isAdmin() && isValidId(configId) && isValidStoreConfig(incoming());
+      allow delete: if false;
+    }
+
+    match /themes/{themeId} {
+      allow get: if isValidId(themeId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(themeId) && isValidTheme(incoming());
+      allow delete: if isAdmin() && isValidId(themeId);
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming());
+      allow delete: if isAdmin() && isValidId(categoryId);
+    }
+
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(productId) && isValidProduct(incoming());
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    match /deliveryZones/{zoneId} {
+      allow get: if isValidId(zoneId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(zoneId) && isValidZone(incoming());
+      allow delete: if isAdmin() && isValidId(zoneId);
+    }
+
+    match /promoCodes/{promoId} {
+      allow get: if isValidId(promoId);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(promoId) && isValidPromo(incoming());
+      allow delete: if isAdmin() && isValidId(promoId);
+    }
+
+    match /orders/{orderId} {
+      allow get: if isAdmin() && isValidId(orderId);
+      allow list: if isAdmin();
+      allow create: if isValidId(orderId) && isValidOrderCreate(incoming()) &&
+        exists(/databases/$(database)/documents/deliveryZones/$(incoming().zoneId));
+      allow update: if isAdmin() && isValidId(orderId) && isValidOrderUpdate(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+  }
+}

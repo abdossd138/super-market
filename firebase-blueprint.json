@@ -1,0 +1,184 @@
+{
+  "entities": {
+    "StoreConfig": {
+      "title": "StoreConfig",
+      "description": "Global storefront configuration, branding, logo, WhatsApp number, and active theme ID.",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string", "maxLength": 60 },
+        "storeNameEn": { "type": "string", "maxLength": 60 },
+        "storeLogo": { "type": "string", "maxLength": 500000 },
+        "defaultLang": { "type": "string", "enum": ["ar", "en"] },
+        "announcementText": { "type": "string", "maxLength": 160 },
+        "announcementTextEn": { "type": "string", "maxLength": 160 },
+        "showAnnouncement": { "type": "boolean" },
+        "heroKicker": { "type": "string", "maxLength": 80 },
+        "heroKickerEn": { "type": "string", "maxLength": 80 },
+        "heroHeadline": { "type": "string", "maxLength": 140 },
+        "heroHeadlineEn": { "type": "string", "maxLength": 140 },
+        "heroSubheadline": { "type": "string", "maxLength": 300 },
+        "heroSubheadlineEn": { "type": "string", "maxLength": 300 },
+        "heroCtaLabel": { "type": "string", "maxLength": 40 },
+        "heroCtaLabelEn": { "type": "string", "maxLength": 40 },
+        "heroImage": { "type": "string", "maxLength": 500000 },
+        "whatsappNumber": { "type": "string", "maxLength": 25 },
+        "currency": { "type": "string", "maxLength": 12 },
+        "currencyEn": { "type": "string", "maxLength": 12 },
+        "deliveryTimeEstimate": { "type": "string", "maxLength": 40 },
+        "deliveryTimeEstimateEn": { "type": "string", "maxLength": 40 },
+        "freeDeliveryThreshold": { "type": "number" },
+        "isStoreOpen": { "type": "boolean" },
+        "instagramHandle": { "type": "string", "maxLength": 50 },
+        "tiktokHandle": { "type": "string", "maxLength": 50 },
+        "footerNote": { "type": "string", "maxLength": 200 },
+        "footerNoteEn": { "type": "string", "maxLength": 200 },
+        "activeThemeId": { "type": "string", "maxLength": 60 },
+        "catalogVersion": { "type": "number" }
+      },
+      "required": ["storeName", "whatsappNumber", "currency", "activeThemeId", "isStoreOpen"]
+    },
+    "ThemePreset": {
+      "title": "ThemePreset",
+      "description": "Reusable visual theme configuration including layout, corner radius, neon glow, and color palette.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 60 },
+        "name": { "type": "string", "maxLength": 50 },
+        "nameEn": { "type": "string", "maxLength": 50 },
+        "subtitle": { "type": "string", "maxLength": 100 },
+        "isBuiltIn": { "type": "boolean" },
+        "layoutMode": { "type": "string", "enum": ["grid", "bento", "express"] },
+        "radiusStyle": { "type": "string", "enum": ["sharp", "modern", "soft"] },
+        "glowIntensity": { "type": "string", "enum": ["none", "subtle", "neon"] },
+        "tokens": { "type": "object" }
+      },
+      "required": ["id", "name", "layoutMode", "radiusStyle", "glowIntensity", "tokens"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Product category in Arabic and English.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 60 },
+        "name": { "type": "string", "maxLength": 40 },
+        "nameEn": { "type": "string", "maxLength": 40 },
+        "sortOrder": { "type": "number" }
+      },
+      "required": ["id", "name", "nameEn", "sortOrder"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Supermarket product listing.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 60 },
+        "name": { "type": "string", "maxLength": 100 },
+        "nameEn": { "type": "string", "maxLength": 100 },
+        "brand": { "type": "string", "maxLength": 50 },
+        "brandEn": { "type": "string", "maxLength": 50 },
+        "categoryId": { "type": "string", "maxLength": 60 },
+        "price": { "type": "number" },
+        "oldPrice": { "type": "number" },
+        "unit": { "type": "string", "maxLength": 40 },
+        "unitEn": { "type": "string", "maxLength": 40 },
+        "stock": { "type": "number" },
+        "badge": { "type": "string", "maxLength": 30 },
+        "badgeEn": { "type": "string", "maxLength": 30 },
+        "description": { "type": "string", "maxLength": 400 },
+        "descriptionEn": { "type": "string", "maxLength": 400 },
+        "image": { "type": "string", "maxLength": 900000 },
+        "featured": { "type": "boolean" },
+        "inStock": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "name", "categoryId", "price", "unit", "stock", "image", "inStock"]
+    },
+    "DeliveryZone": {
+      "title": "DeliveryZone",
+      "description": "Neighborhood delivery zone and shipping fee.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 60 },
+        "name": { "type": "string", "maxLength": 60 },
+        "nameEn": { "type": "string", "maxLength": 60 },
+        "fee": { "type": "number" },
+        "eta": { "type": "string", "maxLength": 40 },
+        "etaEn": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "name", "fee", "eta"]
+    },
+    "PromoCode": {
+      "title": "PromoCode",
+      "description": "Discount promo code keyed by uppercase code.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 60 },
+        "code": { "type": "string", "maxLength": 30 },
+        "type": { "type": "string", "enum": ["percent", "fixed"] },
+        "value": { "type": "number" },
+        "minOrder": { "type": "number" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "code", "type", "value", "minOrder", "active"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer supermarket delivery order with PII restricted to admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 60 },
+        "orderNumber": { "type": "string", "maxLength": 30 },
+        "customerName": { "type": "string", "maxLength": 80 },
+        "customerPhone": { "type": "string", "maxLength": 30 },
+        "zoneId": { "type": "string", "maxLength": 60 },
+        "zoneName": { "type": "string", "maxLength": 60 },
+        "address": { "type": "string", "maxLength": 250 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "paymentMethod": { "type": "string", "enum": ["cash", "instapay", "wallet"] },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "discount": { "type": "number" },
+        "promoCode": { "type": "string", "maxLength": 30 },
+        "total": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "preparing", "on_the_way", "delivered", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "customerName", "customerPhone", "zoneId", "address", "paymentMethod", "items", "total", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/storeConfig/{configId}": {
+      "schema": { "$ref": "#/entities/StoreConfig" },
+      "description": "Singleton store settings document at /storeConfig/main"
+    },
+    "/themes/{themeId}": {
+      "schema": { "$ref": "#/entities/ThemePreset" },
+      "description": "Storefront design themes and presets"
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Storefront product categories"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Storefront products catalog"
+    },
+    "/deliveryZones/{zoneId}": {
+      "schema": { "$ref": "#/entities/DeliveryZone" },
+      "description": "Delivery neighborhoods and fees"
+    },
+    "/promoCodes/{promoId}": {
+      "schema": { "$ref": "#/entities/PromoCode" },
+      "description": "Promo codes keyed by uppercase code"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders (PII isolated to admin)"
+    },
+    "/admins/{userId}": {
+      "schema": { "type": "object" },
+      "description": "Authorized admin users"
+    }
+  }
+}
