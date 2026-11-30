@@ -1,4 +1,4 @@
-import type { Product } from '../types/store';
+import type { Category, Product } from '../types/store';
 
 export interface ZizoReplyPayload {
   reply: string;
@@ -6,10 +6,16 @@ export interface ZizoReplyPayload {
   autoAdd: boolean;
 }
 
+export interface ProductMatchOptions {
+  allowedCategoryIds?: string[];
+  excludedCategoryIds?: string[];
+  excludeKeywords?: string[];
+}
+
 export function normalizeArabic(text: string): string {
   return (text || '')
     .toLowerCase()
-    .replace(/[\u064B-\u065F\u0670]/g, '') // Remove Arabic diacritics
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '') // Remove Arabic diacritics & tatweel
     .replace(/[أإآٱ]/g, 'ا')
     .replace(/ى/g, 'ي')
     .replace(/ة/g, 'ه')
@@ -20,6 +26,13 @@ export function normalizeArabic(text: string): string {
     .trim();
 }
 
+function stripDescriptionBoilerplate(desc: string): string {
+  return (desc || '')
+    .replace(/—\s*متوفر طازج وبأفضل سعر في قسم[^.]*\.?/g, '')
+    .replace(/—\s*Fresh Egyptian supermarket staple in[^.]*\.?/gi, '')
+    .trim();
+}
+
 function tokenizeQuery(query: string): string[] {
   const norm = normalizeArabic(query);
   const stopWords = new Set([
@@ -27,6 +40,7 @@ function tokenizeQuery(query: string): string[] {
     'وصفه', 'طريقه', 'مقادير', 'طلبات', 'من', 'في', 'علي', 'إلي', 'الى',
     'عن', 'مع', 'او', 'و', 'يا', 'زيزو', 'هات', 'جيب', 'اشتري', 'شراء',
     'سعر', 'اسعار', 'بكام', 'ايه', 'ازاي', 'فين', 'عشان', 'علشان', 'كل',
+    'حله', 'صينيه', 'طبق', 'اكله', 'النهارده', 'دلوقتي', 'بسرعه',
   ]);
   const tokens: string[] = [];
   for (const raw of norm.split(' ')) {
@@ -39,62 +53,120 @@ function tokenizeQuery(query: string): string[] {
   return Array.from(new Set(tokens));
 }
 
-interface RecipeTemplate {
-  keywords: string[];
-  reply: string;
-  ingredientTerms: string[];
+function matchesToken(words: string[], fullText: string, token: string): boolean {
+  if (!token) return false;
+  if (token.length <= 3) {
+    return words.includes(token);
+  }
+  return words.some((w) => w === token || w.startsWith(token) || w.includes(token)) || fullText.includes(token);
 }
 
-const RECIPE_TEMPLATES: RecipeTemplate[] = [
+interface IngredientSpec {
+  term: string;
+  allowedCategoryIds?: string[];
+  excludeKeywords?: string[];
+  preferredKeywords?: string[];
+}
+
+export interface RecipeTemplate {
+  id: string;
+  keywords: string[];
+  excludedCategoryIds: string[];
+  reply: string;
+  ingredientSpecs: IngredientSpec[];
+}
+
+export const RECIPE_TEMPLATES: RecipeTemplate[] = [
   {
-    keywords: ['محشي', 'كرنب', 'ورق عنب', 'باذنجان', 'كوسه'],
+    id: 'mahshi',
+    keywords: ['محشي', 'كرنب', 'ورق عنب', 'باذنجان', 'كوسه', 'ممبار'],
+    excludedCategoryIds: ['cat-chips', 'cat-biscuits', 'cat-care', 'cat-drinks', 'cat-bakery'],
     reply:
       'يا خطير! أحلى حلة محشي مشكل على أصله 🫓🌶️:\n' +
       'المقادير والخطوات بالتفصيل:\n' +
-      '1. أرز مصري مغسول ومصفى (1 كيلو).\n' +
-      '2. عصير طماطم فريش + صلصة طماطم مركزة + بصل مفروم.\n' +
+      '1. أرز مصري مغسول ومصفى (1 كيلو) — ويفضل بدون نقع كتير.\n' +
+      '2. عصير طماطم فريش + صلصة طماطم مركزة + بصل مفروم وتوم.\n' +
       '3. زيت ذرة أو عباد شمس + معلقة سمنة بلدي لتلميع الخلطة.\n' +
-      '4. بهارات محشي، كمون، فلفل أسود، ملح، وخضرة (شبت وبقدونس وكزبرة).\n' +
-      'دي الطلبات المتوفرة عندنا في السوبر ماركت — تقدر تضيفها كلها بضغطة واحدة للعربة:',
-    ingredientTerms: ['ارز', 'صلصه', 'طماطم', 'زيت', 'سمن', 'فلفل اسود', 'كمون', 'ملح'],
+      '4. خضار المحشي (باذنجان مقور، كوسة مقورة، فلفل رومي، أو كرنب / ورق عنب) + فلفل أسود وكمون وملح.\n' +
+      'دي المكونات المتوفرة عندنا في السوبر ماركت — تقدر تضيفها بضغطة واحدة للعربة:',
+    ingredientSpecs: [
+      { term: 'ارز', allowedCategoryIds: ['cat-pantry'], excludeKeywords: ['كفته', 'خلطه', 'توابل', 'بسمتي', 'مكرون', 'باللبن'], preferredKeywords: ['مصري', 'ابيض'] },
+      { term: 'باذنجان مقور', allowedCategoryIds: ['cat-produce'], preferredKeywords: ['مقور'] },
+      { term: 'كوسه مقوره', allowedCategoryIds: ['cat-produce'], preferredKeywords: ['مقور'] },
+      { term: 'صلصه طماطم', allowedCategoryIds: ['cat-pantry'], excludeKeywords: ['فول', 'فاصولياء', 'شيبسي'] },
+      { term: 'طماطم', allowedCategoryIds: ['cat-produce'], excludeKeywords: ['شيبسي', 'صلصه'] },
+      { term: 'بصل', allowedCategoryIds: ['cat-produce'], excludeKeywords: ['شيبسي', 'سناكس'] },
+      { term: 'كرنب بلدي حشو', allowedCategoryIds: ['cat-produce'], preferredKeywords: ['حشو'] },
+      { term: 'ورق عنب', allowedCategoryIds: ['cat-frozen', 'cat-produce', 'cat-pantry'] },
+      { term: 'زيت', allowedCategoryIds: ['cat-pantry'], excludeKeywords: ['زيتون', 'شيبسي'] },
+      { term: 'سمن', allowedCategoryIds: ['cat-pantry'] },
+    ],
   },
   {
-    keywords: ['بشاميل', 'مكرونه بشاميل', 'نجرسكو'],
+    id: 'bechamel',
+    keywords: ['بشاميل', 'مكرونه بشاميل', 'نجرسكو', 'لازانيا'],
+    excludedCategoryIds: ['cat-chips', 'cat-biscuits', 'cat-care', 'cat-drinks', 'cat-bakery'],
     reply:
       'صينية المكرونة بالبشاميل الخطيرة 🍝:\n' +
       'المقادير والخطوات بالتفصيل:\n' +
-      '1. مكرونة قلم مسلوقة نص سلقة.\n' +
+      '1. مكرونة فرن/قلم مسلوقة نص سلقة.\n' +
       '2. لحم مفروم متعصج مع بصل وصلصة وبهارات (أو فراخ للنجرسكو).\n' +
       '3. للبشاميل: 4 معالق دقيق + 4 معالق سمن/زبدة + لتر حليب كامل الدسم.\n' +
-      '4. على الوش: جبنة موتزاريلا أو رومي مبشورة للتحمير.\n' +
+      '4. على الوش: جبنة موتزاريلا أو شيدر للتحمير.\n' +
       'تفضل كل مكوناتها الجاهزة للطلب السريع:',
-    ingredientTerms: ['مكرونه', 'قلم', 'حليب', 'لبن', 'دقيق', 'سمن', 'زبده', 'موتزاريلا', 'لحم'],
+    ingredientSpecs: [
+      { term: 'مكرونه فرن', allowedCategoryIds: ['cat-pantry'] },
+      { term: 'حليب', allowedCategoryIds: ['cat-dairy'] },
+      { term: 'دقيق', allowedCategoryIds: ['cat-pantry'] },
+      { term: 'سمن', allowedCategoryIds: ['cat-pantry', 'cat-dairy'] },
+      { term: 'موتزاريلا', allowedCategoryIds: ['cat-dairy'] },
+      { term: 'لحم', allowedCategoryIds: ['cat-frozen'] },
+    ],
   },
   {
+    id: 'koshari',
     keywords: ['كشري'],
+    excludedCategoryIds: ['cat-chips', 'cat-biscuits', 'cat-care', 'cat-drinks', 'cat-bakery'],
     reply:
       'أحلى طبق كشري مصري زي بتاع المحلات 🔥🍲:\n' +
       'المقادير والخطوات:\n' +
       '1. أرز مصري + عدس بجبة مسلوق + مكرونة (اسباجتي وصغيرة).\n' +
-      '2. حمص الشام وبصل مقرمش محمر في زيت غزير.\n' +
-      '3. الصلصة: طماطم وصلصة وخل وثوم وكمون وشطة.\n' +
+      '2. بصل مقرمش محمر في زيت غزير.\n' +
+      '3. الصلصة والدقة: طماطم وصلصة وخل وثوم وكمون.\n' +
       'جمعنا لك مكونات الكشري الموجودة في المتجر:',
-    ingredientTerms: ['ارز', 'عدس', 'مكرونه', 'صلصه', 'زيت', 'خل', 'كمون'],
+    ingredientSpecs: [
+      { term: 'ارز', allowedCategoryIds: ['cat-pantry'], excludeKeywords: ['كفته', 'خلطه', 'توابل', 'بسمتي'] },
+      { term: 'عدس', allowedCategoryIds: ['cat-pantry'] },
+      { term: 'مكرونه', allowedCategoryIds: ['cat-pantry'] },
+      { term: 'صلصه طماطم', allowedCategoryIds: ['cat-pantry'], excludeKeywords: ['فول', 'فاصولياء'] },
+      { term: 'زيت', allowedCategoryIds: ['cat-pantry'], excludeKeywords: ['زيتون'] },
+      { term: 'بصل', allowedCategoryIds: ['cat-produce'] },
+    ],
   },
   {
+    id: 'kabsa',
     keywords: ['كبسه', 'برياني', 'مندي'],
+    excludedCategoryIds: ['cat-chips', 'cat-biscuits', 'cat-care', 'cat-drinks', 'cat-bakery'],
     reply:
       'الكبسة السعودي على أصولها 🍗🍚:\n' +
       'المقادير والخطوات:\n' +
       '1. أرز بسمتي هندي طويل الحبة (مغسول ومنقوع 20 دقيقة).\n' +
       '2. فراخ أو لحم + بصل + صلصة طماطم.\n' +
-      '3. بهارات كبسة صحيحة ومطحونة (قرفة، حبهان، لومي، كركم).\n' +
-      '4. سمن أو زيت للتحمير.\n' +
+      '3. بهارات كبسة/مندي + سمن أو زيت للتحمير.\n' +
       'كل الطلبات اللي هتحتاجها أهي:',
-    ingredientTerms: ['بسمتي', 'ارز', 'فراخ', 'دجاج', 'صلصه', 'سمن', 'بهارات'],
+    ingredientSpecs: [
+      { term: 'بسمتي', allowedCategoryIds: ['cat-pantry'] },
+      { term: 'فراخ', allowedCategoryIds: ['cat-frozen'] },
+      { term: 'بهارات', allowedCategoryIds: ['cat-pantry'] },
+      { term: 'صلصه طماطم', allowedCategoryIds: ['cat-pantry'], excludeKeywords: ['فول', 'فاصولياء'] },
+      { term: 'سمن', allowedCategoryIds: ['cat-pantry'] },
+      { term: 'بصل', allowedCategoryIds: ['cat-produce'] },
+    ],
   },
   {
-    keywords: ['فطار', 'افطار', 'جبنه', 'فول', 'بيض', 'عيش', 'توست'],
+    id: 'breakfast',
+    keywords: ['فطار', 'افطار', 'فول', 'بيض', 'جبنه'],
+    excludedCategoryIds: ['cat-chips', 'cat-care'],
     reply:
       'أحلى فطار سريع يشحن يومك ⚡🧀:\n' +
       'مقاضي الفطار الأساسية:\n' +
@@ -102,80 +174,191 @@ const RECIPE_TEMPLATES: RecipeTemplate[] = [
       '• لبن وزبادي ومربى أو عسل نحل.\n' +
       '• بيض وتوست أو عيش طازة + شاي أو نسكافيه.\n' +
       'اختر من المنتجات الطازجة اللي قدامك:',
-    ingredientTerms: ['جبنه', 'لبن', 'حليب', 'بيض', 'توست', 'مربي', 'عسل', 'شاي'],
+    ingredientSpecs: [
+      { term: 'جبنه', allowedCategoryIds: ['cat-dairy'] },
+      { term: 'حليب', allowedCategoryIds: ['cat-dairy'] },
+      { term: 'بيض', allowedCategoryIds: ['cat-dairy'] },
+      { term: 'توست', allowedCategoryIds: ['cat-bakery'] },
+      { term: 'فول', allowedCategoryIds: ['cat-pantry'] },
+      { term: 'شاي', allowedCategoryIds: ['cat-drinks'] },
+    ],
   },
   {
-    keywords: ['عشاء', 'سريع', 'جوع', 'ساندوتش', 'سناكس', 'تسالي', 'شيبسي'],
+    id: 'snacks',
+    keywords: ['عشاء', 'سناكس', 'تسالي', 'شيبسي', 'سهره'],
+    excludedCategoryIds: ['cat-care'],
     reply:
-      'سهرة رايقة أو عشاء خفيف وسريع 🌙🥪:\n' +
+      'سهرة رايقة أو تسالي سريعة 🌙🍿:\n' +
       'جمعنالك حاجات سريعة ولذيذة (سناكس، أجبان، عصائر، ومقرمشات) توصل لك في دقائق:',
-    ingredientTerms: ['شيبسي', 'بيبسي', 'عصير', 'جبنه', 'توست', 'بسكويت', 'شوكولاته'],
+    ingredientSpecs: [
+      { term: 'شيبسي', allowedCategoryIds: ['cat-chips'] },
+      { term: 'بيبسي', allowedCategoryIds: ['cat-drinks'] },
+      { term: 'عصير', allowedCategoryIds: ['cat-drinks'] },
+      { term: 'بسكويت', allowedCategoryIds: ['cat-biscuits'] },
+      { term: 'جبنه', allowedCategoryIds: ['cat-dairy'] },
+      { term: 'مولتو', allowedCategoryIds: ['cat-bakery'] },
+    ],
   },
   {
+    id: 'pizza',
     keywords: ['بيتزا', 'فطير'],
+    excludedCategoryIds: ['cat-chips', 'cat-biscuits', 'cat-care', 'cat-drinks'],
     reply:
       'بيتزا بيتي أحلى من المطاعم 🍕:\n' +
       'المقادير:\n' +
-      '1. دقيق فاخر + خميرة فورية + زيت زيتون أو ذرة.\n' +
-      '2. صلصة بيتزا/طماطم + زعتر.\n' +
-      '3. جبنة موتزاريلا وشيدر + زيتون شرائح + فلفل.\n' +
+      '1. دقيق فاخر + خميرة فورية + زيت.\n' +
+      '2. صلصة طماطم + فلفل ألوان وزيتون.\n' +
+      '3. جبنة موتزاريلا وشيدر.\n' +
       'المكونات المتاحة عندنا:',
-    ingredientTerms: ['دقيق', 'زيت', 'صلصه', 'موتزاريلا', 'شيدر', 'زيتون'],
+    ingredientSpecs: [
+      { term: 'دقيق', allowedCategoryIds: ['cat-pantry'] },
+      { term: 'موتزاريلا', allowedCategoryIds: ['cat-dairy'] },
+      { term: 'صلصه طماطم', allowedCategoryIds: ['cat-pantry'], excludeKeywords: ['فول', 'فاصولياء'] },
+      { term: 'زيتون', allowedCategoryIds: ['cat-pantry', 'cat-produce'] },
+      { term: 'فلفل الوان', allowedCategoryIds: ['cat-produce'] },
+      { term: 'زيت', allowedCategoryIds: ['cat-pantry'], excludeKeywords: ['زيتون'] },
+    ],
   },
   {
+    id: 'molokhia',
     keywords: ['ملوخيه', 'فراخ', 'بانيه'],
+    excludedCategoryIds: ['cat-chips', 'cat-biscuits', 'cat-care', 'cat-drinks', 'cat-bakery'],
     reply:
       'أكلة مصرية أصيلة تفتح النفس 🍲🌿:\n' +
-      '• ملوخية + ثوم + كزبرة ناشفة + سمنة للطشة.\n' +
+      '• ملوخية + ثوم + كزبرة + سمنة للطشة.\n' +
       '• فراخ أو بانيه + أرز مصري بالشعرية.\n' +
       'تفضل المكونات المتوفرة:',
-    ingredientTerms: ['ملوخيه', 'فراخ', 'بانيه', 'ارز', 'شعريه', 'سمن'],
+    ingredientSpecs: [
+      { term: 'ملوخيه', allowedCategoryIds: ['cat-frozen', 'cat-produce'] },
+      { term: 'بانيه', allowedCategoryIds: ['cat-frozen'] },
+      { term: 'ارز', allowedCategoryIds: ['cat-pantry'], excludeKeywords: ['كفته', 'خلطه', 'توابل', 'بسمتي'] },
+      { term: 'ثوم', allowedCategoryIds: ['cat-produce'] },
+      { term: 'سمن', allowedCategoryIds: ['cat-pantry'] },
+      { term: 'فراخ', allowedCategoryIds: ['cat-frozen'] },
+    ],
   },
   {
+    id: 'drinks',
     keywords: ['قهوه', 'نسكافيه', 'شاي', 'كاكاو', 'مشروبات', 'عصير'],
+    excludedCategoryIds: ['cat-care', 'cat-chips'],
     reply:
       'وقتك المفضل مع أحلى مشروبات ساخنة وباردة ☕🥤:\n' +
       'جبنالك أفضل أنواع القهوة والشاي والعصائر والمشروبات:',
-    ingredientTerms: ['قهوه', 'نسكافيه', 'شاي', 'عصير', 'مياه', 'لبن'],
+    ingredientSpecs: [
+      { term: 'قهوه', allowedCategoryIds: ['cat-drinks'] },
+      { term: 'نسكافيه', allowedCategoryIds: ['cat-drinks'] },
+      { term: 'شاي', allowedCategoryIds: ['cat-drinks'] },
+      { term: 'عصير', allowedCategoryIds: ['cat-drinks'] },
+      { term: 'حليب', allowedCategoryIds: ['cat-dairy'] },
+    ],
   },
   {
+    id: 'cleaning',
     keywords: ['منظفات', 'غسيل', 'صابون', 'كلور', 'تنظيف', 'برسيل', 'اريال'],
+    excludedCategoryIds: ['cat-chips', 'cat-biscuits', 'cat-produce', 'cat-bakery'],
     reply:
       'تجهيزات النظافة والغسيل كلها هنا 🫧✨:\n' +
       'تفضل أفضل منتجات المنظفات والعناية بالبيت:',
-    ingredientTerms: ['برسيل', 'اريال', 'تايد', 'فيري', 'كلور', 'ديتول', 'مناديل', 'صابون'],
+    ingredientSpecs: [
+      { term: 'برسيل', allowedCategoryIds: ['cat-care'] },
+      { term: 'اريال', allowedCategoryIds: ['cat-care'] },
+      { term: 'فيري', allowedCategoryIds: ['cat-care'] },
+      { term: 'كلور', allowedCategoryIds: ['cat-care'] },
+      { term: 'ديتول', allowedCategoryIds: ['cat-care'] },
+      { term: 'مناديل', allowedCategoryIds: ['cat-care'] },
+    ],
   },
   {
+    id: 'dessert',
     keywords: ['كيك', 'حلويات', 'تورته', 'شوكولاته', 'كريب', 'بان كيك'],
+    excludedCategoryIds: ['cat-chips', 'cat-care'],
     reply:
       'وقت الحلو! مكونات الحلويات والكيك اللذيذة 🍰🍫:\n' +
       '1. دقيق + سكر + بيكنج باودر + فانيليا.\n' +
       '2. حليب + زبدة أو زيت + بيض + كاكاو أو شوكولاتة.\n' +
       'تفضل الطلبات المتوفرة:',
-    ingredientTerms: ['دقيق', 'سكر', 'حليب', 'زبده', 'كاكاو', 'شوكولاته', 'فانيليا'],
+    ingredientSpecs: [
+      { term: 'دقيق', allowedCategoryIds: ['cat-pantry'] },
+      { term: 'سكر', allowedCategoryIds: ['cat-pantry'] },
+      { term: 'حليب', allowedCategoryIds: ['cat-dairy'] },
+      { term: 'زبده', allowedCategoryIds: ['cat-dairy', 'cat-pantry'] },
+      { term: 'شوكولاته', allowedCategoryIds: ['cat-biscuits', 'cat-pantry'] },
+      { term: 'بيض', allowedCategoryIds: ['cat-dairy'] },
+    ],
   },
 ];
 
-export function findMatchingProducts(query: string, products: Product[], limit = 6): Product[] {
+export function matchRecipeTemplate(query: string): RecipeTemplate | null {
+  const norm = normalizeArabic(query);
+  for (const tpl of RECIPE_TEMPLATES) {
+    if (tpl.keywords.some((kw) => norm.includes(normalizeArabic(kw)))) {
+      return tpl;
+    }
+  }
+  return null;
+}
+
+export function isSavoryCookingQuery(query: string): boolean {
+  const norm = normalizeArabic(query);
+  return /(محشي|كرنب|ورق عنب|باذنجان|كوسه|بشاميل|كشري|كبسه|برياني|مندي|ملوخيه|طاجن|صينيه|طبخ|غدا|غداء|مكرونه|ارز|شوربه|مسقعه|باميه|فتة|فته|كفته|شاورما|فراخ|لحمه|سمك)/.test(
+    norm
+  );
+}
+
+export function findMatchingProducts(
+  query: string,
+  products: Product[],
+  limit = 6,
+  options: ProductMatchOptions = {}
+): Product[] {
   const normQuery = normalizeArabic(query);
   const tokens = tokenizeQuery(query);
   if (!normQuery && tokens.length === 0) return [];
+
+  const allowedSet = options.allowedCategoryIds?.length ? new Set(options.allowedCategoryIds) : null;
+  const excludedSet = options.excludedCategoryIds?.length ? new Set(options.excludedCategoryIds) : null;
+  const excludeNorms = (options.excludeKeywords || []).map(normalizeArabic).filter(Boolean);
 
   const scored: Array<{ product: Product; score: number }> = [];
 
   for (const p of products) {
     if (!p.inStock) continue;
-    const text = normalizeArabic(`${p.name} ${p.nameEn} ${p.brand || ''} ${p.brandEn || ''} ${p.description || ''}`);
-    let score = 0;
+    if (allowedSet && !allowedSet.has(p.categoryId)) continue;
+    if (excludedSet && excludedSet.has(p.categoryId)) continue;
 
-    if (normQuery.length >= 2 && text.includes(normQuery)) {
-      score += 12;
+    const nameNorm = normalizeArabic(`${p.name} ${p.nameEn}`);
+    const brandNorm = normalizeArabic(`${p.brand || ''} ${p.brandEn || ''}`);
+    const cleanedDesc = normalizeArabic(stripDescriptionBoilerplate(`${p.description || ''} ${p.descriptionEn || ''}`));
+
+    if (excludeNorms.length > 0 && excludeNorms.some((ex) => nameNorm.includes(ex))) {
+      continue;
     }
 
+    const nameWords = nameNorm.split(' ');
+    const brandWords = brandNorm.split(' ');
+    const descWords = cleanedDesc.split(' ');
+
+    let score = 0;
+
+    if (normQuery.length >= 2 && nameNorm.includes(normQuery)) {
+      score += 20;
+    }
+
+    let matchedTokenCount = 0;
     for (const tok of tokens) {
-      if (text.includes(tok)) {
-        score += tok.length >= 4 ? 5 : 3;
+      if (matchesToken(nameWords, nameNorm, tok)) {
+        score += tok.length >= 4 ? 12 : 9;
+        matchedTokenCount += 1;
+      } else if (matchesToken(brandWords, brandNorm, tok)) {
+        score += 4;
+        matchedTokenCount += 1;
+      } else if (cleanedDesc && matchesToken(descWords, cleanedDesc, tok)) {
+        score += 1;
       }
+    }
+
+    if (tokens.length > 1 && matchedTokenCount === tokens.length) {
+      score += 8;
     }
 
     if (score > 0) {
@@ -191,34 +374,57 @@ export function findMatchingProducts(query: string, products: Product[], limit =
 export function selectCatalogContextForAI(
   query: string,
   products: Product[],
-  maxItems = 75
-): Array<{ id: string; name: string; price: number; unit: string }> {
+  maxItems = 90,
+  categories: Category[] = []
+): Array<{ id: string; name: string; category: string; categoryId: string; price: number; unit: string }> {
   const selected = new Map<string, Product>();
+  const catNameMap = new Map<string, string>();
+  for (const c of categories) {
+    catNameMap.set(c.id, c.name);
+  }
 
-  // 1. Check if query matches any recipe template -> include its ingredient matches
-  const norm = normalizeArabic(query);
-  for (const tpl of RECIPE_TEMPLATES) {
-    if (tpl.keywords.some((kw) => norm.includes(normalizeArabic(kw)))) {
-      for (const term of tpl.ingredientTerms) {
-        for (const match of findMatchingProducts(term, products, 3)) {
-          selected.set(match.id, match);
-        }
+  const matchedTpl = matchRecipeTemplate(query);
+  const savoryCooking = isSavoryCookingQuery(query);
+  const excludedForFiller = new Set<string>(
+    matchedTpl?.excludedCategoryIds ||
+      (savoryCooking ? ['cat-chips', 'cat-biscuits', 'cat-care', 'cat-drinks', 'cat-bakery'] : [])
+  );
+
+  // 1. Include targeted ingredient matches from matched recipe template
+  if (matchedTpl) {
+    for (const spec of matchedTpl.ingredientSpecs) {
+      const matches = findMatchingProducts(spec.term, products, 4, {
+        allowedCategoryIds: spec.allowedCategoryIds,
+        excludedCategoryIds: matchedTpl.excludedCategoryIds,
+        excludeKeywords: spec.excludeKeywords,
+      });
+      for (const m of matches) {
+        selected.set(m.id, m);
       }
     }
   }
 
-  // 2. Direct keyword matches from query
-  for (const match of findMatchingProducts(query, products, 35)) {
+  // 2. Direct keyword matches from query (respecting recipe exclusions if any)
+  for (const match of findMatchingProducts(query, products, 30, {
+    excludedCategoryIds: excludedForFiller.size > 0 ? Array.from(excludedForFiller) : undefined,
+  })) {
     selected.set(match.id, match);
   }
 
-  // 3. Fill remaining slots with diverse featured & staple items across categories
+  // 3. Fill remaining slots with relevant staples (never snacks/chips/molto for savory cooking queries!)
+  const preferredCookingCats = ['cat-produce', 'cat-pantry', 'cat-dairy', 'cat-frozen'];
   const seenCats = new Map<string, number>();
+
   for (const p of products) {
     if (selected.size >= maxItems) break;
     if (!p.inStock || selected.has(p.id)) continue;
+    if (excludedForFiller.has(p.categoryId)) continue;
+    if (savoryCooking && normalizeArabic(p.name).includes('مولتو')) continue;
+
+    const isCookingCat = preferredCookingCats.includes(p.categoryId);
+    const catLimit = savoryCooking ? (isCookingCat ? 14 : 2) : 6;
     const catCount = seenCats.get(p.categoryId) || 0;
-    if (p.featured || catCount < 4) {
+    if (catCount < catLimit && (p.featured || isCookingCat || catCount < 4)) {
       selected.set(p.id, p);
       seenCats.set(p.categoryId, catCount + 1);
     }
@@ -229,6 +435,8 @@ export function selectCatalogContextForAI(
     .map((p) => ({
       id: p.id,
       name: p.name,
+      category: catNameMap.get(p.categoryId) || p.categoryId,
+      categoryId: p.categoryId,
       price: p.price,
       unit: p.unit,
     }));
@@ -236,6 +444,7 @@ export function selectCatalogContextForAI(
 
 export function buildLocalZizoResponse(query: string, products: Product[]): ZizoReplyPayload {
   const norm = normalizeArabic(query);
+  const autoAddIntent = /(اضف|أضف|حطهم|ضيفهم|اشتريهم|اطلبهم).*(سله|عربه|كارت)/.test(norm);
 
   // Greeting check
   if (
@@ -245,7 +454,7 @@ export function buildLocalZizoResponse(query: string, products: Product[]): Zizo
     const featured = products.filter((p) => p.inStock && p.featured).slice(0, 4);
     return {
       reply:
-        'يا أهلاً بيك في Zest Market! أنا زيزو مساعدك الذكي 🛒✨\n' +
+        'يا أهلاً بيك في المتجر! أنا زيزو مساعدك الذكي للطبخ والمقاضي 🛒✨\n' +
         'قول لي عايز تطبخ إيه النهاردة (زي المحشي أو البشاميل أو الكبسة) أو اكتب اسم أي منتج محتاجه وهجيبهولك فوراً!',
       suggestedProductIds: featured.map((p) => p.id),
       autoAdd: false,
@@ -253,45 +462,58 @@ export function buildLocalZizoResponse(query: string, products: Product[]): Zizo
   }
 
   // Recipe / scenario template match
-  for (const tpl of RECIPE_TEMPLATES) {
-    if (tpl.keywords.some((kw) => norm.includes(normalizeArabic(kw)))) {
-      const picked: Product[] = [];
-      const seenIds = new Set<string>();
-      for (const term of tpl.ingredientTerms) {
-        const matches = findMatchingProducts(term, products, 2);
-        for (const m of matches) {
-          if (!seenIds.has(m.id)) {
-            seenIds.add(m.id);
-            picked.push(m);
-            break; // 1 best item per ingredient first for diverse basket
-          }
-        }
-        if (picked.length >= 6) break;
+  const tpl = matchRecipeTemplate(query);
+  if (tpl) {
+    const picked: Product[] = [];
+    const seenIds = new Set<string>();
+
+    // Prioritize specific sub-dish items mentioned by user first (e.g. ورق عنب or كرنب)
+    const prioritizedSpecs = [...tpl.ingredientSpecs].sort((a, b) => {
+      const aHit = norm.includes(normalizeArabic(a.term.split(' ')[0])) ? 1 : 0;
+      const bHit = norm.includes(normalizeArabic(b.term.split(' ')[0])) ? 1 : 0;
+      return bHit - aHit;
+    });
+
+    for (const spec of prioritizedSpecs) {
+      const matches = findMatchingProducts(spec.term, products, 4, {
+        allowedCategoryIds: spec.allowedCategoryIds,
+        excludedCategoryIds: tpl.excludedCategoryIds,
+        excludeKeywords: spec.excludeKeywords,
+      });
+
+      // Prefer preferredKeywords if present
+      const preferred = spec.preferredKeywords?.length
+        ? matches.find((m) =>
+            spec.preferredKeywords!.some((kw) => normalizeArabic(m.name).includes(normalizeArabic(kw)))
+          )
+        : undefined;
+      const chosen = preferred || matches[0];
+      if (chosen && !seenIds.has(chosen.id)) {
+        seenIds.add(chosen.id);
+        picked.push(chosen);
       }
-      if (picked.length < 4) {
-        for (const extra of findMatchingProducts(query, products, 6)) {
-          if (!seenIds.has(extra.id)) {
-            seenIds.add(extra.id);
-            picked.push(extra);
-          }
-          if (picked.length >= 6) break;
-        }
-      }
-      return {
-        reply: tpl.reply,
-        suggestedProductIds: picked.map((p) => p.id),
-        autoAdd: false,
-      };
+      if (picked.length >= 6) break;
     }
+
+    return {
+      reply: tpl.reply,
+      suggestedProductIds: picked.map((p) => p.id),
+      autoAdd: autoAddIntent,
+    };
   }
 
-  // Direct product search across all 4,300+ items
-  const directMatches = findMatchingProducts(query, products, 6);
+  // Direct product search across all items (avoid snacks on savory cooking words)
+  const excludedForDirect = isSavoryCookingQuery(query)
+    ? ['cat-chips', 'cat-biscuits', 'cat-care', 'cat-bakery']
+    : undefined;
+  const directMatches = findMatchingProducts(query, products, 6, {
+    excludedCategoryIds: excludedForDirect,
+  });
   if (directMatches.length > 0) {
     return {
       reply: `أمرك يا غالي! لقيتلك أفضل ${directMatches.length} منتجات مطابقة لـ "${query.trim()}" في السوبر ماركت 👇:`,
       suggestedProductIds: directMatches.map((p) => p.id),
-      autoAdd: false,
+      autoAdd: autoAddIntent,
     };
   }
 

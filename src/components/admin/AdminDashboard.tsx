@@ -14,23 +14,27 @@ import {
   Palette,
   Pencil,
   Plus,
+  RotateCcw,
   Save,
   Search,
   Settings,
   ShoppingCart,
   Trash2,
+  Type as TypeIcon,
   Upload,
   X,
 } from 'lucide-react';
 import type {
   AdminDashboardPayload,
   AppLang,
+  Category,
   OrderStatus,
   Product,
   PromoCode,
   PublicStorePayload,
   StoreSettings,
 } from '../../types/store';
+import { UI_COPY, UI_COPY_GROUPS, type UiCopyKey } from '../../utils/i18n';
 import { BUILTIN_PRODUCT_IMAGES, buildWhatsAppUrl, getPaymentLabel } from '../../utils/whatsapp';
 import { isVideoMedia, ProductVisual } from '../ProductVisual';
 import { BUILTIN_LOGOS, StoreLogo } from '../StoreLogo';
@@ -41,11 +45,19 @@ interface AdminDashboardProps {
   initialData?: PublicStorePayload | null;
   onLogout: () => void;
   onBackToStore: () => void;
-  onStoreUpdated: () => void;
+  onSyncStoreData: (
+    patch: Partial<PublicStorePayload>,
+    productAction?: {
+      upsert?: Product;
+      deleteId?: string;
+      clearAll?: boolean;
+      restoreAll?: boolean;
+    }
+  ) => void;
   onAsyncError: (err: Error) => void;
 }
 
-type AdminTab = 'orders' | 'products' | 'operations' | 'design' | 'settings' | 'security';
+type AdminTab = 'orders' | 'products' | 'operations' | 'design' | 'texts' | 'settings' | 'security';
 
 const ORDER_STATUS_META: Record<OrderStatus, { label: string; cls: string }> = {
   pending: { label: 'طلب جديد', cls: 'text-amber-700 bg-amber-50 border-amber-200' },
@@ -60,6 +72,7 @@ const NAV_ITEMS: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[]
   { id: 'products', label: 'المنتجات', icon: Package },
   { id: 'operations', label: 'الأقسام والتوصيل والخصم', icon: Layers },
   { id: 'design', label: 'استوديو التصميم والنيون', icon: Palette },
+  { id: 'texts', label: 'كل نصوص وأسماء الموقع', icon: TypeIcon },
   { id: 'settings', label: 'إعدادات المتجر واللوجو', icon: Settings },
   { id: 'security', label: 'الأمان وكلمة المرور', icon: Lock },
 ];
@@ -69,7 +82,7 @@ export function AdminDashboard({
   initialData,
   onLogout,
   onBackToStore,
-  onStoreUpdated,
+  onSyncStoreData,
   onAsyncError,
 }: AdminDashboardProps) {
   const [tab, setTab] = useState<AdminTab>('orders');
@@ -130,6 +143,12 @@ export function AdminDashboard({
 
   const [newCategoryName, setNewCategoryName] = useState('');
   const [newCategoryNameEn, setNewCategoryNameEn] = useState('');
+  const [editingCatId, setEditingCatId] = useState<string | null>(null);
+  const [editingCatName, setEditingCatName] = useState('');
+  const [editingCatNameEn, setEditingCatNameEn] = useState('');
+  const [catDrafts, setCatDrafts] = useState<Record<string, { name: string; nameEn: string }>>({});
+  const [textEditLang, setTextEditLang] = useState<AppLang>('ar');
+  const [textSearch, setTextSearch] = useState('');
   const [newZoneName, setNewZoneName] = useState('');
   const [newZoneNameEn, setNewZoneNameEn] = useState('');
   const [newZoneFee, setNewZoneFee] = useState('25');
@@ -153,9 +172,12 @@ export function AdminDashboard({
     setTimeout(() => setToast(''), 3000);
   }, []);
 
-  const fetchDashboard = useCallback(async () => {
+  const hasInitialProductsRef = useRef(Boolean(initialData?.products?.length));
+
+  const fetchDashboard = useCallback(async (forceFullProducts = false) => {
     try {
-      const res = await fetch('/api/admin/dashboard', {
+      const compact = !forceFullProducts && hasInitialProductsRef.current;
+      const res = await fetch(compact ? '/api/admin/dashboard?compact=1' : '/api/admin/dashboard', {
         headers: { Authorization: `Bearer ${authToken}` },
       });
       if (res.status === 401) {
@@ -163,27 +185,85 @@ export function AdminDashboard({
         return;
       }
       if (res.ok) {
-        const json = (await res.json()) as AdminDashboardPayload;
-        setData(json);
+        const json = (await res.json()) as Partial<AdminDashboardPayload> & {
+          settings: StoreSettings;
+          themes: AdminDashboardPayload['themes'];
+          categories: Category[];
+          deliveryZones: AdminDashboardPayload['deliveryZones'];
+          promoCodes: PromoCode[];
+          orders: AdminDashboardPayload['orders'];
+          envPasscodeActive: boolean;
+        };
+        setData((prev) => {
+          const mergedProducts = Array.isArray(json.products)
+            ? json.products
+            : prev?.products || initialData?.products || [];
+          return {
+            settings: json.settings,
+            themes: json.themes,
+            categories: json.categories,
+            products: mergedProducts,
+            deliveryZones: json.deliveryZones,
+            promoCodes: json.promoCodes,
+            orders: json.orders,
+            envPasscodeActive: json.envPasscodeActive,
+          };
+        });
         setSettingsDraft((prev) => prev ?? json.settings);
-        onStoreUpdated();
       }
     } finally {
       setLoading(false);
     }
-  }, [authToken, onLogout, onStoreUpdated]);
+  }, [authToken, initialData?.products, onLogout]);
 
   useEffect(() => {
     document.documentElement.dir = 'rtl';
     document.documentElement.lang = 'ar';
-    fetchDashboard();
+    fetchDashboard(false);
   }, [fetchDashboard]);
 
   const effectiveData = data;
 
+  const applyStoreSync = useCallback(
+    (
+      patch: Partial<PublicStorePayload>,
+      productAction?: {
+        upsert?: Product;
+        deleteId?: string;
+        clearAll?: boolean;
+        restoreAll?: boolean;
+      }
+    ) => {
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              settings: patch.settings ?? prev.settings,
+              themes: patch.themes ?? prev.themes,
+              categories: patch.categories ?? prev.categories,
+              products: patch.products ?? prev.products,
+              deliveryZones: patch.deliveryZones ?? prev.deliveryZones,
+            }
+          : prev
+      );
+      if (patch.settings) {
+        setSettingsDraft(patch.settings);
+      }
+      onSyncStoreData(patch, productAction);
+    },
+    [onSyncStoreData]
+  );
+
   useEffect(() => {
-    if (effectiveData && tab !== 'settings') {
+    if (effectiveData && tab !== 'settings' && tab !== 'texts') {
       setSettingsDraft(effectiveData.settings);
+    }
+    if (effectiveData && tab !== 'texts') {
+      const drafts: Record<string, { name: string; nameEn: string }> = {};
+      for (const c of effectiveData.categories) {
+        drafts[c.id] = { name: c.name, nameEn: c.nameEn };
+      }
+      setCatDrafts(drafts);
     }
   }, [effectiveData, tab]);
 
@@ -472,12 +552,23 @@ export function AdminDashboard({
         },
         body: JSON.stringify(payload),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         setPError(json.error || 'تعذر حفظ المنتج.');
-      } else {
+      } else if (json.product) {
+        const savedProduct = json.product as Product;
+        const baseProducts = effectiveData?.products || [];
+        const nextProducts = editingProduct
+          ? baseProducts.map((item) => (item.id === savedProduct.id ? savedProduct : item))
+          : [savedProduct, ...baseProducts];
         setProductModalOpen(false);
-        await fetchDashboard();
+        applyStoreSync(
+          {
+            products: nextProducts,
+            ...(json.settings ? { settings: json.settings } : {}),
+          },
+          { upsert: savedProduct }
+        );
         notify(editingProduct ? 'تم تعديل المنتج بنجاح' : 'تمت إضافة المنتج بنجاح');
       }
     } catch (err) {
@@ -497,9 +588,22 @@ export function AdminDashboard({
         },
         body: JSON.stringify({ inStock: !p.inStock }),
       });
-      if (res.ok) {
-        await fetchDashboard();
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.product) {
+        const savedProduct = json.product as Product;
+        const nextProducts = (effectiveData?.products || []).map((item) =>
+          item.id === savedProduct.id ? savedProduct : item
+        );
+        applyStoreSync(
+          {
+            products: nextProducts,
+            ...(json.settings ? { settings: json.settings } : {}),
+          },
+          { upsert: savedProduct }
+        );
         notify(p.inStock ? 'تم تحديد المنتج كغير متوفر' : 'تم توفير المنتج');
+      } else {
+        notify(json.error || 'تعذر تحديث حالة المنتج');
       }
     } catch (err) {
       onAsyncError(err instanceof Error ? err : new Error(String(err)));
@@ -512,9 +616,19 @@ export function AdminDashboard({
         method: 'DELETE',
         headers: { Authorization: `Bearer ${authToken}` },
       });
+      const json = await res.json().catch(() => ({}));
       if (res.ok) {
-        await fetchDashboard();
+        const nextProducts = (effectiveData?.products || []).filter((item) => item.id !== id);
+        applyStoreSync(
+          {
+            products: nextProducts,
+            ...(json.settings ? { settings: json.settings } : {}),
+          },
+          { deleteId: id }
+        );
         notify('تم حذف المنتج');
+      } else {
+        notify(json.error || 'تعذر حذف المنتج');
       }
     } catch (err) {
       onAsyncError(err instanceof Error ? err : new Error(String(err)));
@@ -530,8 +644,10 @@ export function AdminDashboard({
       });
       if (res.ok) {
         setConfirmClearAll(false);
-        await fetchDashboard();
+        applyStoreSync({ products: [] }, { clearAll: true });
         notify('تم مسح جميع المنتجات');
+      } else {
+        notify('تعذر مسح المنتجات');
       }
     } catch (err) {
       onAsyncError(err instanceof Error ? err : new Error(String(err)));
@@ -547,9 +663,15 @@ export function AdminDashboard({
         method: 'POST',
         headers: { Authorization: `Bearer ${authToken}` },
       });
-      if (res.ok) {
-        await fetchDashboard();
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.categories && json.products) {
+        applyStoreSync(
+          { categories: json.categories, products: json.products },
+          { restoreAll: true }
+        );
         notify('تم تحميل كتالوج السوبر ماركت الكامل');
+      } else {
+        notify(json.error || 'تعذر استعادة الكتالوج');
       }
     } catch (err) {
       onAsyncError(err instanceof Error ? err : new Error(String(err)));
@@ -573,11 +695,14 @@ export function AdminDashboard({
           nameEn: newCategoryNameEn.trim() || newCategoryName.trim(),
         }),
       });
-      if (res.ok) {
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.categories) {
         setNewCategoryName('');
         setNewCategoryNameEn('');
-        await fetchDashboard();
+        applyStoreSync({ categories: json.categories });
         notify('تمت إضافة القسم');
+      } else {
+        notify(json.error || 'تعذر إضافة القسم');
       }
     } catch (err) {
       onAsyncError(err instanceof Error ? err : new Error(String(err)));
@@ -590,9 +715,57 @@ export function AdminDashboard({
         method: 'DELETE',
         headers: { Authorization: `Bearer ${authToken}` },
       });
-      if (res.ok) {
-        await fetchDashboard();
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.categories) {
+        const nextProducts =
+          json.reassignedFromId && json.fallbackCategoryId
+            ? (effectiveData?.products || []).map((p) =>
+                p.categoryId === json.reassignedFromId
+                  ? { ...p, categoryId: json.fallbackCategoryId }
+                  : p
+              )
+            : effectiveData?.products;
+        applyStoreSync({
+          categories: json.categories,
+          ...(nextProducts ? { products: nextProducts } : {}),
+          ...(json.settings ? { settings: json.settings } : {}),
+        });
         notify('تم حذف القسم');
+      } else {
+        notify(json.error || 'تعذر حذف القسم');
+      }
+    } catch (err) {
+      onAsyncError(err instanceof Error ? err : new Error(String(err)));
+    }
+  };
+
+  const startEditCategory = (cat: Category) => {
+    setEditingCatId(cat.id);
+    setEditingCatName(cat.name);
+    setEditingCatNameEn(cat.nameEn);
+  };
+
+  const handleSaveCategoryRename = async (id: string, name: string, nameEn: string) => {
+    if (!name.trim()) return;
+    try {
+      const res = await fetch(`/api/admin/categories/${id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          nameEn: nameEn.trim() || name.trim(),
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.categories) {
+        setEditingCatId(null);
+        applyStoreSync({ categories: json.categories });
+        notify('تم تعديل اسم القسم بنجاح');
+      } else {
+        notify(json.error || 'تعذر تعديل اسم القسم');
       }
     } catch (err) {
       onAsyncError(err instanceof Error ? err : new Error(String(err)));
@@ -616,11 +789,14 @@ export function AdminDashboard({
           eta: newZoneEta,
         }),
       });
-      if (res.ok) {
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.deliveryZones) {
         setNewZoneName('');
         setNewZoneNameEn('');
-        await fetchDashboard();
+        applyStoreSync({ deliveryZones: json.deliveryZones });
         notify('تمت إضافة منطقة التوصيل');
+      } else {
+        notify(json.error || 'تعذر إضافة منطقة التوصيل');
       }
     } catch (err) {
       onAsyncError(err instanceof Error ? err : new Error(String(err)));
@@ -633,9 +809,12 @@ export function AdminDashboard({
         method: 'DELETE',
         headers: { Authorization: `Bearer ${authToken}` },
       });
-      if (res.ok) {
-        await fetchDashboard();
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.deliveryZones) {
+        applyStoreSync({ deliveryZones: json.deliveryZones });
         notify('تم حذف منطقة التوصيل');
+      } else {
+        notify(json.error || 'تعذر حذف المنطقة');
       }
     } catch (err) {
       onAsyncError(err instanceof Error ? err : new Error(String(err)));
@@ -659,10 +838,13 @@ export function AdminDashboard({
           minOrder: Number(newPromoMin),
         }),
       });
-      if (res.ok) {
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.promoCodes) {
         setNewPromoCode('');
-        await fetchDashboard();
+        setData((prev) => (prev ? { ...prev, promoCodes: json.promoCodes } : prev));
         notify('تم إنشاء كود الخصم');
+      } else {
+        notify(json.error || 'تعذر إنشاء كود الخصم');
       }
     } catch (err) {
       onAsyncError(err instanceof Error ? err : new Error(String(err)));
@@ -679,8 +861,9 @@ export function AdminDashboard({
         },
         body: JSON.stringify({ active: !promo.active }),
       });
-      if (res.ok) {
-        await fetchDashboard();
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.promoCodes) {
+        setData((prev) => (prev ? { ...prev, promoCodes: json.promoCodes } : prev));
         notify(promo.active ? 'تم إيقاف كود الخصم' : 'تم تفعيل كود الخصم');
       }
     } catch (err) {
@@ -694,8 +877,9 @@ export function AdminDashboard({
         method: 'DELETE',
         headers: { Authorization: `Bearer ${authToken}` },
       });
-      if (res.ok) {
-        await fetchDashboard();
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.promoCodes) {
+        setData((prev) => (prev ? { ...prev, promoCodes: json.promoCodes } : prev));
         notify('تم حذف كود الخصم');
       }
     } catch (err) {
@@ -703,8 +887,8 @@ export function AdminDashboard({
     }
   };
 
-  const saveSettingsNow = async () => {
-    if (!settingsDraft || !effectiveData) return;
+  const saveSettingsNow = async (): Promise<boolean> => {
+    if (!settingsDraft || !effectiveData) return false;
     setSettingsSaving(true);
     try {
       const res = await fetch('/api/admin/settings', {
@@ -715,12 +899,51 @@ export function AdminDashboard({
         },
         body: JSON.stringify(settingsDraft),
       });
-      if (res.ok) {
-        await fetchDashboard();
-        notify('تم حفظ إعدادات المتجر واللوجو والواتساب');
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.settings) {
+        if (res.status === 401) {
+          onLogout();
+          return false;
+        }
+        notify(json.error || 'تعذر حفظ الإعدادات. يرجى التأكد من البيانات.');
+        return false;
       }
+
+      let updatedCategories: Category[] | undefined;
+      if (tab === 'texts') {
+        const changedCats = effectiveData.categories.filter((c) => {
+          const d = catDrafts[c.id];
+          return d && (d.name.trim() !== c.name || d.nameEn.trim() !== c.nameEn) && d.name.trim().length > 0;
+        });
+        for (const c of changedCats) {
+          const d = catDrafts[c.id];
+          const cRes = await fetch(`/api/admin/categories/${c.id}`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${authToken}`,
+            },
+            body: JSON.stringify({
+              name: d.name.trim(),
+              nameEn: d.nameEn.trim() || d.name.trim(),
+            }),
+          });
+          const cJson = await cRes.json().catch(() => ({}));
+          if (cRes.ok && cJson.categories) {
+            updatedCategories = cJson.categories;
+          }
+        }
+      }
+
+      applyStoreSync({
+        settings: json.settings,
+        ...(updatedCategories ? { categories: updatedCategories } : {}),
+      });
+      notify('تم حفظ جميع التغييرات وتحديث المتجر فوراً');
+      return true;
     } catch (err) {
       onAsyncError(err instanceof Error ? err : new Error(String(err)));
+      return false;
     } finally {
       setSettingsSaving(false);
     }
@@ -732,7 +955,7 @@ export function AdminDashboard({
   };
 
   const handleTopSaveClick = async () => {
-    if (tab === 'settings') {
+    if (tab === 'settings' || tab === 'texts') {
       await saveSettingsNow();
       return;
     }
@@ -744,6 +967,30 @@ export function AdminDashboard({
         setDesignHeaderSaving(false);
       }
     }
+  };
+
+  const updateUiCopyOverride = (targetLang: AppLang, key: UiCopyKey, value: string) => {
+    setSettingsDraft((prev) => {
+      if (!prev) return prev;
+      const field = targetLang === 'en' ? 'uiTextEn' : 'uiTextAr';
+      const currentMap = { ...(prev[field] || {}) };
+      if (!value) {
+        delete currentMap[key];
+      } else {
+        currentMap[key] = value;
+      }
+      return { ...prev, [field]: currentMap };
+    });
+  };
+
+  const resetUiCopyOverride = (targetLang: AppLang, key: UiCopyKey) => {
+    setSettingsDraft((prev) => {
+      if (!prev) return prev;
+      const field = targetLang === 'en' ? 'uiTextEn' : 'uiTextAr';
+      const currentMap = { ...(prev[field] || {}) };
+      delete currentMap[key];
+      return { ...prev, [field]: currentMap };
+    });
   };
 
   const handleChangePasscode = async (e: React.FormEvent) => {
@@ -906,7 +1153,7 @@ export function AdminDashboard({
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            {(tab === 'settings' || tab === 'design') && (
+            {(tab === 'settings' || tab === 'texts' || tab === 'design') && (
               <button
                 type="button"
                 disabled={settingsSaving || designHeaderSaving}
@@ -1342,19 +1589,67 @@ export function AdminDashboard({
                 </form>
                 <div className="divide-y divide-slate-100">
                   {effectiveData.categories.map((cat) => (
-                    <div key={cat.id} className="py-2.5 flex items-center justify-between text-xs">
-                      <div>
-                        <div className="font-semibold text-slate-800">{cat.name}</div>
-                        <div className="text-[11px] text-slate-400">{cat.nameEn}</div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteCategory(cat.id)}
-                        className="p-1.5 text-slate-400 hover:text-red-600 cursor-pointer"
-                        aria-label="حذف القسم"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                    <div key={cat.id} className="py-2.5 text-xs">
+                      {editingCatId === cat.id ? (
+                        <div className="space-y-2 py-1">
+                          <input
+                            type="text"
+                            value={editingCatName}
+                            onChange={(e) => setEditingCatName(e.target.value)}
+                            placeholder="اسم القسم بالعربي"
+                            className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs"
+                          />
+                          <input
+                            type="text"
+                            value={editingCatNameEn}
+                            onChange={(e) => setEditingCatNameEn(e.target.value)}
+                            placeholder="English name"
+                            className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs"
+                          />
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleSaveCategoryRename(cat.id, editingCatName, editingCatNameEn)}
+                              className="px-3 py-1 rounded bg-emerald-600 text-white font-bold cursor-pointer"
+                            >
+                              حفظ
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingCatId(null)}
+                              className="px-3 py-1 rounded border border-slate-200 text-slate-600 cursor-pointer"
+                            >
+                              إلغاء
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <div className="font-semibold text-slate-800">{cat.name}</div>
+                            <div className="text-[11px] text-slate-400">{cat.nameEn}</div>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => startEditCategory(cat)}
+                              className="p-1.5 text-slate-400 hover:text-slate-800 cursor-pointer"
+                              aria-label="تعديل القسم"
+                              title="تعديل اسم القسم"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteCategory(cat.id)}
+                              className="p-1.5 text-slate-400 hover:text-red-600 cursor-pointer"
+                              aria-label="حذف القسم"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -1519,11 +1814,383 @@ export function AdminDashboard({
               themes={effectiveData.themes}
               settings={effectiveData.settings}
               authToken={authToken}
-              onRefresh={fetchDashboard}
+              onSyncStore={(patch) => applyStoreSync(patch)}
               onNotify={notify}
               onAsyncError={onAsyncError}
               onRegisterSave={registerDesignSave}
             />
+          )}
+
+          {/* TAB 4B: FULL SITE TEXTS & NAMES EDITOR */}
+          {tab === 'texts' && (
+            <form onSubmit={handleSaveSettings} className="space-y-6 max-w-5xl">
+              {/* Card 1: Core Storefront Hero, Store Name & Announcement Copy */}
+              <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                  <div>
+                    <h2 className="text-base font-bold text-slate-900">النصوص الرئيسية وأسماء الواجهة</h2>
+                    <p className="text-xs text-slate-500">
+                      عدّل أي كلمة أو جملة رئيسية في الموقع (اسم المتجر، العنوان الرئيسي مثل "كل مقاضي السوبر ماركت المصري..."، الوصف، الأزرار، والفوتر)
+                    </p>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={settingsSaving}
+                    className="px-5 py-2.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>{settingsSaving ? 'جاري الحفظ...' : 'حفظ جميع النصوص'}</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-700 block">اسم الموقع / البراند (عربي)</label>
+                    <input
+                      type="text"
+                      required
+                      value={settingsDraft.storeName}
+                      onChange={(e) => setSettingsDraft({ ...settingsDraft, storeName: e.target.value })}
+                      className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-slate-500"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-700 block">Store Name (English)</label>
+                    <input
+                      type="text"
+                      value={settingsDraft.storeNameEn}
+                      onChange={(e) => setSettingsDraft({ ...settingsDraft, storeNameEn: e.target.value })}
+                      className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-slate-500"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-700 block">الجملة الصغيرة أعلى البانر (عربي)</label>
+                    <input
+                      type="text"
+                      value={settingsDraft.heroKicker}
+                      onChange={(e) => setSettingsDraft({ ...settingsDraft, heroKicker: e.target.value })}
+                      className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-slate-500"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-700 block">Hero Kicker (English)</label>
+                    <input
+                      type="text"
+                      value={settingsDraft.heroKickerEn}
+                      onChange={(e) => setSettingsDraft({ ...settingsDraft, heroKickerEn: e.target.value })}
+                      className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-slate-500"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-700 block">العنوان الرئيسي الكبير (عربي)</label>
+                    <textarea
+                      rows={2}
+                      value={settingsDraft.heroHeadline}
+                      onChange={(e) => setSettingsDraft({ ...settingsDraft, heroHeadline: e.target.value })}
+                      className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-slate-500 resize-none"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-700 block">Hero Headline (English)</label>
+                    <textarea
+                      rows={2}
+                      value={settingsDraft.heroHeadlineEn}
+                      onChange={(e) => setSettingsDraft({ ...settingsDraft, heroHeadlineEn: e.target.value })}
+                      className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-slate-500 resize-none"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-700 block">الوصف الفرعي تحت العنوان (عربي)</label>
+                    <textarea
+                      rows={2}
+                      value={settingsDraft.heroSubheadline}
+                      onChange={(e) => setSettingsDraft({ ...settingsDraft, heroSubheadline: e.target.value })}
+                      className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-slate-500 resize-none"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-700 block">Hero Subheadline (English)</label>
+                    <textarea
+                      rows={2}
+                      value={settingsDraft.heroSubheadlineEn}
+                      onChange={(e) => setSettingsDraft({ ...settingsDraft, heroSubheadlineEn: e.target.value })}
+                      className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-slate-500 resize-none"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-700 block">نص الزر الرئيسي في البانر (عربي)</label>
+                    <input
+                      type="text"
+                      value={settingsDraft.heroCtaLabel}
+                      onChange={(e) => setSettingsDraft({ ...settingsDraft, heroCtaLabel: e.target.value })}
+                      className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-slate-500"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-700 block">Hero Button Label (English)</label>
+                    <input
+                      type="text"
+                      value={settingsDraft.heroCtaLabelEn}
+                      onChange={(e) => setSettingsDraft({ ...settingsDraft, heroCtaLabelEn: e.target.value })}
+                      className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-slate-500"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-700 block">نص شريط الإعلان العلوي (عربي)</label>
+                    <input
+                      type="text"
+                      value={settingsDraft.announcementText}
+                      onChange={(e) => setSettingsDraft({ ...settingsDraft, announcementText: e.target.value })}
+                      className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-slate-500"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-700 block">Announcement Text (English)</label>
+                    <input
+                      type="text"
+                      value={settingsDraft.announcementTextEn}
+                      onChange={(e) => setSettingsDraft({ ...settingsDraft, announcementTextEn: e.target.value })}
+                      className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-slate-500"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-700 block">مدة التوصيل المعروضة (عربي)</label>
+                    <input
+                      type="text"
+                      value={settingsDraft.deliveryTimeEstimate}
+                      onChange={(e) => setSettingsDraft({ ...settingsDraft, deliveryTimeEstimate: e.target.value })}
+                      className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-slate-500"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-700 block">Delivery ETA (English)</label>
+                    <input
+                      type="text"
+                      value={settingsDraft.deliveryTimeEstimateEn}
+                      onChange={(e) => setSettingsDraft({ ...settingsDraft, deliveryTimeEstimateEn: e.target.value })}
+                      className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-slate-500"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-700 block">نص الفوتر أسفل الموقع (عربي)</label>
+                    <input
+                      type="text"
+                      value={settingsDraft.footerNote}
+                      onChange={(e) => setSettingsDraft({ ...settingsDraft, footerNote: e.target.value })}
+                      className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-slate-500"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-slate-700 block">Footer Note (English)</label>
+                    <input
+                      type="text"
+                      value={settingsDraft.footerNoteEn}
+                      onChange={(e) => setSettingsDraft({ ...settingsDraft, footerNoteEn: e.target.value })}
+                      className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-slate-500"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 2: Category Names Editor */}
+              <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+                <div>
+                  <h2 className="text-base font-bold text-slate-900">تعديل أسماء الأقسام في الموقع</h2>
+                  <p className="text-xs text-slate-500">
+                    غيّر اسم أي قسم بالعربي أو الإنجليزي واضغط حفظ بجانبه ليظهر فوراً للعملاء
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {effectiveData.categories.map((cat) => {
+                    const draft = catDrafts[cat.id] || { name: cat.name, nameEn: cat.nameEn };
+                    return (
+                      <div
+                        key={cat.id}
+                        className="p-3 rounded-lg border border-slate-200 bg-slate-50/70 space-y-2"
+                      >
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            value={draft.name}
+                            onChange={(e) =>
+                              setCatDrafts((prev) => ({
+                                ...prev,
+                                [cat.id]: { ...draft, name: e.target.value },
+                              }))
+                            }
+                            placeholder="اسم القسم عربي"
+                            className="px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-none"
+                          />
+                          <input
+                            type="text"
+                            value={draft.nameEn}
+                            onChange={(e) =>
+                              setCatDrafts((prev) => ({
+                                ...prev,
+                                [cat.id]: { ...draft, nameEn: e.target.value },
+                              }))
+                            }
+                            placeholder="English Name"
+                            className="px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-none"
+                          />
+                        </div>
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="text-slate-400 font-mono-num">{cat.id}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleSaveCategoryRename(cat.id, draft.name, draft.nameEn)}
+                            className="px-3 py-1 rounded bg-slate-900 text-white font-bold hover:bg-slate-800 cursor-pointer"
+                          >
+                            حفظ القسم
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Card 3: Every UI Label, Button, Step, Marquee & AI Text */}
+              <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                  <div>
+                    <h2 className="text-base font-bold text-slate-900">تعديل كل الأزرار والعناوين والرسائل في الموقع</h2>
+                    <p className="text-xs text-slate-500">
+                      ابحث عن أي كلمة موجودة في المتجر وعدّلها بحرية تامة، أو أعدها للنص الافتراضي في أي وقت
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="search"
+                        value={textSearch}
+                        onChange={(e) => setTextSearch(e.target.value)}
+                        placeholder="ابحث عن أي نص..."
+                        className="pr-8 pl-3 py-1.5 text-xs border border-slate-200 rounded-lg outline-none w-48"
+                      />
+                    </div>
+                    <div className="inline-flex rounded-lg border border-slate-200 overflow-hidden text-xs font-bold">
+                      <button
+                        type="button"
+                        onClick={() => setTextEditLang('ar')}
+                        className={`px-3 py-1.5 cursor-pointer ${
+                          textEditLang === 'ar' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600'
+                        }`}
+                      >
+                        النصوص العربية
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTextEditLang('en')}
+                        className={`px-3 py-1.5 cursor-pointer ${
+                          textEditLang === 'en' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600'
+                        }`}
+                      >
+                        English Texts
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  {UI_COPY_GROUPS.map((group) => {
+                    const q = textSearch.trim().toLowerCase();
+                    const overrideMap =
+                      textEditLang === 'en' ? settingsDraft.uiTextEn || {} : settingsDraft.uiTextAr || {};
+                    const items = group.items.filter((item) => {
+                      if (!q) return true;
+                      const defVal = UI_COPY[textEditLang][item.key] || '';
+                      const curVal = overrideMap[item.key] || '';
+                      return (
+                        item.label.toLowerCase().includes(q) ||
+                        defVal.toLowerCase().includes(q) ||
+                        curVal.toLowerCase().includes(q) ||
+                        item.key.toLowerCase().includes(q)
+                      );
+                    });
+                    if (items.length === 0) return null;
+
+                    return (
+                      <div key={group.title} className="space-y-3">
+                        <h3 className="text-xs font-extrabold text-slate-900 bg-slate-100 px-3 py-1.5 rounded-lg">
+                          {group.title}
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {items.map((item) => {
+                            const defaultVal = UI_COPY[textEditLang][item.key];
+                            const currentVal =
+                              overrideMap[item.key] !== undefined ? overrideMap[item.key] : defaultVal;
+                            const isCustomized =
+                              overrideMap[item.key] !== undefined && overrideMap[item.key] !== defaultVal;
+                            return (
+                              <div key={item.key} className="space-y-1">
+                                <div className="flex items-center justify-between gap-2">
+                                  <label className="text-[11px] font-bold text-slate-700">{item.label}</label>
+                                  {isCustomized && (
+                                    <button
+                                      type="button"
+                                      onClick={() => resetUiCopyOverride(textEditLang, item.key)}
+                                      className="inline-flex items-center gap-1 text-[10px] text-slate-500 hover:text-slate-900 cursor-pointer"
+                                      title="إعادة للافتراضي"
+                                    >
+                                      <RotateCcw className="w-3 h-3" />
+                                      <span>افتراضي</span>
+                                    </button>
+                                  )}
+                                </div>
+                                <input
+                                  type="text"
+                                  value={currentVal}
+                                  onChange={(e) =>
+                                    updateUiCopyOverride(textEditLang, item.key, e.target.value)
+                                  }
+                                  className={`w-full px-3 py-2 text-xs border rounded-lg outline-none focus:border-slate-500 ${
+                                    isCustomized ? 'border-emerald-400 bg-emerald-50/30' : 'border-slate-200'
+                                  }`}
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-slate-100">
+                  <button
+                    type="submit"
+                    disabled={settingsSaving}
+                    className="px-6 py-3 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-50 cursor-pointer inline-flex items-center gap-2"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>{settingsSaving ? 'جاري الحفظ...' : 'حفظ جميع التعديلات'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={settingsSaving}
+                    onClick={async () => {
+                      if (await saveSettingsNow()) {
+                        onBackToStore();
+                      }
+                    }}
+                    className="px-5 py-3 rounded-lg border border-slate-200 text-slate-800 text-xs font-bold hover:bg-slate-100 disabled:opacity-50 cursor-pointer inline-flex items-center gap-2"
+                  >
+                    <ArrowRight className="w-4 h-4" />
+                    <span>حفظ وخروج للمتجر</span>
+                  </button>
+                </div>
+              </div>
+            </form>
           )}
 
           {/* TAB 5: STORE, LOGO & WHATSAPP SETTINGS */}
@@ -1835,6 +2502,28 @@ export function AdminDashboard({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
                 <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700 block">الشريط الترحيبي الصغير (عربي)</label>
+                  <input
+                    type="text"
+                    value={settingsDraft.heroKicker}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, heroKicker: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700 block">Hero Kicker (English)</label>
+                  <input
+                    type="text"
+                    value={settingsDraft.heroKickerEn}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, heroKickerEn: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none"
+                  />
+                </div>
+                <div className="space-y-1.5">
                   <label className="text-xs font-bold text-slate-700 block">العنوان الرئيسي (عربي)</label>
                   <input
                     type="text"
@@ -1878,6 +2567,94 @@ export function AdminDashboard({
                     className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none resize-none"
                   />
                 </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700 block">نص الزر الرئيسي (عربي)</label>
+                  <input
+                    type="text"
+                    value={settingsDraft.heroCtaLabel}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, heroCtaLabel: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700 block">Hero CTA (English)</label>
+                  <input
+                    type="text"
+                    value={settingsDraft.heroCtaLabelEn}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, heroCtaLabelEn: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700 block">مدة التوصيل (عربي)</label>
+                  <input
+                    type="text"
+                    value={settingsDraft.deliveryTimeEstimate}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, deliveryTimeEstimate: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700 block">Delivery Time (English)</label>
+                  <input
+                    type="text"
+                    value={settingsDraft.deliveryTimeEstimateEn}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, deliveryTimeEstimateEn: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700 block">نص الفوتر (عربي)</label>
+                  <input
+                    type="text"
+                    value={settingsDraft.footerNote}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, footerNote: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700 block">Footer Note (English)</label>
+                  <input
+                    type="text"
+                    value={settingsDraft.footerNoteEn}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, footerNoteEn: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700 block">Instagram</label>
+                  <input
+                    type="text"
+                    value={settingsDraft.instagramHandle}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, instagramHandle: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700 block">TikTok</label>
+                  <input
+                    type="text"
+                    value={settingsDraft.tiktokHandle}
+                    onChange={(e) =>
+                      setSettingsDraft({ ...settingsDraft, tiktokHandle: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-lg outline-none"
+                  />
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100">
@@ -1893,8 +2670,9 @@ export function AdminDashboard({
                   type="button"
                   disabled={settingsSaving}
                   onClick={async () => {
-                    await saveSettingsNow();
-                    onBackToStore();
+                    if (await saveSettingsNow()) {
+                      onBackToStore();
+                    }
                   }}
                   className="px-5 py-3 rounded-lg border border-slate-200 text-slate-800 text-xs font-bold hover:bg-slate-100 disabled:opacity-50 cursor-pointer inline-flex items-center gap-2 transition-colors"
                 >

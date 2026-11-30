@@ -79341,7 +79341,10 @@ var DEFAULT_DATABASE = {
 
 // src/utils/zizoEngine.ts
 function normalizeArabic(text) {
-  return (text || "").toLowerCase().replace(/[\u064B-\u065F\u0670]/g, "").replace(/[أإآٱ]/g, "\u0627").replace(/ى/g, "\u064A").replace(/ة/g, "\u0647").replace(/ؤ/g, "\u0648").replace(/ئ/g, "\u064A").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+  return (text || "").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "\u0627").replace(/ى/g, "\u064A").replace(/ة/g, "\u0647").replace(/ؤ/g, "\u0648").replace(/ئ/g, "\u064A").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+}
+function stripDescriptionBoilerplate(desc) {
+  return (desc || "").replace(/—\s*متوفر طازج وبأفضل سعر في قسم[^.]*\.?/g, "").replace(/—\s*Fresh Egyptian supermarket staple in[^.]*\.?/gi, "").trim();
 }
 function tokenizeQuery(query) {
   const norm = normalizeArabic(query);
@@ -79382,7 +79385,14 @@ function tokenizeQuery(query) {
     "\u0641\u064A\u0646",
     "\u0639\u0634\u0627\u0646",
     "\u0639\u0644\u0634\u0627\u0646",
-    "\u0643\u0644"
+    "\u0643\u0644",
+    "\u062D\u0644\u0647",
+    "\u0635\u064A\u0646\u064A\u0647",
+    "\u0637\u0628\u0642",
+    "\u0627\u0643\u0644\u0647",
+    "\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647",
+    "\u062F\u0644\u0648\u0642\u062A\u064A",
+    "\u0628\u0633\u0631\u0639\u0647"
   ]);
   const tokens = [];
   for (const raw of norm.split(" ")) {
@@ -79394,79 +79404,226 @@ function tokenizeQuery(query) {
   }
   return Array.from(new Set(tokens));
 }
+function matchesToken(words, fullText, token) {
+  if (!token) return false;
+  if (token.length <= 3) {
+    return words.includes(token);
+  }
+  return words.some((w) => w === token || w.startsWith(token) || w.includes(token)) || fullText.includes(token);
+}
 var RECIPE_TEMPLATES = [
   {
-    keywords: ["\u0645\u062D\u0634\u064A", "\u0643\u0631\u0646\u0628", "\u0648\u0631\u0642 \u0639\u0646\u0628", "\u0628\u0627\u0630\u0646\u062C\u0627\u0646", "\u0643\u0648\u0633\u0647"],
-    reply: "\u064A\u0627 \u062E\u0637\u064A\u0631! \u0623\u062D\u0644\u0649 \u062D\u0644\u0629 \u0645\u062D\u0634\u064A \u0645\u0634\u0643\u0644 \u0639\u0644\u0649 \u0623\u0635\u0644\u0647 \u{1FAD3}\u{1F336}\uFE0F:\n\u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631 \u0648\u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644:\n1. \u0623\u0631\u0632 \u0645\u0635\u0631\u064A \u0645\u063A\u0633\u0648\u0644 \u0648\u0645\u0635\u0641\u0649 (1 \u0643\u064A\u0644\u0648).\n2. \u0639\u0635\u064A\u0631 \u0637\u0645\u0627\u0637\u0645 \u0641\u0631\u064A\u0634 + \u0635\u0644\u0635\u0629 \u0637\u0645\u0627\u0637\u0645 \u0645\u0631\u0643\u0632\u0629 + \u0628\u0635\u0644 \u0645\u0641\u0631\u0648\u0645.\n3. \u0632\u064A\u062A \u0630\u0631\u0629 \u0623\u0648 \u0639\u0628\u0627\u062F \u0634\u0645\u0633 + \u0645\u0639\u0644\u0642\u0629 \u0633\u0645\u0646\u0629 \u0628\u0644\u062F\u064A \u0644\u062A\u0644\u0645\u064A\u0639 \u0627\u0644\u062E\u0644\u0637\u0629.\n4. \u0628\u0647\u0627\u0631\u0627\u062A \u0645\u062D\u0634\u064A\u060C \u0643\u0645\u0648\u0646\u060C \u0641\u0644\u0641\u0644 \u0623\u0633\u0648\u062F\u060C \u0645\u0644\u062D\u060C \u0648\u062E\u0636\u0631\u0629 (\u0634\u0628\u062A \u0648\u0628\u0642\u062F\u0648\u0646\u0633 \u0648\u0643\u0632\u0628\u0631\u0629).\n\u062F\u064A \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629 \u0639\u0646\u062F\u0646\u0627 \u0641\u064A \u0627\u0644\u0633\u0648\u0628\u0631 \u0645\u0627\u0631\u0643\u062A \u2014 \u062A\u0642\u062F\u0631 \u062A\u0636\u064A\u0641\u0647\u0627 \u0643\u0644\u0647\u0627 \u0628\u0636\u063A\u0637\u0629 \u0648\u0627\u062D\u062F\u0629 \u0644\u0644\u0639\u0631\u0628\u0629:",
-    ingredientTerms: ["\u0627\u0631\u0632", "\u0635\u0644\u0635\u0647", "\u0637\u0645\u0627\u0637\u0645", "\u0632\u064A\u062A", "\u0633\u0645\u0646", "\u0641\u0644\u0641\u0644 \u0627\u0633\u0648\u062F", "\u0643\u0645\u0648\u0646", "\u0645\u0644\u062D"]
+    id: "mahshi",
+    keywords: ["\u0645\u062D\u0634\u064A", "\u0643\u0631\u0646\u0628", "\u0648\u0631\u0642 \u0639\u0646\u0628", "\u0628\u0627\u0630\u0646\u062C\u0627\u0646", "\u0643\u0648\u0633\u0647", "\u0645\u0645\u0628\u0627\u0631"],
+    excludedCategoryIds: ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks", "cat-bakery"],
+    reply: "\u064A\u0627 \u062E\u0637\u064A\u0631! \u0623\u062D\u0644\u0649 \u062D\u0644\u0629 \u0645\u062D\u0634\u064A \u0645\u0634\u0643\u0644 \u0639\u0644\u0649 \u0623\u0635\u0644\u0647 \u{1FAD3}\u{1F336}\uFE0F:\n\u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631 \u0648\u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644:\n1. \u0623\u0631\u0632 \u0645\u0635\u0631\u064A \u0645\u063A\u0633\u0648\u0644 \u0648\u0645\u0635\u0641\u0649 (1 \u0643\u064A\u0644\u0648) \u2014 \u0648\u064A\u0641\u0636\u0644 \u0628\u062F\u0648\u0646 \u0646\u0642\u0639 \u0643\u062A\u064A\u0631.\n2. \u0639\u0635\u064A\u0631 \u0637\u0645\u0627\u0637\u0645 \u0641\u0631\u064A\u0634 + \u0635\u0644\u0635\u0629 \u0637\u0645\u0627\u0637\u0645 \u0645\u0631\u0643\u0632\u0629 + \u0628\u0635\u0644 \u0645\u0641\u0631\u0648\u0645 \u0648\u062A\u0648\u0645.\n3. \u0632\u064A\u062A \u0630\u0631\u0629 \u0623\u0648 \u0639\u0628\u0627\u062F \u0634\u0645\u0633 + \u0645\u0639\u0644\u0642\u0629 \u0633\u0645\u0646\u0629 \u0628\u0644\u062F\u064A \u0644\u062A\u0644\u0645\u064A\u0639 \u0627\u0644\u062E\u0644\u0637\u0629.\n4. \u062E\u0636\u0627\u0631 \u0627\u0644\u0645\u062D\u0634\u064A (\u0628\u0627\u0630\u0646\u062C\u0627\u0646 \u0645\u0642\u0648\u0631\u060C \u0643\u0648\u0633\u0629 \u0645\u0642\u0648\u0631\u0629\u060C \u0641\u0644\u0641\u0644 \u0631\u0648\u0645\u064A\u060C \u0623\u0648 \u0643\u0631\u0646\u0628 / \u0648\u0631\u0642 \u0639\u0646\u0628) + \u0641\u0644\u0641\u0644 \u0623\u0633\u0648\u062F \u0648\u0643\u0645\u0648\u0646 \u0648\u0645\u0644\u062D.\n\u062F\u064A \u0627\u0644\u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629 \u0639\u0646\u062F\u0646\u0627 \u0641\u064A \u0627\u0644\u0633\u0648\u0628\u0631 \u0645\u0627\u0631\u0643\u062A \u2014 \u062A\u0642\u062F\u0631 \u062A\u0636\u064A\u0641\u0647\u0627 \u0628\u0636\u063A\u0637\u0629 \u0648\u0627\u062D\u062F\u0629 \u0644\u0644\u0639\u0631\u0628\u0629:",
+    ingredientSpecs: [
+      { term: "\u0627\u0631\u0632", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0643\u0641\u062A\u0647", "\u062E\u0644\u0637\u0647", "\u062A\u0648\u0627\u0628\u0644", "\u0628\u0633\u0645\u062A\u064A", "\u0645\u0643\u0631\u0648\u0646", "\u0628\u0627\u0644\u0644\u0628\u0646"], preferredKeywords: ["\u0645\u0635\u0631\u064A", "\u0627\u0628\u064A\u0636"] },
+      { term: "\u0628\u0627\u0630\u0646\u062C\u0627\u0646 \u0645\u0642\u0648\u0631", allowedCategoryIds: ["cat-produce"], preferredKeywords: ["\u0645\u0642\u0648\u0631"] },
+      { term: "\u0643\u0648\u0633\u0647 \u0645\u0642\u0648\u0631\u0647", allowedCategoryIds: ["cat-produce"], preferredKeywords: ["\u0645\u0642\u0648\u0631"] },
+      { term: "\u0635\u0644\u0635\u0647 \u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0641\u0648\u0644", "\u0641\u0627\u0635\u0648\u0644\u064A\u0627\u0621", "\u0634\u064A\u0628\u0633\u064A"] },
+      { term: "\u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u0634\u064A\u0628\u0633\u064A", "\u0635\u0644\u0635\u0647"] },
+      { term: "\u0628\u0635\u0644", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u0634\u064A\u0628\u0633\u064A", "\u0633\u0646\u0627\u0643\u0633"] },
+      { term: "\u0643\u0631\u0646\u0628 \u0628\u0644\u062F\u064A \u062D\u0634\u0648", allowedCategoryIds: ["cat-produce"], preferredKeywords: ["\u062D\u0634\u0648"] },
+      { term: "\u0648\u0631\u0642 \u0639\u0646\u0628", allowedCategoryIds: ["cat-frozen", "cat-produce", "cat-pantry"] },
+      { term: "\u0632\u064A\u062A", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0632\u064A\u062A\u0648\u0646", "\u0634\u064A\u0628\u0633\u064A"] },
+      { term: "\u0633\u0645\u0646", allowedCategoryIds: ["cat-pantry"] }
+    ]
   },
   {
-    keywords: ["\u0628\u0634\u0627\u0645\u064A\u0644", "\u0645\u0643\u0631\u0648\u0646\u0647 \u0628\u0634\u0627\u0645\u064A\u0644", "\u0646\u062C\u0631\u0633\u0643\u0648"],
-    reply: "\u0635\u064A\u0646\u064A\u0629 \u0627\u0644\u0645\u0643\u0631\u0648\u0646\u0629 \u0628\u0627\u0644\u0628\u0634\u0627\u0645\u064A\u0644 \u0627\u0644\u062E\u0637\u064A\u0631\u0629 \u{1F35D}:\n\u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631 \u0648\u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644:\n1. \u0645\u0643\u0631\u0648\u0646\u0629 \u0642\u0644\u0645 \u0645\u0633\u0644\u0648\u0642\u0629 \u0646\u0635 \u0633\u0644\u0642\u0629.\n2. \u0644\u062D\u0645 \u0645\u0641\u0631\u0648\u0645 \u0645\u062A\u0639\u0635\u062C \u0645\u0639 \u0628\u0635\u0644 \u0648\u0635\u0644\u0635\u0629 \u0648\u0628\u0647\u0627\u0631\u0627\u062A (\u0623\u0648 \u0641\u0631\u0627\u062E \u0644\u0644\u0646\u062C\u0631\u0633\u0643\u0648).\n3. \u0644\u0644\u0628\u0634\u0627\u0645\u064A\u0644: 4 \u0645\u0639\u0627\u0644\u0642 \u062F\u0642\u064A\u0642 + 4 \u0645\u0639\u0627\u0644\u0642 \u0633\u0645\u0646/\u0632\u0628\u062F\u0629 + \u0644\u062A\u0631 \u062D\u0644\u064A\u0628 \u0643\u0627\u0645\u0644 \u0627\u0644\u062F\u0633\u0645.\n4. \u0639\u0644\u0649 \u0627\u0644\u0648\u0634: \u062C\u0628\u0646\u0629 \u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627 \u0623\u0648 \u0631\u0648\u0645\u064A \u0645\u0628\u0634\u0648\u0631\u0629 \u0644\u0644\u062A\u062D\u0645\u064A\u0631.\n\u062A\u0641\u0636\u0644 \u0643\u0644 \u0645\u0643\u0648\u0646\u0627\u062A\u0647\u0627 \u0627\u0644\u062C\u0627\u0647\u0632\u0629 \u0644\u0644\u0637\u0644\u0628 \u0627\u0644\u0633\u0631\u064A\u0639:",
-    ingredientTerms: ["\u0645\u0643\u0631\u0648\u0646\u0647", "\u0642\u0644\u0645", "\u062D\u0644\u064A\u0628", "\u0644\u0628\u0646", "\u062F\u0642\u064A\u0642", "\u0633\u0645\u0646", "\u0632\u0628\u062F\u0647", "\u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627", "\u0644\u062D\u0645"]
+    id: "bechamel",
+    keywords: ["\u0628\u0634\u0627\u0645\u064A\u0644", "\u0645\u0643\u0631\u0648\u0646\u0647 \u0628\u0634\u0627\u0645\u064A\u0644", "\u0646\u062C\u0631\u0633\u0643\u0648", "\u0644\u0627\u0632\u0627\u0646\u064A\u0627"],
+    excludedCategoryIds: ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks", "cat-bakery"],
+    reply: "\u0635\u064A\u0646\u064A\u0629 \u0627\u0644\u0645\u0643\u0631\u0648\u0646\u0629 \u0628\u0627\u0644\u0628\u0634\u0627\u0645\u064A\u0644 \u0627\u0644\u062E\u0637\u064A\u0631\u0629 \u{1F35D}:\n\u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631 \u0648\u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644:\n1. \u0645\u0643\u0631\u0648\u0646\u0629 \u0641\u0631\u0646/\u0642\u0644\u0645 \u0645\u0633\u0644\u0648\u0642\u0629 \u0646\u0635 \u0633\u0644\u0642\u0629.\n2. \u0644\u062D\u0645 \u0645\u0641\u0631\u0648\u0645 \u0645\u062A\u0639\u0635\u062C \u0645\u0639 \u0628\u0635\u0644 \u0648\u0635\u0644\u0635\u0629 \u0648\u0628\u0647\u0627\u0631\u0627\u062A (\u0623\u0648 \u0641\u0631\u0627\u062E \u0644\u0644\u0646\u062C\u0631\u0633\u0643\u0648).\n3. \u0644\u0644\u0628\u0634\u0627\u0645\u064A\u0644: 4 \u0645\u0639\u0627\u0644\u0642 \u062F\u0642\u064A\u0642 + 4 \u0645\u0639\u0627\u0644\u0642 \u0633\u0645\u0646/\u0632\u0628\u062F\u0629 + \u0644\u062A\u0631 \u062D\u0644\u064A\u0628 \u0643\u0627\u0645\u0644 \u0627\u0644\u062F\u0633\u0645.\n4. \u0639\u0644\u0649 \u0627\u0644\u0648\u0634: \u062C\u0628\u0646\u0629 \u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627 \u0623\u0648 \u0634\u064A\u062F\u0631 \u0644\u0644\u062A\u062D\u0645\u064A\u0631.\n\u062A\u0641\u0636\u0644 \u0643\u0644 \u0645\u0643\u0648\u0646\u0627\u062A\u0647\u0627 \u0627\u0644\u062C\u0627\u0647\u0632\u0629 \u0644\u0644\u0637\u0644\u0628 \u0627\u0644\u0633\u0631\u064A\u0639:",
+    ingredientSpecs: [
+      { term: "\u0645\u0643\u0631\u0648\u0646\u0647 \u0641\u0631\u0646", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u062D\u0644\u064A\u0628", allowedCategoryIds: ["cat-dairy"] },
+      { term: "\u062F\u0642\u064A\u0642", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0633\u0645\u0646", allowedCategoryIds: ["cat-pantry", "cat-dairy"] },
+      { term: "\u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627", allowedCategoryIds: ["cat-dairy"] },
+      { term: "\u0644\u062D\u0645", allowedCategoryIds: ["cat-frozen"] }
+    ]
   },
   {
+    id: "koshari",
     keywords: ["\u0643\u0634\u0631\u064A"],
-    reply: "\u0623\u062D\u0644\u0649 \u0637\u0628\u0642 \u0643\u0634\u0631\u064A \u0645\u0635\u0631\u064A \u0632\u064A \u0628\u062A\u0627\u0639 \u0627\u0644\u0645\u062D\u0644\u0627\u062A \u{1F525}\u{1F372}:\n\u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631 \u0648\u0627\u0644\u062E\u0637\u0648\u0627\u062A:\n1. \u0623\u0631\u0632 \u0645\u0635\u0631\u064A + \u0639\u062F\u0633 \u0628\u062C\u0628\u0629 \u0645\u0633\u0644\u0648\u0642 + \u0645\u0643\u0631\u0648\u0646\u0629 (\u0627\u0633\u0628\u0627\u062C\u062A\u064A \u0648\u0635\u063A\u064A\u0631\u0629).\n2. \u062D\u0645\u0635 \u0627\u0644\u0634\u0627\u0645 \u0648\u0628\u0635\u0644 \u0645\u0642\u0631\u0645\u0634 \u0645\u062D\u0645\u0631 \u0641\u064A \u0632\u064A\u062A \u063A\u0632\u064A\u0631.\n3. \u0627\u0644\u0635\u0644\u0635\u0629: \u0637\u0645\u0627\u0637\u0645 \u0648\u0635\u0644\u0635\u0629 \u0648\u062E\u0644 \u0648\u062B\u0648\u0645 \u0648\u0643\u0645\u0648\u0646 \u0648\u0634\u0637\u0629.\n\u062C\u0645\u0639\u0646\u0627 \u0644\u0643 \u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0643\u0634\u0631\u064A \u0627\u0644\u0645\u0648\u062C\u0648\u062F\u0629 \u0641\u064A \u0627\u0644\u0645\u062A\u062C\u0631:",
-    ingredientTerms: ["\u0627\u0631\u0632", "\u0639\u062F\u0633", "\u0645\u0643\u0631\u0648\u0646\u0647", "\u0635\u0644\u0635\u0647", "\u0632\u064A\u062A", "\u062E\u0644", "\u0643\u0645\u0648\u0646"]
+    excludedCategoryIds: ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks", "cat-bakery"],
+    reply: "\u0623\u062D\u0644\u0649 \u0637\u0628\u0642 \u0643\u0634\u0631\u064A \u0645\u0635\u0631\u064A \u0632\u064A \u0628\u062A\u0627\u0639 \u0627\u0644\u0645\u062D\u0644\u0627\u062A \u{1F525}\u{1F372}:\n\u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631 \u0648\u0627\u0644\u062E\u0637\u0648\u0627\u062A:\n1. \u0623\u0631\u0632 \u0645\u0635\u0631\u064A + \u0639\u062F\u0633 \u0628\u062C\u0628\u0629 \u0645\u0633\u0644\u0648\u0642 + \u0645\u0643\u0631\u0648\u0646\u0629 (\u0627\u0633\u0628\u0627\u062C\u062A\u064A \u0648\u0635\u063A\u064A\u0631\u0629).\n2. \u0628\u0635\u0644 \u0645\u0642\u0631\u0645\u0634 \u0645\u062D\u0645\u0631 \u0641\u064A \u0632\u064A\u062A \u063A\u0632\u064A\u0631.\n3. \u0627\u0644\u0635\u0644\u0635\u0629 \u0648\u0627\u0644\u062F\u0642\u0629: \u0637\u0645\u0627\u0637\u0645 \u0648\u0635\u0644\u0635\u0629 \u0648\u062E\u0644 \u0648\u062B\u0648\u0645 \u0648\u0643\u0645\u0648\u0646.\n\u062C\u0645\u0639\u0646\u0627 \u0644\u0643 \u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0643\u0634\u0631\u064A \u0627\u0644\u0645\u0648\u062C\u0648\u062F\u0629 \u0641\u064A \u0627\u0644\u0645\u062A\u062C\u0631:",
+    ingredientSpecs: [
+      { term: "\u0627\u0631\u0632", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0643\u0641\u062A\u0647", "\u062E\u0644\u0637\u0647", "\u062A\u0648\u0627\u0628\u0644", "\u0628\u0633\u0645\u062A\u064A"] },
+      { term: "\u0639\u062F\u0633", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0645\u0643\u0631\u0648\u0646\u0647", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0635\u0644\u0635\u0647 \u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0641\u0648\u0644", "\u0641\u0627\u0635\u0648\u0644\u064A\u0627\u0621"] },
+      { term: "\u0632\u064A\u062A", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0632\u064A\u062A\u0648\u0646"] },
+      { term: "\u0628\u0635\u0644", allowedCategoryIds: ["cat-produce"] }
+    ]
   },
   {
+    id: "kabsa",
     keywords: ["\u0643\u0628\u0633\u0647", "\u0628\u0631\u064A\u0627\u0646\u064A", "\u0645\u0646\u062F\u064A"],
-    reply: "\u0627\u0644\u0643\u0628\u0633\u0629 \u0627\u0644\u0633\u0639\u0648\u062F\u064A \u0639\u0644\u0649 \u0623\u0635\u0648\u0644\u0647\u0627 \u{1F357}\u{1F35A}:\n\u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631 \u0648\u0627\u0644\u062E\u0637\u0648\u0627\u062A:\n1. \u0623\u0631\u0632 \u0628\u0633\u0645\u062A\u064A \u0647\u0646\u062F\u064A \u0637\u0648\u064A\u0644 \u0627\u0644\u062D\u0628\u0629 (\u0645\u063A\u0633\u0648\u0644 \u0648\u0645\u0646\u0642\u0648\u0639 20 \u062F\u0642\u064A\u0642\u0629).\n2. \u0641\u0631\u0627\u062E \u0623\u0648 \u0644\u062D\u0645 + \u0628\u0635\u0644 + \u0635\u0644\u0635\u0629 \u0637\u0645\u0627\u0637\u0645.\n3. \u0628\u0647\u0627\u0631\u0627\u062A \u0643\u0628\u0633\u0629 \u0635\u062D\u064A\u062D\u0629 \u0648\u0645\u0637\u062D\u0648\u0646\u0629 (\u0642\u0631\u0641\u0629\u060C \u062D\u0628\u0647\u0627\u0646\u060C \u0644\u0648\u0645\u064A\u060C \u0643\u0631\u0643\u0645).\n4. \u0633\u0645\u0646 \u0623\u0648 \u0632\u064A\u062A \u0644\u0644\u062A\u062D\u0645\u064A\u0631.\n\u0643\u0644 \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0644\u064A \u0647\u062A\u062D\u062A\u0627\u062C\u0647\u0627 \u0623\u0647\u064A:",
-    ingredientTerms: ["\u0628\u0633\u0645\u062A\u064A", "\u0627\u0631\u0632", "\u0641\u0631\u0627\u062E", "\u062F\u062C\u0627\u062C", "\u0635\u0644\u0635\u0647", "\u0633\u0645\u0646", "\u0628\u0647\u0627\u0631\u0627\u062A"]
+    excludedCategoryIds: ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks", "cat-bakery"],
+    reply: "\u0627\u0644\u0643\u0628\u0633\u0629 \u0627\u0644\u0633\u0639\u0648\u062F\u064A \u0639\u0644\u0649 \u0623\u0635\u0648\u0644\u0647\u0627 \u{1F357}\u{1F35A}:\n\u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631 \u0648\u0627\u0644\u062E\u0637\u0648\u0627\u062A:\n1. \u0623\u0631\u0632 \u0628\u0633\u0645\u062A\u064A \u0647\u0646\u062F\u064A \u0637\u0648\u064A\u0644 \u0627\u0644\u062D\u0628\u0629 (\u0645\u063A\u0633\u0648\u0644 \u0648\u0645\u0646\u0642\u0648\u0639 20 \u062F\u0642\u064A\u0642\u0629).\n2. \u0641\u0631\u0627\u062E \u0623\u0648 \u0644\u062D\u0645 + \u0628\u0635\u0644 + \u0635\u0644\u0635\u0629 \u0637\u0645\u0627\u0637\u0645.\n3. \u0628\u0647\u0627\u0631\u0627\u062A \u0643\u0628\u0633\u0629/\u0645\u0646\u062F\u064A + \u0633\u0645\u0646 \u0623\u0648 \u0632\u064A\u062A \u0644\u0644\u062A\u062D\u0645\u064A\u0631.\n\u0643\u0644 \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0644\u064A \u0647\u062A\u062D\u062A\u0627\u062C\u0647\u0627 \u0623\u0647\u064A:",
+    ingredientSpecs: [
+      { term: "\u0628\u0633\u0645\u062A\u064A", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0641\u0631\u0627\u062E", allowedCategoryIds: ["cat-frozen"] },
+      { term: "\u0628\u0647\u0627\u0631\u0627\u062A", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0635\u0644\u0635\u0647 \u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0641\u0648\u0644", "\u0641\u0627\u0635\u0648\u0644\u064A\u0627\u0621"] },
+      { term: "\u0633\u0645\u0646", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0628\u0635\u0644", allowedCategoryIds: ["cat-produce"] }
+    ]
   },
   {
-    keywords: ["\u0641\u0637\u0627\u0631", "\u0627\u0641\u0637\u0627\u0631", "\u062C\u0628\u0646\u0647", "\u0641\u0648\u0644", "\u0628\u064A\u0636", "\u0639\u064A\u0634", "\u062A\u0648\u0633\u062A"],
+    id: "breakfast",
+    keywords: ["\u0641\u0637\u0627\u0631", "\u0627\u0641\u0637\u0627\u0631", "\u0641\u0648\u0644", "\u0628\u064A\u0636", "\u062C\u0628\u0646\u0647"],
+    excludedCategoryIds: ["cat-chips", "cat-care"],
     reply: "\u0623\u062D\u0644\u0649 \u0641\u0637\u0627\u0631 \u0633\u0631\u064A\u0639 \u064A\u0634\u062D\u0646 \u064A\u0648\u0645\u0643 \u26A1\u{1F9C0}:\n\u0645\u0642\u0627\u0636\u064A \u0627\u0644\u0641\u0637\u0627\u0631 \u0627\u0644\u0623\u0633\u0627\u0633\u064A\u0629:\n\u2022 \u062C\u0628\u0646 \u0645\u062A\u0646\u0648\u0639\u0629 (\u0628\u064A\u0636\u0627\u0621\u060C \u0634\u064A\u062F\u0631\u060C \u0631\u0648\u0645\u064A\u060C \u0643\u0631\u064A\u0645\u064A).\n\u2022 \u0644\u0628\u0646 \u0648\u0632\u0628\u0627\u062F\u064A \u0648\u0645\u0631\u0628\u0649 \u0623\u0648 \u0639\u0633\u0644 \u0646\u062D\u0644.\n\u2022 \u0628\u064A\u0636 \u0648\u062A\u0648\u0633\u062A \u0623\u0648 \u0639\u064A\u0634 \u0637\u0627\u0632\u0629 + \u0634\u0627\u064A \u0623\u0648 \u0646\u0633\u0643\u0627\u0641\u064A\u0647.\n\u0627\u062E\u062A\u0631 \u0645\u0646 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0627\u0644\u0637\u0627\u0632\u062C\u0629 \u0627\u0644\u0644\u064A \u0642\u062F\u0627\u0645\u0643:",
-    ingredientTerms: ["\u062C\u0628\u0646\u0647", "\u0644\u0628\u0646", "\u062D\u0644\u064A\u0628", "\u0628\u064A\u0636", "\u062A\u0648\u0633\u062A", "\u0645\u0631\u0628\u064A", "\u0639\u0633\u0644", "\u0634\u0627\u064A"]
+    ingredientSpecs: [
+      { term: "\u062C\u0628\u0646\u0647", allowedCategoryIds: ["cat-dairy"] },
+      { term: "\u062D\u0644\u064A\u0628", allowedCategoryIds: ["cat-dairy"] },
+      { term: "\u0628\u064A\u0636", allowedCategoryIds: ["cat-dairy"] },
+      { term: "\u062A\u0648\u0633\u062A", allowedCategoryIds: ["cat-bakery"] },
+      { term: "\u0641\u0648\u0644", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0634\u0627\u064A", allowedCategoryIds: ["cat-drinks"] }
+    ]
   },
   {
-    keywords: ["\u0639\u0634\u0627\u0621", "\u0633\u0631\u064A\u0639", "\u062C\u0648\u0639", "\u0633\u0627\u0646\u062F\u0648\u062A\u0634", "\u0633\u0646\u0627\u0643\u0633", "\u062A\u0633\u0627\u0644\u064A", "\u0634\u064A\u0628\u0633\u064A"],
-    reply: "\u0633\u0647\u0631\u0629 \u0631\u0627\u064A\u0642\u0629 \u0623\u0648 \u0639\u0634\u0627\u0621 \u062E\u0641\u064A\u0641 \u0648\u0633\u0631\u064A\u0639 \u{1F319}\u{1F96A}:\n\u062C\u0645\u0639\u0646\u0627\u0644\u0643 \u062D\u0627\u062C\u0627\u062A \u0633\u0631\u064A\u0639\u0629 \u0648\u0644\u0630\u064A\u0630\u0629 (\u0633\u0646\u0627\u0643\u0633\u060C \u0623\u062C\u0628\u0627\u0646\u060C \u0639\u0635\u0627\u0626\u0631\u060C \u0648\u0645\u0642\u0631\u0645\u0634\u0627\u062A) \u062A\u0648\u0635\u0644 \u0644\u0643 \u0641\u064A \u062F\u0642\u0627\u0626\u0642:",
-    ingredientTerms: ["\u0634\u064A\u0628\u0633\u064A", "\u0628\u064A\u0628\u0633\u064A", "\u0639\u0635\u064A\u0631", "\u062C\u0628\u0646\u0647", "\u062A\u0648\u0633\u062A", "\u0628\u0633\u0643\u0648\u064A\u062A", "\u0634\u0648\u0643\u0648\u0644\u0627\u062A\u0647"]
+    id: "snacks",
+    keywords: ["\u0639\u0634\u0627\u0621", "\u0633\u0646\u0627\u0643\u0633", "\u062A\u0633\u0627\u0644\u064A", "\u0634\u064A\u0628\u0633\u064A", "\u0633\u0647\u0631\u0647"],
+    excludedCategoryIds: ["cat-care"],
+    reply: "\u0633\u0647\u0631\u0629 \u0631\u0627\u064A\u0642\u0629 \u0623\u0648 \u062A\u0633\u0627\u0644\u064A \u0633\u0631\u064A\u0639\u0629 \u{1F319}\u{1F37F}:\n\u062C\u0645\u0639\u0646\u0627\u0644\u0643 \u062D\u0627\u062C\u0627\u062A \u0633\u0631\u064A\u0639\u0629 \u0648\u0644\u0630\u064A\u0630\u0629 (\u0633\u0646\u0627\u0643\u0633\u060C \u0623\u062C\u0628\u0627\u0646\u060C \u0639\u0635\u0627\u0626\u0631\u060C \u0648\u0645\u0642\u0631\u0645\u0634\u0627\u062A) \u062A\u0648\u0635\u0644 \u0644\u0643 \u0641\u064A \u062F\u0642\u0627\u0626\u0642:",
+    ingredientSpecs: [
+      { term: "\u0634\u064A\u0628\u0633\u064A", allowedCategoryIds: ["cat-chips"] },
+      { term: "\u0628\u064A\u0628\u0633\u064A", allowedCategoryIds: ["cat-drinks"] },
+      { term: "\u0639\u0635\u064A\u0631", allowedCategoryIds: ["cat-drinks"] },
+      { term: "\u0628\u0633\u0643\u0648\u064A\u062A", allowedCategoryIds: ["cat-biscuits"] },
+      { term: "\u062C\u0628\u0646\u0647", allowedCategoryIds: ["cat-dairy"] },
+      { term: "\u0645\u0648\u0644\u062A\u0648", allowedCategoryIds: ["cat-bakery"] }
+    ]
   },
   {
+    id: "pizza",
     keywords: ["\u0628\u064A\u062A\u0632\u0627", "\u0641\u0637\u064A\u0631"],
-    reply: "\u0628\u064A\u062A\u0632\u0627 \u0628\u064A\u062A\u064A \u0623\u062D\u0644\u0649 \u0645\u0646 \u0627\u0644\u0645\u0637\u0627\u0639\u0645 \u{1F355}:\n\u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631:\n1. \u062F\u0642\u064A\u0642 \u0641\u0627\u062E\u0631 + \u062E\u0645\u064A\u0631\u0629 \u0641\u0648\u0631\u064A\u0629 + \u0632\u064A\u062A \u0632\u064A\u062A\u0648\u0646 \u0623\u0648 \u0630\u0631\u0629.\n2. \u0635\u0644\u0635\u0629 \u0628\u064A\u062A\u0632\u0627/\u0637\u0645\u0627\u0637\u0645 + \u0632\u0639\u062A\u0631.\n3. \u062C\u0628\u0646\u0629 \u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627 \u0648\u0634\u064A\u062F\u0631 + \u0632\u064A\u062A\u0648\u0646 \u0634\u0631\u0627\u0626\u062D + \u0641\u0644\u0641\u0644.\n\u0627\u0644\u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0645\u062A\u0627\u062D\u0629 \u0639\u0646\u062F\u0646\u0627:",
-    ingredientTerms: ["\u062F\u0642\u064A\u0642", "\u0632\u064A\u062A", "\u0635\u0644\u0635\u0647", "\u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627", "\u0634\u064A\u062F\u0631", "\u0632\u064A\u062A\u0648\u0646"]
+    excludedCategoryIds: ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks"],
+    reply: "\u0628\u064A\u062A\u0632\u0627 \u0628\u064A\u062A\u064A \u0623\u062D\u0644\u0649 \u0645\u0646 \u0627\u0644\u0645\u0637\u0627\u0639\u0645 \u{1F355}:\n\u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631:\n1. \u062F\u0642\u064A\u0642 \u0641\u0627\u062E\u0631 + \u062E\u0645\u064A\u0631\u0629 \u0641\u0648\u0631\u064A\u0629 + \u0632\u064A\u062A.\n2. \u0635\u0644\u0635\u0629 \u0637\u0645\u0627\u0637\u0645 + \u0641\u0644\u0641\u0644 \u0623\u0644\u0648\u0627\u0646 \u0648\u0632\u064A\u062A\u0648\u0646.\n3. \u062C\u0628\u0646\u0629 \u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627 \u0648\u0634\u064A\u062F\u0631.\n\u0627\u0644\u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0645\u062A\u0627\u062D\u0629 \u0639\u0646\u062F\u0646\u0627:",
+    ingredientSpecs: [
+      { term: "\u062F\u0642\u064A\u0642", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627", allowedCategoryIds: ["cat-dairy"] },
+      { term: "\u0635\u0644\u0635\u0647 \u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0641\u0648\u0644", "\u0641\u0627\u0635\u0648\u0644\u064A\u0627\u0621"] },
+      { term: "\u0632\u064A\u062A\u0648\u0646", allowedCategoryIds: ["cat-pantry", "cat-produce"] },
+      { term: "\u0641\u0644\u0641\u0644 \u0627\u0644\u0648\u0627\u0646", allowedCategoryIds: ["cat-produce"] },
+      { term: "\u0632\u064A\u062A", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0632\u064A\u062A\u0648\u0646"] }
+    ]
   },
   {
+    id: "molokhia",
     keywords: ["\u0645\u0644\u0648\u062E\u064A\u0647", "\u0641\u0631\u0627\u062E", "\u0628\u0627\u0646\u064A\u0647"],
-    reply: "\u0623\u0643\u0644\u0629 \u0645\u0635\u0631\u064A\u0629 \u0623\u0635\u064A\u0644\u0629 \u062A\u0641\u062A\u062D \u0627\u0644\u0646\u0641\u0633 \u{1F372}\u{1F33F}:\n\u2022 \u0645\u0644\u0648\u062E\u064A\u0629 + \u062B\u0648\u0645 + \u0643\u0632\u0628\u0631\u0629 \u0646\u0627\u0634\u0641\u0629 + \u0633\u0645\u0646\u0629 \u0644\u0644\u0637\u0634\u0629.\n\u2022 \u0641\u0631\u0627\u062E \u0623\u0648 \u0628\u0627\u0646\u064A\u0647 + \u0623\u0631\u0632 \u0645\u0635\u0631\u064A \u0628\u0627\u0644\u0634\u0639\u0631\u064A\u0629.\n\u062A\u0641\u0636\u0644 \u0627\u0644\u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629:",
-    ingredientTerms: ["\u0645\u0644\u0648\u062E\u064A\u0647", "\u0641\u0631\u0627\u062E", "\u0628\u0627\u0646\u064A\u0647", "\u0627\u0631\u0632", "\u0634\u0639\u0631\u064A\u0647", "\u0633\u0645\u0646"]
+    excludedCategoryIds: ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks", "cat-bakery"],
+    reply: "\u0623\u0643\u0644\u0629 \u0645\u0635\u0631\u064A\u0629 \u0623\u0635\u064A\u0644\u0629 \u062A\u0641\u062A\u062D \u0627\u0644\u0646\u0641\u0633 \u{1F372}\u{1F33F}:\n\u2022 \u0645\u0644\u0648\u062E\u064A\u0629 + \u062B\u0648\u0645 + \u0643\u0632\u0628\u0631\u0629 + \u0633\u0645\u0646\u0629 \u0644\u0644\u0637\u0634\u0629.\n\u2022 \u0641\u0631\u0627\u062E \u0623\u0648 \u0628\u0627\u0646\u064A\u0647 + \u0623\u0631\u0632 \u0645\u0635\u0631\u064A \u0628\u0627\u0644\u0634\u0639\u0631\u064A\u0629.\n\u062A\u0641\u0636\u0644 \u0627\u0644\u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629:",
+    ingredientSpecs: [
+      { term: "\u0645\u0644\u0648\u062E\u064A\u0647", allowedCategoryIds: ["cat-frozen", "cat-produce"] },
+      { term: "\u0628\u0627\u0646\u064A\u0647", allowedCategoryIds: ["cat-frozen"] },
+      { term: "\u0627\u0631\u0632", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0643\u0641\u062A\u0647", "\u062E\u0644\u0637\u0647", "\u062A\u0648\u0627\u0628\u0644", "\u0628\u0633\u0645\u062A\u064A"] },
+      { term: "\u062B\u0648\u0645", allowedCategoryIds: ["cat-produce"] },
+      { term: "\u0633\u0645\u0646", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0641\u0631\u0627\u062E", allowedCategoryIds: ["cat-frozen"] }
+    ]
   },
   {
+    id: "drinks",
     keywords: ["\u0642\u0647\u0648\u0647", "\u0646\u0633\u0643\u0627\u0641\u064A\u0647", "\u0634\u0627\u064A", "\u0643\u0627\u0643\u0627\u0648", "\u0645\u0634\u0631\u0648\u0628\u0627\u062A", "\u0639\u0635\u064A\u0631"],
+    excludedCategoryIds: ["cat-care", "cat-chips"],
     reply: "\u0648\u0642\u062A\u0643 \u0627\u0644\u0645\u0641\u0636\u0644 \u0645\u0639 \u0623\u062D\u0644\u0649 \u0645\u0634\u0631\u0648\u0628\u0627\u062A \u0633\u0627\u062E\u0646\u0629 \u0648\u0628\u0627\u0631\u062F\u0629 \u2615\u{1F964}:\n\u062C\u0628\u0646\u0627\u0644\u0643 \u0623\u0641\u0636\u0644 \u0623\u0646\u0648\u0627\u0639 \u0627\u0644\u0642\u0647\u0648\u0629 \u0648\u0627\u0644\u0634\u0627\u064A \u0648\u0627\u0644\u0639\u0635\u0627\u0626\u0631 \u0648\u0627\u0644\u0645\u0634\u0631\u0648\u0628\u0627\u062A:",
-    ingredientTerms: ["\u0642\u0647\u0648\u0647", "\u0646\u0633\u0643\u0627\u0641\u064A\u0647", "\u0634\u0627\u064A", "\u0639\u0635\u064A\u0631", "\u0645\u064A\u0627\u0647", "\u0644\u0628\u0646"]
+    ingredientSpecs: [
+      { term: "\u0642\u0647\u0648\u0647", allowedCategoryIds: ["cat-drinks"] },
+      { term: "\u0646\u0633\u0643\u0627\u0641\u064A\u0647", allowedCategoryIds: ["cat-drinks"] },
+      { term: "\u0634\u0627\u064A", allowedCategoryIds: ["cat-drinks"] },
+      { term: "\u0639\u0635\u064A\u0631", allowedCategoryIds: ["cat-drinks"] },
+      { term: "\u062D\u0644\u064A\u0628", allowedCategoryIds: ["cat-dairy"] }
+    ]
   },
   {
+    id: "cleaning",
     keywords: ["\u0645\u0646\u0638\u0641\u0627\u062A", "\u063A\u0633\u064A\u0644", "\u0635\u0627\u0628\u0648\u0646", "\u0643\u0644\u0648\u0631", "\u062A\u0646\u0638\u064A\u0641", "\u0628\u0631\u0633\u064A\u0644", "\u0627\u0631\u064A\u0627\u0644"],
+    excludedCategoryIds: ["cat-chips", "cat-biscuits", "cat-produce", "cat-bakery"],
     reply: "\u062A\u062C\u0647\u064A\u0632\u0627\u062A \u0627\u0644\u0646\u0638\u0627\u0641\u0629 \u0648\u0627\u0644\u063A\u0633\u064A\u0644 \u0643\u0644\u0647\u0627 \u0647\u0646\u0627 \u{1FAE7}\u2728:\n\u062A\u0641\u0636\u0644 \u0623\u0641\u0636\u0644 \u0645\u0646\u062A\u062C\u0627\u062A \u0627\u0644\u0645\u0646\u0638\u0641\u0627\u062A \u0648\u0627\u0644\u0639\u0646\u0627\u064A\u0629 \u0628\u0627\u0644\u0628\u064A\u062A:",
-    ingredientTerms: ["\u0628\u0631\u0633\u064A\u0644", "\u0627\u0631\u064A\u0627\u0644", "\u062A\u0627\u064A\u062F", "\u0641\u064A\u0631\u064A", "\u0643\u0644\u0648\u0631", "\u062F\u064A\u062A\u0648\u0644", "\u0645\u0646\u0627\u062F\u064A\u0644", "\u0635\u0627\u0628\u0648\u0646"]
+    ingredientSpecs: [
+      { term: "\u0628\u0631\u0633\u064A\u0644", allowedCategoryIds: ["cat-care"] },
+      { term: "\u0627\u0631\u064A\u0627\u0644", allowedCategoryIds: ["cat-care"] },
+      { term: "\u0641\u064A\u0631\u064A", allowedCategoryIds: ["cat-care"] },
+      { term: "\u0643\u0644\u0648\u0631", allowedCategoryIds: ["cat-care"] },
+      { term: "\u062F\u064A\u062A\u0648\u0644", allowedCategoryIds: ["cat-care"] },
+      { term: "\u0645\u0646\u0627\u062F\u064A\u0644", allowedCategoryIds: ["cat-care"] }
+    ]
   },
   {
+    id: "dessert",
     keywords: ["\u0643\u064A\u0643", "\u062D\u0644\u0648\u064A\u0627\u062A", "\u062A\u0648\u0631\u062A\u0647", "\u0634\u0648\u0643\u0648\u0644\u0627\u062A\u0647", "\u0643\u0631\u064A\u0628", "\u0628\u0627\u0646 \u0643\u064A\u0643"],
+    excludedCategoryIds: ["cat-chips", "cat-care"],
     reply: "\u0648\u0642\u062A \u0627\u0644\u062D\u0644\u0648! \u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u062D\u0644\u0648\u064A\u0627\u062A \u0648\u0627\u0644\u0643\u064A\u0643 \u0627\u0644\u0644\u0630\u064A\u0630\u0629 \u{1F370}\u{1F36B}:\n1. \u062F\u0642\u064A\u0642 + \u0633\u0643\u0631 + \u0628\u064A\u0643\u0646\u062C \u0628\u0627\u0648\u062F\u0631 + \u0641\u0627\u0646\u064A\u0644\u064A\u0627.\n2. \u062D\u0644\u064A\u0628 + \u0632\u0628\u062F\u0629 \u0623\u0648 \u0632\u064A\u062A + \u0628\u064A\u0636 + \u0643\u0627\u0643\u0627\u0648 \u0623\u0648 \u0634\u0648\u0643\u0648\u0644\u0627\u062A\u0629.\n\u062A\u0641\u0636\u0644 \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629:",
-    ingredientTerms: ["\u062F\u0642\u064A\u0642", "\u0633\u0643\u0631", "\u062D\u0644\u064A\u0628", "\u0632\u0628\u062F\u0647", "\u0643\u0627\u0643\u0627\u0648", "\u0634\u0648\u0643\u0648\u0644\u0627\u062A\u0647", "\u0641\u0627\u0646\u064A\u0644\u064A\u0627"]
+    ingredientSpecs: [
+      { term: "\u062F\u0642\u064A\u0642", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0633\u0643\u0631", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u062D\u0644\u064A\u0628", allowedCategoryIds: ["cat-dairy"] },
+      { term: "\u0632\u0628\u062F\u0647", allowedCategoryIds: ["cat-dairy", "cat-pantry"] },
+      { term: "\u0634\u0648\u0643\u0648\u0644\u0627\u062A\u0647", allowedCategoryIds: ["cat-biscuits", "cat-pantry"] },
+      { term: "\u0628\u064A\u0636", allowedCategoryIds: ["cat-dairy"] }
+    ]
   }
 ];
-function findMatchingProducts(query, products, limit = 6) {
+function matchRecipeTemplate(query) {
+  const norm = normalizeArabic(query);
+  for (const tpl of RECIPE_TEMPLATES) {
+    if (tpl.keywords.some((kw) => norm.includes(normalizeArabic(kw)))) {
+      return tpl;
+    }
+  }
+  return null;
+}
+function isSavoryCookingQuery(query) {
+  const norm = normalizeArabic(query);
+  return /(محشي|كرنب|ورق عنب|باذنجان|كوسه|بشاميل|كشري|كبسه|برياني|مندي|ملوخيه|طاجن|صينيه|طبخ|غدا|غداء|مكرونه|ارز|شوربه|مسقعه|باميه|فتة|فته|كفته|شاورما|فراخ|لحمه|سمك)/.test(
+    norm
+  );
+}
+function findMatchingProducts(query, products, limit = 6, options = {}) {
   const normQuery = normalizeArabic(query);
   const tokens = tokenizeQuery(query);
   if (!normQuery && tokens.length === 0) return [];
+  const allowedSet = options.allowedCategoryIds?.length ? new Set(options.allowedCategoryIds) : null;
+  const excludedSet = options.excludedCategoryIds?.length ? new Set(options.excludedCategoryIds) : null;
+  const excludeNorms = (options.excludeKeywords || []).map(normalizeArabic).filter(Boolean);
   const scored = [];
   for (const p of products) {
     if (!p.inStock) continue;
-    const text = normalizeArabic(`${p.name} ${p.nameEn} ${p.brand || ""} ${p.brandEn || ""} ${p.description || ""}`);
-    let score = 0;
-    if (normQuery.length >= 2 && text.includes(normQuery)) {
-      score += 12;
+    if (allowedSet && !allowedSet.has(p.categoryId)) continue;
+    if (excludedSet && excludedSet.has(p.categoryId)) continue;
+    const nameNorm = normalizeArabic(`${p.name} ${p.nameEn}`);
+    const brandNorm = normalizeArabic(`${p.brand || ""} ${p.brandEn || ""}`);
+    const cleanedDesc = normalizeArabic(stripDescriptionBoilerplate(`${p.description || ""} ${p.descriptionEn || ""}`));
+    if (excludeNorms.length > 0 && excludeNorms.some((ex) => nameNorm.includes(ex))) {
+      continue;
     }
+    const nameWords = nameNorm.split(" ");
+    const brandWords = brandNorm.split(" ");
+    const descWords = cleanedDesc.split(" ");
+    let score = 0;
+    if (normQuery.length >= 2 && nameNorm.includes(normQuery)) {
+      score += 20;
+    }
+    let matchedTokenCount = 0;
     for (const tok of tokens) {
-      if (text.includes(tok)) {
-        score += tok.length >= 4 ? 5 : 3;
+      if (matchesToken(nameWords, nameNorm, tok)) {
+        score += tok.length >= 4 ? 12 : 9;
+        matchedTokenCount += 1;
+      } else if (matchesToken(brandWords, brandNorm, tok)) {
+        score += 4;
+        matchedTokenCount += 1;
+      } else if (cleanedDesc && matchesToken(descWords, cleanedDesc, tok)) {
+        score += 1;
       }
+    }
+    if (tokens.length > 1 && matchedTokenCount === tokens.length) {
+      score += 8;
     }
     if (score > 0) {
       if (p.featured) score += 1;
@@ -79476,27 +79633,45 @@ function findMatchingProducts(query, products, limit = 6) {
   scored.sort((a, b) => b.score - a.score || a.product.price - b.product.price);
   return scored.slice(0, limit).map((item) => item.product);
 }
-function selectCatalogContextForAI(query, products, maxItems = 75) {
+function selectCatalogContextForAI(query, products, maxItems = 90, categories = []) {
   const selected = /* @__PURE__ */ new Map();
-  const norm = normalizeArabic(query);
-  for (const tpl of RECIPE_TEMPLATES) {
-    if (tpl.keywords.some((kw) => norm.includes(normalizeArabic(kw)))) {
-      for (const term of tpl.ingredientTerms) {
-        for (const match of findMatchingProducts(term, products, 3)) {
-          selected.set(match.id, match);
-        }
+  const catNameMap = /* @__PURE__ */ new Map();
+  for (const c of categories) {
+    catNameMap.set(c.id, c.name);
+  }
+  const matchedTpl = matchRecipeTemplate(query);
+  const savoryCooking = isSavoryCookingQuery(query);
+  const excludedForFiller = new Set(
+    matchedTpl?.excludedCategoryIds || (savoryCooking ? ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks", "cat-bakery"] : [])
+  );
+  if (matchedTpl) {
+    for (const spec of matchedTpl.ingredientSpecs) {
+      const matches = findMatchingProducts(spec.term, products, 4, {
+        allowedCategoryIds: spec.allowedCategoryIds,
+        excludedCategoryIds: matchedTpl.excludedCategoryIds,
+        excludeKeywords: spec.excludeKeywords
+      });
+      for (const m of matches) {
+        selected.set(m.id, m);
       }
     }
   }
-  for (const match of findMatchingProducts(query, products, 35)) {
+  for (const match of findMatchingProducts(query, products, 30, {
+    excludedCategoryIds: excludedForFiller.size > 0 ? Array.from(excludedForFiller) : void 0
+  })) {
     selected.set(match.id, match);
   }
+  const preferredCookingCats = ["cat-produce", "cat-pantry", "cat-dairy", "cat-frozen"];
   const seenCats = /* @__PURE__ */ new Map();
   for (const p of products) {
     if (selected.size >= maxItems) break;
     if (!p.inStock || selected.has(p.id)) continue;
+    if (excludedForFiller.has(p.categoryId)) continue;
+    if (savoryCooking && normalizeArabic(p.name).includes("\u0645\u0648\u0644\u062A\u0648")) continue;
+    const isCookingCat = preferredCookingCats.includes(p.categoryId);
+    const catLimit = savoryCooking ? isCookingCat ? 14 : 2 : 6;
     const catCount = seenCats.get(p.categoryId) || 0;
-    if (p.featured || catCount < 4) {
+    if (catCount < catLimit && (p.featured || isCookingCat || catCount < 4)) {
       selected.set(p.id, p);
       seenCats.set(p.categoryId, catCount + 1);
     }
@@ -79504,57 +79679,63 @@ function selectCatalogContextForAI(query, products, maxItems = 75) {
   return Array.from(selected.values()).slice(0, maxItems).map((p) => ({
     id: p.id,
     name: p.name,
+    category: catNameMap.get(p.categoryId) || p.categoryId,
+    categoryId: p.categoryId,
     price: p.price,
     unit: p.unit
   }));
 }
 function buildLocalZizoResponse(query, products) {
   const norm = normalizeArabic(query);
+  const autoAddIntent = /(اضف|أضف|حطهم|ضيفهم|اشتريهم|اطلبهم).*(سله|عربه|كارت)/.test(norm);
   if (/^(اهلا|ازيك|سلام|السلام عليكم|هاي|هلو|صباح الخير|مساء الخير|مرحبا|عامل ايه)/.test(norm) && norm.length < 28) {
     const featured = products.filter((p) => p.inStock && p.featured).slice(0, 4);
     return {
-      reply: "\u064A\u0627 \u0623\u0647\u0644\u0627\u064B \u0628\u064A\u0643 \u0641\u064A Zest Market! \u0623\u0646\u0627 \u0632\u064A\u0632\u0648 \u0645\u0633\u0627\u0639\u062F\u0643 \u0627\u0644\u0630\u0643\u064A \u{1F6D2}\u2728\n\u0642\u0648\u0644 \u0644\u064A \u0639\u0627\u064A\u0632 \u062A\u0637\u0628\u062E \u0625\u064A\u0647 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 (\u0632\u064A \u0627\u0644\u0645\u062D\u0634\u064A \u0623\u0648 \u0627\u0644\u0628\u0634\u0627\u0645\u064A\u0644 \u0623\u0648 \u0627\u0644\u0643\u0628\u0633\u0629) \u0623\u0648 \u0627\u0643\u062A\u0628 \u0627\u0633\u0645 \u0623\u064A \u0645\u0646\u062A\u062C \u0645\u062D\u062A\u0627\u062C\u0647 \u0648\u0647\u062C\u064A\u0628\u0647\u0648\u0644\u0643 \u0641\u0648\u0631\u0627\u064B!",
+      reply: "\u064A\u0627 \u0623\u0647\u0644\u0627\u064B \u0628\u064A\u0643 \u0641\u064A \u0627\u0644\u0645\u062A\u062C\u0631! \u0623\u0646\u0627 \u0632\u064A\u0632\u0648 \u0645\u0633\u0627\u0639\u062F\u0643 \u0627\u0644\u0630\u0643\u064A \u0644\u0644\u0637\u0628\u062E \u0648\u0627\u0644\u0645\u0642\u0627\u0636\u064A \u{1F6D2}\u2728\n\u0642\u0648\u0644 \u0644\u064A \u0639\u0627\u064A\u0632 \u062A\u0637\u0628\u062E \u0625\u064A\u0647 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 (\u0632\u064A \u0627\u0644\u0645\u062D\u0634\u064A \u0623\u0648 \u0627\u0644\u0628\u0634\u0627\u0645\u064A\u0644 \u0623\u0648 \u0627\u0644\u0643\u0628\u0633\u0629) \u0623\u0648 \u0627\u0643\u062A\u0628 \u0627\u0633\u0645 \u0623\u064A \u0645\u0646\u062A\u062C \u0645\u062D\u062A\u0627\u062C\u0647 \u0648\u0647\u062C\u064A\u0628\u0647\u0648\u0644\u0643 \u0641\u0648\u0631\u0627\u064B!",
       suggestedProductIds: featured.map((p) => p.id),
       autoAdd: false
     };
   }
-  for (const tpl of RECIPE_TEMPLATES) {
-    if (tpl.keywords.some((kw) => norm.includes(normalizeArabic(kw)))) {
-      const picked = [];
-      const seenIds = /* @__PURE__ */ new Set();
-      for (const term of tpl.ingredientTerms) {
-        const matches = findMatchingProducts(term, products, 2);
-        for (const m of matches) {
-          if (!seenIds.has(m.id)) {
-            seenIds.add(m.id);
-            picked.push(m);
-            break;
-          }
-        }
-        if (picked.length >= 6) break;
+  const tpl = matchRecipeTemplate(query);
+  if (tpl) {
+    const picked = [];
+    const seenIds = /* @__PURE__ */ new Set();
+    const prioritizedSpecs = [...tpl.ingredientSpecs].sort((a, b) => {
+      const aHit = norm.includes(normalizeArabic(a.term.split(" ")[0])) ? 1 : 0;
+      const bHit = norm.includes(normalizeArabic(b.term.split(" ")[0])) ? 1 : 0;
+      return bHit - aHit;
+    });
+    for (const spec of prioritizedSpecs) {
+      const matches = findMatchingProducts(spec.term, products, 4, {
+        allowedCategoryIds: spec.allowedCategoryIds,
+        excludedCategoryIds: tpl.excludedCategoryIds,
+        excludeKeywords: spec.excludeKeywords
+      });
+      const preferred = spec.preferredKeywords?.length ? matches.find(
+        (m) => spec.preferredKeywords.some((kw) => normalizeArabic(m.name).includes(normalizeArabic(kw)))
+      ) : void 0;
+      const chosen = preferred || matches[0];
+      if (chosen && !seenIds.has(chosen.id)) {
+        seenIds.add(chosen.id);
+        picked.push(chosen);
       }
-      if (picked.length < 4) {
-        for (const extra of findMatchingProducts(query, products, 6)) {
-          if (!seenIds.has(extra.id)) {
-            seenIds.add(extra.id);
-            picked.push(extra);
-          }
-          if (picked.length >= 6) break;
-        }
-      }
-      return {
-        reply: tpl.reply,
-        suggestedProductIds: picked.map((p) => p.id),
-        autoAdd: false
-      };
+      if (picked.length >= 6) break;
     }
+    return {
+      reply: tpl.reply,
+      suggestedProductIds: picked.map((p) => p.id),
+      autoAdd: autoAddIntent
+    };
   }
-  const directMatches = findMatchingProducts(query, products, 6);
+  const excludedForDirect = isSavoryCookingQuery(query) ? ["cat-chips", "cat-biscuits", "cat-care", "cat-bakery"] : void 0;
+  const directMatches = findMatchingProducts(query, products, 6, {
+    excludedCategoryIds: excludedForDirect
+  });
   if (directMatches.length > 0) {
     return {
       reply: `\u0623\u0645\u0631\u0643 \u064A\u0627 \u063A\u0627\u0644\u064A! \u0644\u0642\u064A\u062A\u0644\u0643 \u0623\u0641\u0636\u0644 ${directMatches.length} \u0645\u0646\u062A\u062C\u0627\u062A \u0645\u0637\u0627\u0628\u0642\u0629 \u0644\u0640 "${query.trim()}" \u0641\u064A \u0627\u0644\u0633\u0648\u0628\u0631 \u0645\u0627\u0631\u0643\u062A \u{1F447}:`,
       suggestedProductIds: directMatches.map((p) => p.id),
-      autoAdd: false
+      autoAdd: autoAddIntent
     };
   }
   const topOffers = products.filter((p) => p.inStock && p.oldPrice && p.oldPrice > p.price).slice(0, 4);
@@ -79841,7 +80022,12 @@ function getActiveTheme(themes, activeId) {
 var app = express();
 app.set("trust proxy", true);
 app.use(express.json({ limit: "6mb" }));
+var IS_SERVERLESS2 = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 app.use((req, _res, next) => {
+  if (!IS_SERVERLESS2) {
+    next();
+    return;
+  }
   try {
     const rawUrl = req.url || "/";
     const parsedUrl = new URL(rawUrl, "http://localhost");
@@ -79866,7 +80052,6 @@ app.use((req, _res, next) => {
   }
   next();
 });
-var IS_SERVERLESS2 = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 var UPLOADS_DIR = IS_SERVERLESS2 ? path2.resolve("/tmp", "data/uploads") : path2.resolve(process.cwd(), "data/uploads");
 try {
   if (!fs2.existsSync(UPLOADS_DIR)) {
@@ -80125,22 +80310,39 @@ app.put("/api/admin/settings", requireAdmin, (req, res) => {
   const activeThemeId = sanitizeText(body.activeThemeId, 60);
   const themeExists = db.themes.some((t) => t.id === activeThemeId);
   const defaultLang = VALID_LANGS.includes(body.defaultLang) ? body.defaultLang : db.settings.defaultLang;
+  const sanitizeUiTextMap = (raw, fallback) => {
+    if (raw === void 0) return fallback;
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+    const out = {};
+    let count = 0;
+    for (const [k, v] of Object.entries(raw)) {
+      if (count >= 120) break;
+      const cleanKey = sanitizeText(k, 50).replace(/[^a-zA-Z0-9_]/g, "");
+      if (!cleanKey || typeof v !== "string") continue;
+      const cleanVal = sanitizeText(v, 300);
+      if (cleanVal) {
+        out[cleanKey] = cleanVal;
+        count += 1;
+      }
+    }
+    return out;
+  };
   const nextSettings = {
     storeName: sanitizeText(body.storeName, 60) || db.settings.storeName,
     storeNameEn: sanitizeText(body.storeNameEn, 60) || db.settings.storeNameEn,
     storeLogo: nextLogo,
     defaultLang,
-    announcementText: body.announcementText !== void 0 ? sanitizeText(body.announcementText, 160) : db.settings.announcementText,
-    announcementTextEn: body.announcementTextEn !== void 0 ? sanitizeText(body.announcementTextEn, 160) : db.settings.announcementTextEn,
+    announcementText: body.announcementText !== void 0 ? sanitizeText(body.announcementText, 180) : db.settings.announcementText,
+    announcementTextEn: body.announcementTextEn !== void 0 ? sanitizeText(body.announcementTextEn, 180) : db.settings.announcementTextEn,
     showAnnouncement: typeof body.showAnnouncement === "boolean" ? body.showAnnouncement : db.settings.showAnnouncement,
-    heroKicker: sanitizeText(body.heroKicker, 80) || db.settings.heroKicker,
-    heroKickerEn: sanitizeText(body.heroKickerEn, 80) || db.settings.heroKickerEn,
-    heroHeadline: sanitizeText(body.heroHeadline, 140) || db.settings.heroHeadline,
-    heroHeadlineEn: sanitizeText(body.heroHeadlineEn, 140) || db.settings.heroHeadlineEn,
-    heroSubheadline: sanitizeText(body.heroSubheadline, 300) || db.settings.heroSubheadline,
-    heroSubheadlineEn: sanitizeText(body.heroSubheadlineEn, 300) || db.settings.heroSubheadlineEn,
-    heroCtaLabel: sanitizeText(body.heroCtaLabel, 40) || db.settings.heroCtaLabel,
-    heroCtaLabelEn: sanitizeText(body.heroCtaLabelEn, 40) || db.settings.heroCtaLabelEn,
+    heroKicker: body.heroKicker !== void 0 ? sanitizeText(body.heroKicker, 120) : db.settings.heroKicker,
+    heroKickerEn: body.heroKickerEn !== void 0 ? sanitizeText(body.heroKickerEn, 120) : db.settings.heroKickerEn,
+    heroHeadline: body.heroHeadline !== void 0 ? sanitizeText(body.heroHeadline, 200) : db.settings.heroHeadline,
+    heroHeadlineEn: body.heroHeadlineEn !== void 0 ? sanitizeText(body.heroHeadlineEn, 200) : db.settings.heroHeadlineEn,
+    heroSubheadline: body.heroSubheadline !== void 0 ? sanitizeText(body.heroSubheadline, 360) : db.settings.heroSubheadline,
+    heroSubheadlineEn: body.heroSubheadlineEn !== void 0 ? sanitizeText(body.heroSubheadlineEn, 360) : db.settings.heroSubheadlineEn,
+    heroCtaLabel: body.heroCtaLabel !== void 0 ? sanitizeText(body.heroCtaLabel, 50) : db.settings.heroCtaLabel,
+    heroCtaLabelEn: body.heroCtaLabelEn !== void 0 ? sanitizeText(body.heroCtaLabelEn, 50) : db.settings.heroCtaLabelEn,
     heroImage: nextHeroImage,
     whatsappNumber: whatsappDigits || db.settings.whatsappNumber,
     currency: sanitizeText(body.currency, 12) || db.settings.currency,
@@ -80151,10 +80353,12 @@ app.put("/api/admin/settings", requireAdmin, (req, res) => {
     isStoreOpen: typeof body.isStoreOpen === "boolean" ? body.isStoreOpen : db.settings.isStoreOpen,
     instagramHandle: body.instagramHandle !== void 0 ? sanitizeText(body.instagramHandle, 50) : db.settings.instagramHandle,
     tiktokHandle: body.tiktokHandle !== void 0 ? sanitizeText(body.tiktokHandle, 50) : db.settings.tiktokHandle,
-    footerNote: body.footerNote !== void 0 ? sanitizeText(body.footerNote, 200) : db.settings.footerNote,
-    footerNoteEn: body.footerNoteEn !== void 0 ? sanitizeText(body.footerNoteEn, 200) : db.settings.footerNoteEn,
+    footerNote: body.footerNote !== void 0 ? sanitizeText(body.footerNote, 240) : db.settings.footerNote,
+    footerNoteEn: body.footerNoteEn !== void 0 ? sanitizeText(body.footerNoteEn, 240) : db.settings.footerNoteEn,
     activeThemeId: themeExists ? activeThemeId : db.settings.activeThemeId,
-    catalogVersion: db.settings.catalogVersion
+    catalogVersion: db.settings.catalogVersion,
+    uiTextAr: sanitizeUiTextMap(body.uiTextAr, db.settings.uiTextAr),
+    uiTextEn: sanitizeUiTextMap(body.uiTextEn, db.settings.uiTextEn)
   };
   saveDb({ ...db, settings: nextSettings });
   res.json({ settings: nextSettings });
@@ -80411,6 +80615,32 @@ app.post("/api/admin/categories", requireAdmin, (req, res) => {
   saveDb({ ...db, categories: nextCategories });
   res.status(201).json({ categories: nextCategories });
 });
+app.put("/api/admin/categories/:id", requireAdmin, (req, res) => {
+  const db = loadDb();
+  const id = sanitizeText(req.params.id, 60);
+  const idx = db.categories.findIndex((c) => c.id === id);
+  if (idx === -1) {
+    res.status(404).json({ error: "\u0627\u0644\u0642\u0633\u0645 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F." });
+    return;
+  }
+  const existing = db.categories[idx];
+  const name = req.body?.name !== void 0 ? sanitizeText(req.body.name, 50) : existing.name;
+  const nameEn = req.body?.nameEn !== void 0 ? sanitizeText(req.body.nameEn, 50) : existing.nameEn;
+  if (!name) {
+    res.status(400).json({ error: "\u064A\u0631\u062C\u0649 \u0625\u062F\u062E\u0627\u0644 \u0627\u0633\u0645 \u0627\u0644\u0642\u0633\u0645." });
+    return;
+  }
+  const updated = {
+    ...existing,
+    name,
+    nameEn: nameEn || name,
+    sortOrder: req.body?.sortOrder !== void 0 ? Number(req.body.sortOrder) || existing.sortOrder : existing.sortOrder
+  };
+  const nextCategories = [...db.categories];
+  nextCategories[idx] = updated;
+  saveDb({ ...db, categories: nextCategories });
+  res.json({ category: updated, categories: nextCategories });
+});
 app.delete("/api/admin/categories/:id", requireAdmin, (req, res) => {
   const db = loadDb();
   const id = sanitizeText(req.params.id, 60);
@@ -80546,19 +80776,43 @@ app.put("/api/admin/security/passcode", requireAdmin, (req, res) => {
   res.json({ ok: true });
 });
 app.post("/api/ai/assistant", async (req, res) => {
-  const prompt = sanitizeText(req.body?.prompt, 500);
+  const prompt = sanitizeText(req.body?.prompt, 600);
   if (!prompt) {
     res.status(400).json({ error: "\u064A\u0631\u062C\u0649 \u0643\u062A\u0627\u0628\u0629 \u0631\u0633\u0627\u0644\u0629." });
     return;
   }
+  const rawHistory = Array.isArray(req.body?.history) ? req.body.history : [];
+  const normalizedHistory = [];
+  for (const entry of rawHistory.slice(-8)) {
+    const role = entry?.sender === "user" ? "user" : "model";
+    const text = sanitizeText(entry?.text, 400);
+    if (!text) continue;
+    if (normalizedHistory.length === 0 && role !== "user") continue;
+    const prev = normalizedHistory[normalizedHistory.length - 1];
+    if (prev && prev.role === role) {
+      prev.text = `${prev.text}
+${text}`.slice(0, 500);
+    } else {
+      normalizedHistory.push({ role, text });
+    }
+  }
+  while (normalizedHistory.length > 0 && normalizedHistory[normalizedHistory.length - 1].role === "user") {
+    normalizedHistory.pop();
+  }
+  const history = normalizedHistory.slice(-6);
   const db = loadDb();
   if (!process.env.GEMINI_API_KEY) {
-    res.json(buildLocalZizoResponse(prompt, db.products));
+    res.json({ ...buildLocalZizoResponse(prompt, db.products), engine: "smart-local" });
     return;
   }
   try {
-    const productCatalogSummary = selectCatalogContextForAI(prompt, db.products, 75);
-    const validIdSet = new Set(db.products.map((p) => p.id));
+    const productCatalogSummary = selectCatalogContextForAI(prompt, db.products, 90, db.categories);
+    const productById = new Map(db.products.map((p) => [p.id, p]));
+    const matchedTpl = matchRecipeTemplate(prompt);
+    const savoryCooking = isSavoryCookingQuery(prompt);
+    const excludedCats = new Set(
+      matchedTpl?.excludedCategoryIds || (savoryCooking ? ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks", "cat-bakery"] : [])
+    );
     const ai = new GoogleGenAI({
       apiKey: process.env.GEMINI_API_KEY,
       httpOptions: {
@@ -80567,43 +80821,86 @@ app.post("/api/ai/assistant", async (req, res) => {
         }
       }
     });
-    const response = await ai.models.generateContent({
-      model: "gemini-4-hydrogen",
-      contents: `User message: "${prompt}"
+    const systemInstruction = `\u0623\u0646\u062A "\u0632\u064A\u0632\u0648"\u060C \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0630\u0643\u064A \u0648\u062E\u0628\u064A\u0631 \u0627\u0644\u0637\u0628\u062E \u0648\u0627\u0644\u062A\u0633\u0648\u0642 \u0644\u0645\u062A\u062C\u0631 "${db.settings.storeName}" (\u0627\u0644\u0639\u0645\u0644\u0629: ${db.settings.currency}).
+\u0642\u0648\u0627\u0639\u062F \u062D\u0627\u0633\u0645\u0629 \u064A\u062C\u0628 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645 \u0628\u0647\u0627:
+1. \u062A\u062D\u062F\u062B \u0628\u0627\u0644\u0644\u0647\u062C\u0629 \u0627\u0644\u0645\u0635\u0631\u064A\u0629 \u0627\u0644\u0648\u062F\u0648\u062F\u0629 \u0648\u0627\u0644\u0630\u0643\u064A\u0629 (\u0623\u0648 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629 \u0625\u0630\u0627 \u0643\u062A\u0628 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0628\u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629).
+2. \u0627\u0641\u0647\u0645 \u0637\u0644\u0628 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0628\u0630\u0643\u0627\u0621 \u062D\u0642\u064A\u0642\u064A: \u0625\u0630\u0627 \u0633\u0623\u0644 \u0639\u0646 \u0623\u0643\u0644\u0629 \u0623\u0648 \u0648\u0635\u0641\u0629 (\u0645\u062B\u0644 \u0645\u062D\u0634\u064A\u060C \u0645\u0643\u0631\u0648\u0646\u0629 \u0628\u0634\u0627\u0645\u064A\u0644\u060C \u0643\u0634\u0631\u064A\u060C \u0643\u0628\u0633\u0629\u060C \u0645\u0644\u0648\u062E\u064A\u0629\u060C \u0641\u0637\u0627\u0631\u060C \u0625\u0644\u062E)\u060C \u0627\u0634\u0631\u062D \u0644\u0647 \u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631 \u0648\u0627\u0644\u0643\u0645\u064A\u0627\u062A \u0648\u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0627\u0644\u0639\u0645\u0644\u064A\u0629 \u0628\u062F\u0642\u0629 \u0648\u0628\u0623\u0633\u0644\u0648\u0628 \u0634\u064A\u0642.
+3. \u0627\u062E\u062A\u0631 \u0641\u0642\u0637 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0627\u0644\u0645\u0637\u0627\u0628\u0642\u0629 \u062A\u0645\u0627\u0645\u0627\u064B \u0644\u0644\u0648\u0635\u0641\u0629 \u0623\u0648 \u0627\u0644\u0637\u0644\u0628 \u0645\u0646 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0627\u0644\u0645\u0631\u0641\u0642\u0629 \u0641\u064A \u0627\u0644\u062D\u0642\u0644 suggestedProductIds (\u0628\u062D\u062F \u0623\u0642\u0635\u0649 6 \u0645\u0646\u062A\u062C\u0627\u062A). \u0644\u0627 \u062A\u0631\u0634\u062D \u0623\u0628\u062F\u0627\u064B \u0634\u064A\u0628\u0633\u064A \u0623\u0648 \u0628\u0633\u0643\u0648\u064A\u062A \u0623\u0648 \u0645\u0648\u0644\u062A\u0648 \u0623\u0648 \u0645\u0643\u0631\u0648\u0646\u0629 \u0644\u0648 \u0627\u0644\u0623\u0643\u0644\u0629 \u0645\u0634 \u0645\u062D\u062A\u0627\u062C\u0627\u0647\u0645 (\u0645\u062B\u0644\u0627\u064B \u0627\u0644\u0645\u062D\u0634\u064A \u0645\u0633\u062A\u062D\u064A\u0644 \u064A\u062D\u062A\u0627\u062C \u0645\u0648\u0644\u062A\u0648 \u0623\u0648 \u0645\u0643\u0631\u0648\u0646\u0629 \u0623\u0648 \u0634\u064A\u0628\u0633\u064A!).
+4. \u0644\u0648 \u0647\u0646\u0627\u0643 \u0645\u0643\u0648\u0651\u0646 \u0645\u0647\u0645 \u063A\u064A\u0631 \u0645\u062A\u0648\u0641\u0631 \u0641\u064A \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0631\u0641\u0642\u0629\u060C \u0627\u0630\u0643\u0631\u0647 \u0641\u064A \u0627\u0644\u0631\u062F \u0627\u0644\u0646\u0635\u064A \u0628\u0648\u0636\u0648\u062D \u0648\u0644\u0627 \u062A\u0636\u0639 \u0645\u0646\u062A\u062C\u0627\u064B \u062E\u0627\u0637\u0626\u0627\u064B \u0645\u0643\u0627\u0646\u0647.
+5. \u0627\u062C\u0639\u0644 autoAdd = true \u0641\u0642\u0637 \u0644\u0648 \u0637\u0644\u0628 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0635\u0631\u0627\u062D\u0629 \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0644\u0644\u0633\u0644\u0629 \u0623\u0648 \u0627\u0644\u0639\u0631\u0628\u0629 \u0641\u0648\u0631\u0627\u064B.`;
+    const contents = [
+      ...history.map((h) => ({
+        role: h.role,
+        parts: [{ text: h.text }]
+      })),
+      {
+        role: "user",
+        parts: [
+          {
+            text: `\u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u0639\u0645\u064A\u0644 \u0627\u0644\u062D\u0627\u0644\u064A\u0629: "${prompt}"
 
-Relevant supermarket products:
-${JSON.stringify(productCatalogSummary)}
-
-Instructions: You are Zizo (\u0632\u064A\u0632\u0648), Zest Market's friendly Egyptian AI shopping assistant. Reply in warm, energetic Egyptian Arabic. If the user asks for a recipe, break it down into clear steps & ingredients and pick matching product IDs strictly from the list above. If the user asks for specific items, pick their product IDs. Return JSON matching the schema.`,
-      config: {
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            reply: { type: Type.STRING, description: "Friendly Egyptian Arabic response from Zizo" },
-            suggestedProductIds: {
-              type: Type.ARRAY,
-              items: { type: Type.STRING },
-              description: "Array of product IDs from the catalog matching the request"
-            },
-            autoAdd: { type: Type.BOOLEAN, description: "Whether to automatically add these items to cart" }
-          },
-          required: ["reply", "suggestedProductIds", "autoAdd"]
-        }
+\u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629 \u0630\u0627\u062A \u0627\u0644\u0635\u0644\u0629 \u0641\u064A \u0627\u0644\u0645\u062A\u062C\u0631:
+${JSON.stringify(productCatalogSummary)}`
+          }
+        ]
       }
-    });
-    const parsed = JSON.parse((response.text || "{}").trim());
-    const validSuggested = Array.isArray(parsed.suggestedProductIds) ? parsed.suggestedProductIds.filter((id) => typeof id === "string" && validIdSet.has(id)) : [];
-    const finalSuggested = validSuggested.length > 0 ? validSuggested.slice(0, 6) : findMatchingProducts(prompt, db.products, 5).map((p) => p.id);
+    ];
+    const jsonSchema = {
+      type: Type.OBJECT,
+      properties: {
+        reply: { type: Type.STRING, description: "Helpful, accurate culinary & shopping reply in Egyptian Arabic" },
+        suggestedProductIds: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING },
+          description: "Up to 6 genuine matching product IDs strictly from the provided catalog"
+        },
+        autoAdd: { type: Type.BOOLEAN, description: "True only if user explicitly asked to add items to cart now" }
+      },
+      required: ["reply", "suggestedProductIds", "autoAdd"]
+    };
+    const callGeminiModel = async (model, withThinking) => {
+      return ai.models.generateContent({
+        model,
+        contents,
+        config: {
+          systemInstruction,
+          ...withThinking ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {},
+          responseMimeType: "application/json",
+          responseSchema: jsonSchema
+        }
+      });
+    };
+    let response;
+    try {
+      response = await callGeminiModel("gemini-4-hydrogen", true);
+    } catch (primaryErr) {
+      console.warn("Primary Gemini model busy, falling back to gemini-3.1-flash-lite:", primaryErr);
+      response = await callGeminiModel("gemini-3.1-flash-lite", false);
+    }
+    const rawJson = (response.text || "{}").trim().replace(/^```(?:json)?\s*/i, "").replace(/```$/i, "").trim();
+    const parsed = JSON.parse(rawJson || "{}");
+    const validSuggested = Array.isArray(parsed.suggestedProductIds) ? parsed.suggestedProductIds.filter((id) => {
+      if (typeof id !== "string") return false;
+      const prod = productById.get(id);
+      if (!prod || !prod.inStock) return false;
+      if (excludedCats.has(prod.categoryId)) return false;
+      if (savoryCooking && normalizeArabic(prod.name).includes("\u0645\u0648\u0644\u062A\u0648")) return false;
+      return true;
+    }) : [];
+    const fallbackLocal = buildLocalZizoResponse(prompt, db.products);
+    const directMatches = findMatchingProducts(prompt, db.products, 5, {
+      excludedCategoryIds: excludedCats.size > 0 ? Array.from(excludedCats) : void 0
+    }).map((p) => p.id);
+    const finalSuggested = validSuggested.length > 0 ? Array.from(new Set(validSuggested)).slice(0, 6) : matchedTpl ? fallbackLocal.suggestedProductIds : directMatches;
     res.json({
-      reply: typeof parsed.reply === "string" && parsed.reply.trim() ? parsed.reply : buildLocalZizoResponse(prompt, db.products).reply,
+      reply: typeof parsed.reply === "string" && parsed.reply.trim() ? parsed.reply : fallbackLocal.reply,
       suggestedProductIds: finalSuggested,
-      autoAdd: Boolean(parsed.autoAdd)
+      autoAdd: Boolean(parsed.autoAdd),
+      engine: "gemini"
     });
   } catch (err) {
     console.error("AI assistant error:", err);
-    res.json(buildLocalZizoResponse(prompt, db.products));
+    res.json({ ...buildLocalZizoResponse(prompt, db.products), engine: "smart-local" });
   }
 });
 var app_default = app;

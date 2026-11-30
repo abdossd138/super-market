@@ -28,7 +28,11 @@
     "footerNote": "تجربة سوبر ماركت جينزي سريعة ومباشرة لراحتك اليومية.",
     "footerNoteEn": "A fast, modern Gen-Z grocery delivery experience built for your daily mood.",
     "activeThemeId": "neon-acid-obsidian",
-    "catalogVersion": 8
+    "catalogVersion": 8,
+    "updatedAt": 1796035458367,
+    "uiTextAr": {
+      "catalogTitle": "قسم التجربة المخصص"
+    }
   },
   "themes": [
     {

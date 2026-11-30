@@ -3,9 +3,12 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { Storefront } from './components/Storefront';
 import { AdminAuthGate } from './components/admin/AdminAuthGate';
 import { AdminDashboard } from './components/admin/AdminDashboard';
-import { subscribeToPublicStore } from './services/firestoreStore';
-import { BUILTIN_THEMES, DEFAULT_DATABASE } from '../server/defaultData';
-import type { PublicStorePayload } from './types/store';
+import {
+  persistLocalStoreDelta,
+  readHydratedInitialStore,
+  subscribeToPublicStore,
+} from './services/firestoreStore';
+import type { Product, PublicStorePayload } from './types/store';
 
 type RouteView = 'store' | 'admin';
 
@@ -15,27 +18,14 @@ function readRouteFromPath(): RouteView {
 
 function AppContent() {
   const [route, setRoute] = useState<RouteView>(readRouteFromPath);
-  const [storeData, setStoreData] = useState<PublicStorePayload>(() => {
-    const settings = DEFAULT_DATABASE.settings;
-    const themes = BUILTIN_THEMES;
-    const activeTheme = themes.find((t) => t.id === settings.activeThemeId) || themes[0];
-    return {
-      settings,
-      activeTheme,
-      themes,
-      categories: DEFAULT_DATABASE.categories,
-      products: DEFAULT_DATABASE.products,
-      deliveryZones: DEFAULT_DATABASE.deliveryZones,
-    };
-  });
+  const [storeData, setStoreData] = useState<PublicStorePayload>(() => readHydratedInitialStore());
   const [_asyncError, setAsyncError] = useState<Error | null>(null);
 
   // Admin passcode token held strictly in React memory (never localStorage)
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [needsAdminSetup, setNeedsAdminSetup] = useState(false);
-  const [checkingAdmin, setCheckingAdmin] = useState(false);
 
-  // Real-time global Firestore subscription across all users & refreshes
+  // Real-time public store hydration
   useEffect(() => {
     const unsub = subscribeToPublicStore(
       (payload) => {
@@ -45,30 +35,52 @@ function AppContent() {
         }
       },
       (err) => {
-        // Silently log error without throwing or breaking UI
         console.warn('Store sync notice:', err);
       }
     );
     return () => unsub();
   }, []);
 
-  const refreshLocalFallback = useCallback(async () => {
-    try {
-      const res = await fetch('/api/store');
-      if (res.ok) {
-        const json = (await res.json()) as PublicStorePayload;
-        setStoreData(json);
+  const handleSyncStoreData = useCallback(
+    (
+      patch: Partial<PublicStorePayload>,
+      productAction?: {
+        upsert?: Product;
+        deleteId?: string;
+        clearAll?: boolean;
+        restoreAll?: boolean;
       }
-    } catch {
-      // Firestore onSnapshot handles fallback updates
-    }
-  }, []);
+    ) => {
+      setStoreData((prev) => {
+        const nextSettings = patch.settings ?? prev.settings;
+        const nextThemes = patch.themes ?? prev.themes;
+        const nextCategories = patch.categories ?? prev.categories;
+        const nextProducts = patch.products ?? prev.products;
+        const nextZones = patch.deliveryZones ?? prev.deliveryZones;
+        const nextActiveTheme =
+          patch.activeTheme ??
+          nextThemes.find((t) => t.id === nextSettings.activeThemeId) ??
+          prev.activeTheme;
+        const merged: PublicStorePayload = {
+          settings: nextSettings,
+          activeTheme: nextActiveTheme,
+          themes: nextThemes,
+          categories: nextCategories,
+          products: nextProducts,
+          deliveryZones: nextZones,
+        };
+        document.title = `${merged.settings.storeName} — سوبر ماركت دليفري`;
+        persistLocalStoreDelta(merged, productAction);
+        return merged;
+      });
+    },
+    []
+  );
 
   const checkAdminStatus = useCallback(async (token: string | null) => {
-    setCheckingAdmin(true);
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 4000);
+      const timer = setTimeout(() => controller.abort(), 3000);
       const res = await fetch('/api/admin/status', {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         signal: controller.signal,
@@ -83,8 +95,8 @@ function AppContent() {
           }
         }
       }
-    } finally {
-      setCheckingAdmin(false);
+    } catch {
+      // Non-blocking status check
     }
   }, []);
 
@@ -111,17 +123,16 @@ function AppContent() {
           }
           return null;
         });
-        void refreshLocalFallback();
       }
       setRoute(next);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [refreshLocalFallback]);
+  }, []);
 
   useEffect(() => {
     if (route === 'admin' && !adminToken) {
-      checkAdminStatus(null);
+      void checkAdminStatus(null);
     }
   }, [route, adminToken, checkAdminStatus]);
 
@@ -132,15 +143,13 @@ function AppContent() {
     }
     if (target === 'store') {
       revokeToken(adminToken);
-      void refreshLocalFallback();
     }
     setRoute(target);
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
-  const handleExitAdmin = async () => {
+  const handleExitAdmin = () => {
     revokeToken(adminToken);
-    await refreshLocalFallback();
     if (window.location.pathname !== '/') {
       window.history.pushState({}, '', '/');
     }
@@ -150,7 +159,7 @@ function AppContent() {
 
   const handleLogout = async () => {
     revokeToken(adminToken);
-    checkAdminStatus(null);
+    void checkAdminStatus(null);
   };
 
   if (route === 'admin') {
@@ -173,7 +182,7 @@ function AppContent() {
         initialData={storeData}
         onLogout={handleLogout}
         onBackToStore={handleExitAdmin}
-        onStoreUpdated={refreshLocalFallback}
+        onSyncStoreData={handleSyncStoreData}
         onAsyncError={setAsyncError}
       />
     );

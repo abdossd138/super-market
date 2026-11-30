@@ -4,6 +4,7 @@ import { Check, Monitor, Palette, Plus, Save, Smartphone, Trash2 } from 'lucide-
 import type {
   GlowIntensity,
   LayoutMode,
+  PublicStorePayload,
   RadiusStyle,
   StoreSettings,
   ThemePreset,
@@ -15,7 +16,7 @@ interface DesignStudioTabProps {
   themes: ThemePreset[];
   settings: StoreSettings;
   authToken: string;
-  onRefresh: () => Promise<void>;
+  onSyncStore: (patch: Partial<PublicStorePayload>) => void;
   onNotify: (msg: string) => void;
   onAsyncError: (err: Error) => void;
   onRegisterSave?: (fn: (() => Promise<void>) | null) => void;
@@ -37,7 +38,7 @@ export function DesignStudioTab({
   themes,
   settings,
   authToken,
-  onRefresh,
+  onSyncStore,
   onNotify,
   onAsyncError,
   onRegisterSave,
@@ -74,10 +75,13 @@ export function DesignStudioTab({
         },
         body: JSON.stringify({ activeThemeId: themeId }),
       });
-      if (res.ok) {
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.settings) {
         setSelectedId(themeId);
-        await onRefresh();
+        onSyncStore({ settings: json.settings });
         onNotify('تم حفظ وتطبيق التصميم الجديد على المتجر فوراً');
+      } else {
+        onNotify(json.error || 'تعذر تفعيل التصميم');
       }
     } catch (err) {
       onAsyncError(err instanceof Error ? err : new Error(String(err)));
@@ -103,9 +107,12 @@ export function DesignStudioTab({
           activate: true,
         }),
       });
-      if (res.ok) {
-        await onRefresh();
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.themes && json.settings) {
+        onSyncStore({ themes: json.themes, settings: json.settings });
         onNotify('تم حفظ تعديلات التصميم وتفعيله على المتجر');
+      } else {
+        onNotify(json.error || 'تعذر حفظ تعديلات التصميم');
       }
     } catch (err) {
       onAsyncError(err instanceof Error ? err : new Error(String(err)));
@@ -121,7 +128,7 @@ export function DesignStudioTab({
     editingTheme.id,
     onAsyncError,
     onNotify,
-    onRefresh,
+    onSyncStore,
   ]);
 
   useEffect(() => {
@@ -152,13 +159,15 @@ export function DesignStudioTab({
           activate: true,
         }),
       });
-      const data = await res.json();
-      if (res.ok && data.theme) {
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.theme && json.themes && json.settings) {
         setNewThemeName('');
         setNewThemeSubtitle('');
-        setSelectedId(data.theme.id);
-        await onRefresh();
+        setSelectedId(json.theme.id);
+        onSyncStore({ themes: json.themes, settings: json.settings });
         onNotify('تم إنشاء التصميم الجديد وتفعيله على المتجر');
+      } else {
+        onNotify(json.error || 'تعذر إنشاء التصميم');
       }
     } catch (err) {
       onAsyncError(err instanceof Error ? err : new Error(String(err)));
@@ -174,10 +183,13 @@ export function DesignStudioTab({
         method: 'DELETE',
         headers: { Authorization: `Bearer ${authToken}` },
       });
-      if (res.ok) {
-        if (selectedId === themeId && themes[0]) setSelectedId(themes[0].id);
-        await onRefresh();
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.themes && json.settings) {
+        if (selectedId === themeId && json.themes[0]) setSelectedId(json.themes[0].id);
+        onSyncStore({ themes: json.themes, settings: json.settings });
         onNotify('تم حذف التصميم المخصص');
+      } else {
+        onNotify(json.error || 'تعذر حذف التصميم');
       }
     } catch (err) {
       onAsyncError(err instanceof Error ? err : new Error(String(err)));

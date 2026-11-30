@@ -1,12 +1,15 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Send, Sparkles, ShoppingBag, Check } from 'lucide-react';
-import type { Product } from '../types/store';
+import type { AppLang, Product, StoreSettings } from '../types/store';
+import { getStoreCopy } from '../utils/i18n';
 import { buildLocalZizoResponse } from '../utils/zizoEngine';
 
 interface AiAssistantWidgetProps {
   products: Product[];
   currency: string;
+  settings?: StoreSettings;
+  lang?: AppLang;
   onAddToCart: (product: Product, quantity?: number) => void;
   cartItemCount?: number;
 }
@@ -18,7 +21,15 @@ interface Message {
   products?: Product[];
 }
 
-export function AiAssistantWidget({ products, currency, onAddToCart, cartItemCount = 0 }: AiAssistantWidgetProps) {
+export function AiAssistantWidget({
+  products,
+  currency,
+  settings,
+  lang = 'ar',
+  onAddToCart,
+  cartItemCount = 0,
+}: AiAssistantWidgetProps) {
+  const t = getStoreCopy(lang, settings);
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -26,13 +37,22 @@ export function AiAssistantWidget({ products, currency, onAddToCart, cartItemCou
   const [floatOffset, setFloatOffset] = useState(0);
   const [recentCartAlert, setRecentCartAlert] = useState<string | null>(null);
 
-  const [messages, setMessages] = useState<Message[]>([
+  const [messages, setMessages] = useState<Message[]>(() => [
     {
       id: 'msg-1',
       sender: 'ai',
-      text: 'ازيك؟ أنا اسمي زيزو، ممكن أساعدك في اختيار الوصفات ومقاضي البيت النهاردة؟ 🤖🛒',
+      text: t.aiWelcome,
     },
   ]);
+
+  useEffect(() => {
+    setMessages((prev) => {
+      if (prev.length === 1 && prev[0].id === 'msg-1' && prev[0].text !== t.aiWelcome) {
+        return [{ ...prev[0], text: t.aiWelcome }];
+      }
+      return prev;
+    });
+  }, [t.aiWelcome]);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const prevCartCountRef = useRef(cartItemCount);
@@ -72,6 +92,7 @@ export function AiAssistantWidget({ products, currency, onAddToCart, cartItemCou
       setInput('');
     }
 
+    const recentHistory = messages.slice(-6).map((m) => ({ sender: m.sender, text: m.text }));
     const userMsg: Message = {
       id: `msg-${Date.now()}`,
       sender: 'user',
@@ -83,14 +104,14 @@ export function AiAssistantWidget({ products, currency, onAddToCart, cartItemCou
 
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 8000);
+      const timer = setTimeout(() => controller.abort(), 18000);
 
       let data: { reply?: string; suggestedProductIds?: string[]; autoAdd?: boolean } | null = null;
       try {
         const res = await fetch('/api/ai/assistant', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt: query }),
+          body: JSON.stringify({ prompt: query, history: recentHistory }),
           signal: controller.signal,
         });
         if (res.ok) {
@@ -184,7 +205,7 @@ export function AiAssistantWidget({ products, currency, onAddToCart, cartItemCou
               onClick={() => setIsOpen(true)}
             >
               <Sparkles className="w-4 h-4 text-emerald-400 animate-spin" />
-              <span className="text-xs font-bold">ازيك؟ أنا زيزو 🤖</span>
+              <span className="text-xs font-bold">{t.aiBubble}</span>
             </motion.div>
           )}
         </AnimatePresence>
@@ -246,9 +267,9 @@ export function AiAssistantWidget({ products, currency, onAddToCart, cartItemCou
                 </div>
                 <div>
                   <h3 className="font-bold text-sm text-white flex items-center gap-1.5">
-                    زيزو الذكي <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    {t.aiName} <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                   </h3>
-                  <p className="text-[11px] text-emerald-300/85">مساعدك للطبخ والمقاضي الذكية</p>
+                  <p className="text-[11px] text-emerald-300/85">{t.aiSubtitle}</p>
                 </div>
               </div>
 
@@ -379,7 +400,7 @@ export function AiAssistantWidget({ products, currency, onAddToCart, cartItemCou
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && void handleSendMessage()}
-                placeholder="اكتب اسم الوصفة أو المنتج (مثال: محشي مشكل)..."
+                placeholder={t.aiPlaceholder}
                 className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-colors"
               />
 

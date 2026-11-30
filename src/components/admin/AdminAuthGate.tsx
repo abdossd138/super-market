@@ -63,52 +63,43 @@ export function AdminAuthGate({
 
   return (
     <div className="min-h-screen bg-[#07080B] text-slate-100 flex flex-col justify-between p-6 relative overflow-hidden">
-      <motion.div
-        animate={{ x: [0, 24, -12, 0], y: [0, -18, 12, 0], scale: [1, 1.08, 0.95, 1] }}
-        transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute -top-28 -right-28 w-80 h-80 rounded-full blur-3xl opacity-20 pointer-events-none"
-        style={{ backgroundColor: '#C8FF00' }}
+      <div
+        aria-hidden="true"
+        className="absolute -top-28 -right-28 w-80 h-80 rounded-full opacity-15 pointer-events-none"
+        style={{ background: 'radial-gradient(circle, #C8FF00 0%, transparent 70%)' }}
       />
-      <motion.div
-        animate={{ x: [0, -24, 14, 0], y: [0, 16, -14, 0], scale: [1, 0.94, 1.06, 1] }}
-        transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute -bottom-28 -left-28 w-80 h-80 rounded-full blur-3xl opacity-15 pointer-events-none"
-        style={{ backgroundColor: '#00F0FF' }}
+      <div
+        aria-hidden="true"
+        className="absolute -bottom-28 -left-28 w-80 h-80 rounded-full opacity-10 pointer-events-none"
+        style={{ background: 'radial-gradient(circle, #00F0FF 0%, transparent 70%)' }}
       />
 
       <div className="max-w-md w-full mx-auto pt-4 relative z-10">
-        <motion.button
+        <button
           type="button"
-          whileHover={{ x: 3 }}
-          whileTap={{ scale: 0.96 }}
           onClick={onBackToStore}
           className="inline-flex items-center gap-2 text-xs font-medium text-slate-400 hover:text-white transition-colors cursor-pointer"
         >
           <ArrowRight className="w-4 h-4" />
           <span>العودة إلى المتجر / Back to Store</span>
-        </motion.button>
+        </button>
       </div>
 
       <main className="max-w-md w-full mx-auto my-auto relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: 18, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.12, ease: 'easeOut' }}
           className="bg-[#10131A] border border-[#232A38] rounded-2xl p-8 space-y-6 shadow-2xl"
         >
           <div className="space-y-2">
-            <motion.div
-              initial={{ scale: 0.85, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.08, type: 'spring', stiffness: 360, damping: 24 }}
-              className="w-11 h-11 rounded-xl bg-[#171C26] border border-[#232A38] flex items-center justify-center"
-            >
+            <div className="w-11 h-11 rounded-xl bg-[#171C26] border border-[#232A38] flex items-center justify-center">
               {needsSetup ? (
                 <ShieldCheck className="w-5 h-5 text-[#C8FF00]" />
               ) : (
                 <Lock className="w-5 h-5 text-[#C8FF00]" />
               )}
-            </motion.div>
+            </div>
             <h1 className="text-xl font-bold text-white">
               {needsSetup ? 'تفعيل دخول لوحة التحكم' : 'تسجيل دخول لوحة التحكم'}
             </h1>

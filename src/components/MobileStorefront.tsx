@@ -22,7 +22,7 @@ import type {
   StoreSettings,
   ThemePreset,
 } from '../types/store';
-import { UI_COPY, pickText } from '../utils/i18n';
+import { getStoreCopy, pickText } from '../utils/i18n';
 import type { CartEntry } from './CartDrawer';
 import { CategoryIcon } from './CategoryIcon';
 import { ProductVisual } from './ProductVisual';
@@ -81,7 +81,7 @@ export function MobileStorefront({
   onOpenCart,
   onNavigateAdmin,
 }: MobileStorefrontProps) {
-  const t = UI_COPY[lang];
+  const t = getStoreCopy(lang, settings);
   const currency = pickText(lang, settings.currency, settings.currencyEn);
   const storeName = pickText(lang, settings.storeName, settings.storeNameEn);
   const tokens = activeTheme.tokens;
@@ -257,18 +257,14 @@ export function MobileStorefront({
           >
             {[0, 1].map((dup) => (
               <div key={dup} className="flex items-center gap-6 px-3">
-                <span style={{ color: 'var(--store-ink)' }}>
-                  {lang === 'ar' ? 'تشكيلة السوبر ماركت الكاملة' : 'Full Supermarket Catalog'}
-                </span>
+                <span style={{ color: 'var(--store-ink)' }}>{t.mobileCatalogTag}</span>
                 <span style={{ color: 'var(--store-accent)' }}>✦</span>
                 <span>
                   {t.deliveryIn}:{' '}
                   {pickText(lang, settings.deliveryTimeEstimate, settings.deliveryTimeEstimateEn)}
                 </span>
                 <span style={{ color: 'var(--store-accent)' }}>✦</span>
-                <span>
-                  {lang === 'ar' ? 'كاش · إنستاباي · واتساب' : 'Cash · InstaPay · WhatsApp'}
-                </span>
+                <span>{t.mobilePayLabel}</span>
                 <span style={{ color: 'var(--store-accent)' }}>✦</span>
               </div>
             ))}
@@ -454,13 +450,12 @@ export function MobileStorefront({
               return (
                 <motion.article
                   key={product.id}
-                  initial={{ opacity: 0, y: 24, scale: 0.94, filter: 'blur(3px)' }}
-                  whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-                  viewport={{ once: true, amount: 0.08 }}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
                   whileTap={{ scale: 0.985 }}
                   transition={{
-                    duration: 0.32,
-                    delay: Math.min((idx % 2) * 0.05, 0.1),
+                    duration: 0.16,
+                    delay: Math.min((idx % 2) * 0.02, 0.05),
                     ease: [0.16, 1, 0.3, 1],
                   }}
                   className="border overflow-hidden flex flex-col justify-between"

@@ -45,7 +45,7 @@ service cloud.firestore {
           'heroImage', 'whatsappNumber', 'currency', 'currencyEn',
           'deliveryTimeEstimate', 'deliveryTimeEstimateEn', 'freeDeliveryThreshold',
           'isStoreOpen', 'instagramHandle', 'tiktokHandle', 'footerNote', 'footerNoteEn',
-          'activeThemeId', 'catalogVersion'
+          'activeThemeId', 'catalogVersion', 'uiTextAr', 'uiTextEn'
         ]) &&
         data.storeName is string && data.storeName.size() >= 1 && data.storeName.size() <= 60 &&
         data.whatsappNumber is string && data.whatsappNumber.size() >= 6 && data.whatsappNumber.size() <= 25 &&
@@ -55,13 +55,15 @@ service cloud.firestore {
         (!('storeNameEn' in data) || (data.storeNameEn is string && data.storeNameEn.size() <= 60)) &&
         (!('storeLogo' in data) || (data.storeLogo is string && data.storeLogo.size() <= 500000)) &&
         (!('defaultLang' in data) || data.defaultLang in ['ar', 'en']) &&
-        (!('announcementText' in data) || (data.announcementText is string && data.announcementText.size() <= 160)) &&
-        (!('announcementTextEn' in data) || (data.announcementTextEn is string && data.announcementTextEn.size() <= 160)) &&
+        (!('announcementText' in data) || (data.announcementText is string && data.announcementText.size() <= 180)) &&
+        (!('announcementTextEn' in data) || (data.announcementTextEn is string && data.announcementTextEn.size() <= 180)) &&
         (!('showAnnouncement' in data) || data.showAnnouncement is bool) &&
-        (!('heroHeadline' in data) || (data.heroHeadline is string && data.heroHeadline.size() <= 140)) &&
-        (!('heroHeadlineEn' in data) || (data.heroHeadlineEn is string && data.heroHeadlineEn.size() <= 140)) &&
+        (!('heroHeadline' in data) || (data.heroHeadline is string && data.heroHeadline.size() <= 200)) &&
+        (!('heroHeadlineEn' in data) || (data.heroHeadlineEn is string && data.heroHeadlineEn.size() <= 200)) &&
         (!('freeDeliveryThreshold' in data) || (data.freeDeliveryThreshold is number && data.freeDeliveryThreshold >= 0)) &&
-        (!('catalogVersion' in data) || (data.catalogVersion is number && data.catalogVersion >= 1));
+        (!('catalogVersion' in data) || (data.catalogVersion is number && data.catalogVersion >= 1)) &&
+        (!('uiTextAr' in data) || data.uiTextAr is map) &&
+        (!('uiTextEn' in data) || data.uiTextEn is map);
     }
 
     function isValidTheme(data) {

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Minus, Plus, ShoppingBag, X } from 'lucide-react';
-import type { AppLang, Product } from '../types/store';
-import { UI_COPY, pickText } from '../utils/i18n';
+import type { AppLang, Product, StoreSettings } from '../types/store';
+import { getStoreCopy, pickText } from '../utils/i18n';
 import { ProductVisual } from './ProductVisual';
 
 interface ProductModalProps {
@@ -10,6 +10,7 @@ interface ProductModalProps {
   categoryName: string;
   currency: string;
   lang: AppLang;
+  settings?: StoreSettings;
   onClose: () => void;
   onAddToCart: (product: Product, quantity: number) => void;
 }
@@ -19,11 +20,12 @@ export function ProductModal({
   categoryName,
   currency,
   lang,
+  settings,
   onClose,
   onAddToCart,
 }: ProductModalProps) {
   const [qty, setQty] = useState(1);
-  const t = UI_COPY[lang];
+  const t = getStoreCopy(lang, settings);
 
   return (
     <AnimatePresence>

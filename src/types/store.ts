@@ -60,6 +60,9 @@ export interface StoreSettings {
   footerNoteEn: string;
   activeThemeId: string;
   catalogVersion?: number;
+  updatedAt?: number;
+  uiTextAr?: Record<string, string>;
+  uiTextEn?: Record<string, string>;
 }
 
 export interface Category {

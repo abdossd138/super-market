@@ -62,6 +62,8 @@ const SETTINGS_ALLOWED_KEYS = [
   'footerNoteEn',
   'activeThemeId',
   'catalogVersion',
+  'uiTextAr',
+  'uiTextEn',
 ] as const;
 
 function sanitizeSettings(settings: StoreSettings): Record<string, unknown> {
@@ -198,12 +200,138 @@ function parseFirestoreOrder(raw: Record<string, unknown>, id: string): Order {
   };
 }
 
+const LOCAL_DELTA_KEY = 'zest_store_delta_v1';
+
+interface LocalStoreDelta {
+  updatedAt: number;
+  settings?: StoreSettings;
+  themes?: ThemePreset[];
+  categories?: Category[];
+  deliveryZones?: DeliveryZone[];
+  clearedAllProducts?: boolean;
+  upsertedProducts?: Product[];
+  deletedProductIds?: string[];
+}
+
+function readLocalDelta(): LocalStoreDelta | null {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    const raw = window.localStorage.getItem(LOCAL_DELTA_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as LocalStoreDelta;
+    if (!parsed || typeof parsed.updatedAt !== 'number') return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function applyDeltaToStorePayload(
+  base: PublicStorePayload,
+  delta: LocalStoreDelta | null
+): PublicStorePayload {
+  if (!delta) return base;
+  const settings = delta.settings ? { ...base.settings, ...delta.settings } : base.settings;
+  const themes = delta.themes && delta.themes.length > 0 ? delta.themes : base.themes;
+  const categories =
+    delta.categories && delta.categories.length > 0
+      ? [...delta.categories].sort((a, b) => a.sortOrder - b.sortOrder)
+      : base.categories;
+  const deliveryZones =
+    delta.deliveryZones && delta.deliveryZones.length > 0 ? delta.deliveryZones : base.deliveryZones;
+
+  let products = delta.clearedAllProducts ? [] : [...base.products];
+  if (delta.deletedProductIds && delta.deletedProductIds.length > 0) {
+    const delSet = new Set(delta.deletedProductIds);
+    products = products.filter((p) => !delSet.has(p.id));
+  }
+  if (delta.upsertedProducts && delta.upsertedProducts.length > 0) {
+    const upsertMap = new Map(delta.upsertedProducts.map((p) => [p.id, p]));
+    const existingIds = new Set(products.map((p) => p.id));
+    products = products.map((p) => upsertMap.get(p.id) || p);
+    const added = delta.upsertedProducts.filter((p) => !existingIds.has(p.id));
+    if (added.length > 0) {
+      products = [...added, ...products];
+    }
+  }
+
+  const activeTheme =
+    themes.find((t) => t.id === settings.activeThemeId) || themes[0] || BUILTIN_THEMES[0];
+
+  return {
+    settings,
+    activeTheme,
+    themes,
+    categories,
+    products,
+    deliveryZones,
+  };
+}
+
+export function persistLocalStoreDelta(next: PublicStorePayload, productAction?: {
+  upsert?: Product;
+  deleteId?: string;
+  clearAll?: boolean;
+  restoreAll?: boolean;
+}): void {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    const prev = readLocalDelta();
+    let clearedAllProducts = prev?.clearedAllProducts || false;
+    let upsertedProducts = prev?.upsertedProducts ? [...prev.upsertedProducts] : [];
+    let deletedProductIds = prev?.deletedProductIds ? [...prev.deletedProductIds] : [];
+
+    if (productAction?.restoreAll) {
+      clearedAllProducts = false;
+      upsertedProducts = [];
+      deletedProductIds = [];
+    } else if (productAction?.clearAll) {
+      clearedAllProducts = true;
+      upsertedProducts = [];
+      deletedProductIds = [];
+    } else if (productAction?.deleteId) {
+      upsertedProducts = upsertedProducts.filter((p) => p.id !== productAction.deleteId);
+      if (!deletedProductIds.includes(productAction.deleteId)) {
+        deletedProductIds.push(productAction.deleteId);
+      }
+    } else if (productAction?.upsert) {
+      const target = productAction.upsert;
+      deletedProductIds = deletedProductIds.filter((id) => id !== target.id);
+      const idx = upsertedProducts.findIndex((p) => p.id === target.id);
+      if (idx >= 0) {
+        upsertedProducts[idx] = target;
+      } else {
+        upsertedProducts = [target, ...upsertedProducts].slice(0, 60);
+      }
+    }
+
+    const delta: LocalStoreDelta = {
+      updatedAt: Math.max(Date.now(), next.settings.updatedAt || 0),
+      settings: next.settings,
+      themes: next.themes,
+      categories: next.categories,
+      deliveryZones: next.deliveryZones,
+      clearedAllProducts,
+      upsertedProducts,
+      deletedProductIds,
+    };
+    window.localStorage.setItem(LOCAL_DELTA_KEY, JSON.stringify(delta));
+  } catch {
+    // Ignore storage quota errors cleanly
+  }
+}
+
+export function readHydratedInitialStore(): PublicStorePayload {
+  const baseline = buildBaselinePayload();
+  return applyDeltaToStorePayload(baseline, readLocalDelta());
+}
+
 export function subscribeToPublicStore(
   onData: (payload: PublicStorePayload) => void,
   onError: (err: Error) => void
 ): Unsubscribe {
-  let cloudSeeded = false;
-  let serverStoreActive = false;
+  let active = true;
+  let unsubFirestore: (() => void) | null = null;
   let settings: StoreSettings = DEFAULT_DATABASE.settings;
   let themes: ThemePreset[] = BUILTIN_THEMES;
   let categories: Category[] = DEFAULT_DATABASE.categories;
@@ -211,6 +339,7 @@ export function subscribeToPublicStore(
   let deliveryZones: DeliveryZone[] = DEFAULT_DATABASE.deliveryZones;
 
   const emit = () => {
+    if (!active) return;
     const activeTheme =
       themes.find((t) => t.id === settings.activeThemeId) || themes[0] || BUILTIN_THEMES[0];
     onData({
@@ -223,143 +352,172 @@ export function subscribeToPublicStore(
     });
   };
 
-  // Immediate baseline so UI renders instantly while connecting
+  // 1. Immediate 0ms render from baseline + saved local delta
+  const initial = readHydratedInitialStore();
+  settings = initial.settings;
+  themes = initial.themes;
+  categories = initial.categories;
+  products = initial.products;
+  deliveryZones = initial.deliveryZones;
   emit();
 
-  // Primary live store fetch from local backend (passcode-managed, no Google account needed)
+  const startFirestoreFallback = () => {
+    if (!active || unsubFirestore) return;
+    let cloudSeeded = false;
+    let cloudCatalogOutdated = false;
+    const targetCatalogVersion = DEFAULT_DATABASE.settings.catalogVersion || 8;
+
+    const reportError = (err: unknown, path: string) => {
+      try {
+        handleFirestoreError(err, OperationType.GET, path);
+      } catch (wrapped) {
+        onError(wrapped instanceof Error ? wrapped : new Error(String(wrapped)));
+      }
+    };
+
+    const unsubSettings = onSnapshot(
+      doc(db, 'storeConfig', 'main'),
+      (snap) => {
+        if (snap.exists()) {
+          cloudSeeded = true;
+          const cloudCfg = snap.data() as Partial<StoreSettings>;
+          cloudCatalogOutdated = (cloudCfg.catalogVersion || 1) < targetCatalogVersion;
+          const legacyHero =
+            !cloudCfg.heroImage ||
+            cloudCfg.heroImage.startsWith('/src/assets/') ||
+            cloudCfg.heroImage.includes('SPAR_varehandel_hyller');
+          settings = {
+            ...DEFAULT_DATABASE.settings,
+            ...cloudCfg,
+            ...(cloudCatalogOutdated
+              ? {
+                  heroImage: legacyHero ? DEFAULT_DATABASE.settings.heroImage : cloudCfg.heroImage || '',
+                  announcementText: DEFAULT_DATABASE.settings.announcementText,
+                  announcementTextEn: DEFAULT_DATABASE.settings.announcementTextEn,
+                  heroHeadline: DEFAULT_DATABASE.settings.heroHeadline,
+                  heroHeadlineEn: DEFAULT_DATABASE.settings.heroHeadlineEn,
+                  heroSubheadline: DEFAULT_DATABASE.settings.heroSubheadline,
+                  heroSubheadlineEn: DEFAULT_DATABASE.settings.heroSubheadlineEn,
+                  catalogVersion: targetCatalogVersion,
+                }
+              : {}),
+          };
+          if (cloudCatalogOutdated) {
+            products = DEFAULT_DATABASE.products;
+          }
+          emit();
+        }
+      },
+      (err) => reportError(err, 'storeConfig/main')
+    );
+
+    const unsubThemes = onSnapshot(
+      collection(db, 'themes'),
+      (snap) => {
+        if (!snap.empty || cloudSeeded) {
+          const list = snap.docs.map((d) => d.data() as ThemePreset);
+          if (list.length > 0) {
+            const existingIds = new Set(list.map((t) => t.id));
+            themes = [...list, ...BUILTIN_THEMES.filter((b) => !existingIds.has(b.id))];
+            emit();
+          }
+        }
+      },
+      (err) => reportError(err, 'themes')
+    );
+
+    const unsubCategories = onSnapshot(
+      collection(db, 'categories'),
+      (snap) => {
+        if (!snap.empty || cloudSeeded) {
+          categories = snap.docs.map((d) => d.data() as Category);
+          emit();
+        }
+      },
+      (err) => reportError(err, 'categories')
+    );
+
+    const unsubProducts = onSnapshot(
+      collection(db, 'products'),
+      (snap) => {
+        if (!snap.empty || cloudSeeded) {
+          const cloudProds = snap.docs.map((d) => d.data() as Product);
+          if (cloudCatalogOutdated) {
+            const defaultIds = new Set(DEFAULT_DATABASE.products.map((p) => p.id));
+            const customAdminProds = cloudProds.filter((p) => !defaultIds.has(p.id));
+            products = [...customAdminProds, ...DEFAULT_DATABASE.products];
+          } else {
+            products = cloudProds;
+          }
+          emit();
+        }
+      },
+      (err) => reportError(err, 'products')
+    );
+
+    const unsubZones = onSnapshot(
+      collection(db, 'deliveryZones'),
+      (snap) => {
+        if (!snap.empty || cloudSeeded) {
+          deliveryZones = snap.docs.map((d) => d.data() as DeliveryZone);
+          emit();
+        }
+      },
+      (err) => reportError(err, 'deliveryZones')
+    );
+
+    unsubFirestore = () => {
+      unsubSettings();
+      unsubThemes();
+      unsubCategories();
+      unsubProducts();
+      unsubZones();
+    };
+  };
+
+  // 2. Primary live store fetch from backend API (fast, skips heavy 4305-doc Firestore listeners)
   void fetch('/api/store')
     .then((r) => (r.ok ? r.json() : null))
     .then((json: PublicStorePayload | null) => {
+      if (!active) return;
       if (json && json.settings) {
-        serverStoreActive = true;
-        settings = json.settings;
-        themes = json.themes?.length ? json.themes : BUILTIN_THEMES;
-        categories = json.categories?.length ? json.categories : DEFAULT_DATABASE.categories;
-        products = json.products || DEFAULT_DATABASE.products;
-        deliveryZones = json.deliveryZones?.length ? json.deliveryZones : DEFAULT_DATABASE.deliveryZones;
+        const localDelta = readLocalDelta();
+        const serverUpdatedAt = json.settings.updatedAt || 0;
+        const localUpdatedAt = localDelta?.updatedAt || 0;
+
+        if (localDelta && localUpdatedAt > serverUpdatedAt) {
+          const merged = applyDeltaToStorePayload(json, localDelta);
+          settings = merged.settings;
+          themes = merged.themes;
+          categories = merged.categories;
+          products = merged.products;
+          deliveryZones = merged.deliveryZones;
+        } else {
+          settings = json.settings;
+          themes = json.themes?.length ? json.themes : BUILTIN_THEMES;
+          categories = json.categories?.length ? json.categories : DEFAULT_DATABASE.categories;
+          products = json.products || DEFAULT_DATABASE.products;
+          deliveryZones = json.deliveryZones?.length ? json.deliveryZones : DEFAULT_DATABASE.deliveryZones;
+          if (localDelta && serverUpdatedAt >= localUpdatedAt) {
+            try {
+              window.localStorage.removeItem(LOCAL_DELTA_KEY);
+            } catch {
+              // Ignore
+            }
+          }
+        }
         emit();
+      } else {
+        startFirestoreFallback();
       }
     })
-    .catch(() => undefined);
-
-  const reportError = (err: unknown, path: string) => {
-    try {
-      handleFirestoreError(err, OperationType.GET, path);
-    } catch (wrapped) {
-      onError(wrapped instanceof Error ? wrapped : new Error(String(wrapped)));
-    }
-  };
-
-  let cloudCatalogOutdated = false;
-  const targetCatalogVersion = DEFAULT_DATABASE.settings.catalogVersion || 8;
-
-  const unsubSettings = onSnapshot(
-    doc(db, 'storeConfig', 'main'),
-    (snap) => {
-      if (snap.exists() && !serverStoreActive) {
-        cloudSeeded = true;
-        const cloudCfg = snap.data() as Partial<StoreSettings>;
-        cloudCatalogOutdated = (cloudCfg.catalogVersion || 1) < targetCatalogVersion;
-        const legacyHero =
-          !cloudCfg.heroImage ||
-          cloudCfg.heroImage.startsWith('/src/assets/') ||
-          cloudCfg.heroImage.includes('SPAR_varehandel_hyller');
-        settings = {
-          ...DEFAULT_DATABASE.settings,
-          ...cloudCfg,
-          ...(cloudCatalogOutdated
-            ? {
-                heroImage: legacyHero ? DEFAULT_DATABASE.settings.heroImage : cloudCfg.heroImage || '',
-                announcementText: DEFAULT_DATABASE.settings.announcementText,
-                announcementTextEn: DEFAULT_DATABASE.settings.announcementTextEn,
-                heroHeadline: DEFAULT_DATABASE.settings.heroHeadline,
-                heroHeadlineEn: DEFAULT_DATABASE.settings.heroHeadlineEn,
-                heroSubheadline: DEFAULT_DATABASE.settings.heroSubheadline,
-                heroSubheadlineEn: DEFAULT_DATABASE.settings.heroSubheadlineEn,
-                catalogVersion: targetCatalogVersion,
-              }
-            : {}),
-        };
-        if (cloudCatalogOutdated) {
-          products = DEFAULT_DATABASE.products;
-        }
-        emit();
-      }
-    },
-    (err) => {
-      if (!serverStoreActive) reportError(err, 'storeConfig/main');
-    }
-  );
-
-  const unsubThemes = onSnapshot(
-    collection(db, 'themes'),
-    (snap) => {
-      if (!serverStoreActive && (!snap.empty || cloudSeeded)) {
-        const list = snap.docs.map((d) => d.data() as ThemePreset);
-        if (list.length > 0) {
-          const existingIds = new Set(list.map((t) => t.id));
-          themes = [...list, ...BUILTIN_THEMES.filter((b) => !existingIds.has(b.id))];
-          emit();
-        }
-      }
-    },
-    (err) => {
-      if (!serverStoreActive) reportError(err, 'themes');
-    }
-  );
-
-  const unsubCategories = onSnapshot(
-    collection(db, 'categories'),
-    (snap) => {
-      if (!serverStoreActive && (!snap.empty || cloudSeeded)) {
-        categories = snap.docs.map((d) => d.data() as Category);
-        emit();
-      }
-    },
-    (err) => {
-      if (!serverStoreActive) reportError(err, 'categories');
-    }
-  );
-
-  const unsubProducts = onSnapshot(
-    collection(db, 'products'),
-    (snap) => {
-      if (!serverStoreActive && (!snap.empty || cloudSeeded)) {
-        const cloudProds = snap.docs.map((d) => d.data() as Product);
-        if (cloudCatalogOutdated) {
-          const defaultIds = new Set(DEFAULT_DATABASE.products.map((p) => p.id));
-          const customAdminProds = cloudProds.filter((p) => !defaultIds.has(p.id));
-          products = [...customAdminProds, ...DEFAULT_DATABASE.products];
-        } else {
-          products = cloudProds;
-        }
-        emit();
-      }
-    },
-    (err) => {
-      if (!serverStoreActive) reportError(err, 'products');
-    }
-  );
-
-  const unsubZones = onSnapshot(
-    collection(db, 'deliveryZones'),
-    (snap) => {
-      if (!serverStoreActive && (!snap.empty || cloudSeeded)) {
-        deliveryZones = snap.docs.map((d) => d.data() as DeliveryZone);
-        emit();
-      }
-    },
-    (err) => {
-      if (!serverStoreActive) reportError(err, 'deliveryZones');
-    }
-  );
+    .catch(() => {
+      startFirestoreFallback();
+    });
 
   return () => {
-    unsubSettings();
-    unsubThemes();
-    unsubCategories();
-    unsubProducts();
-    unsubZones();
+    active = false;
+    if (unsubFirestore) unsubFirestore();
   };
 }
 

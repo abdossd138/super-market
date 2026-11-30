@@ -8,6 +8,9 @@ import { DEFAULT_DATABASE } from './defaultData.ts';
 import {
   buildLocalZizoResponse,
   findMatchingProducts,
+  isSavoryCookingQuery,
+  matchRecipeTemplate,
+  normalizeArabic,
   selectCatalogContextForAI,
 } from '../src/utils/zizoEngine.ts';
 import {
@@ -85,8 +88,14 @@ export const app = express();
 app.set('trust proxy', true);
 app.use(express.json({ limit: '6mb' }));
 
-// Vercel serverless request path normalizer
+const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+
+// Vercel serverless request path normalizer (only runs in serverless functions, never in Vite/Express server.ts)
 app.use((req, _res, next) => {
+  if (!IS_SERVERLESS) {
+    next();
+    return;
+  }
   try {
     const rawUrl = req.url || '/';
     const parsedUrl = new URL(rawUrl, 'http://localhost');
@@ -123,8 +132,6 @@ app.use((req, _res, next) => {
   }
   next();
 });
-
-const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 const UPLOADS_DIR = IS_SERVERLESS ? path.resolve('/tmp', 'data/uploads') : path.resolve(process.cwd(), 'data/uploads');
 try {
   if (!fs.existsSync(UPLOADS_DIR)) {
@@ -354,14 +361,15 @@ app.post('/api/admin/logout', (req, res) => {
 
 // --- Protected Admin APIs ---
 
-app.get('/api/admin/dashboard', requireAdmin, (_req, res) => {
+app.get('/api/admin/dashboard', requireAdmin, (req, res) => {
   const db = loadDb();
   const authStatus = getAdminAuthStatus();
+  const compact = req.query.compact === '1';
   res.json({
     settings: db.settings,
     themes: db.themes,
     categories: [...db.categories].sort((a, b) => a.sortOrder - b.sortOrder),
-    products: db.products,
+    ...(compact ? {} : { products: db.products }),
     deliveryZones: db.deliveryZones,
     promoCodes: db.promoCodes,
     orders: db.orders,
@@ -431,22 +439,43 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
   const themeExists = db.themes.some((t) => t.id === activeThemeId);
   const defaultLang = VALID_LANGS.includes(body.defaultLang) ? body.defaultLang : db.settings.defaultLang;
 
+  const sanitizeUiTextMap = (
+    raw: unknown,
+    fallback?: Record<string, string>
+  ): Record<string, string> | undefined => {
+    if (raw === undefined) return fallback;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    const out: Record<string, string> = {};
+    let count = 0;
+    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+      if (count >= 120) break;
+      const cleanKey = sanitizeText(k, 50).replace(/[^a-zA-Z0-9_]/g, '');
+      if (!cleanKey || typeof v !== 'string') continue;
+      const cleanVal = sanitizeText(v, 300);
+      if (cleanVal) {
+        out[cleanKey] = cleanVal;
+        count += 1;
+      }
+    }
+    return out;
+  };
+
   const nextSettings = {
     storeName: sanitizeText(body.storeName, 60) || db.settings.storeName,
     storeNameEn: sanitizeText(body.storeNameEn, 60) || db.settings.storeNameEn,
     storeLogo: nextLogo,
     defaultLang,
-    announcementText: body.announcementText !== undefined ? sanitizeText(body.announcementText, 160) : db.settings.announcementText,
-    announcementTextEn: body.announcementTextEn !== undefined ? sanitizeText(body.announcementTextEn, 160) : db.settings.announcementTextEn,
+    announcementText: body.announcementText !== undefined ? sanitizeText(body.announcementText, 180) : db.settings.announcementText,
+    announcementTextEn: body.announcementTextEn !== undefined ? sanitizeText(body.announcementTextEn, 180) : db.settings.announcementTextEn,
     showAnnouncement: typeof body.showAnnouncement === 'boolean' ? body.showAnnouncement : db.settings.showAnnouncement,
-    heroKicker: sanitizeText(body.heroKicker, 80) || db.settings.heroKicker,
-    heroKickerEn: sanitizeText(body.heroKickerEn, 80) || db.settings.heroKickerEn,
-    heroHeadline: sanitizeText(body.heroHeadline, 140) || db.settings.heroHeadline,
-    heroHeadlineEn: sanitizeText(body.heroHeadlineEn, 140) || db.settings.heroHeadlineEn,
-    heroSubheadline: sanitizeText(body.heroSubheadline, 300) || db.settings.heroSubheadline,
-    heroSubheadlineEn: sanitizeText(body.heroSubheadlineEn, 300) || db.settings.heroSubheadlineEn,
-    heroCtaLabel: sanitizeText(body.heroCtaLabel, 40) || db.settings.heroCtaLabel,
-    heroCtaLabelEn: sanitizeText(body.heroCtaLabelEn, 40) || db.settings.heroCtaLabelEn,
+    heroKicker: body.heroKicker !== undefined ? sanitizeText(body.heroKicker, 120) : db.settings.heroKicker,
+    heroKickerEn: body.heroKickerEn !== undefined ? sanitizeText(body.heroKickerEn, 120) : db.settings.heroKickerEn,
+    heroHeadline: body.heroHeadline !== undefined ? sanitizeText(body.heroHeadline, 200) : db.settings.heroHeadline,
+    heroHeadlineEn: body.heroHeadlineEn !== undefined ? sanitizeText(body.heroHeadlineEn, 200) : db.settings.heroHeadlineEn,
+    heroSubheadline: body.heroSubheadline !== undefined ? sanitizeText(body.heroSubheadline, 360) : db.settings.heroSubheadline,
+    heroSubheadlineEn: body.heroSubheadlineEn !== undefined ? sanitizeText(body.heroSubheadlineEn, 360) : db.settings.heroSubheadlineEn,
+    heroCtaLabel: body.heroCtaLabel !== undefined ? sanitizeText(body.heroCtaLabel, 50) : db.settings.heroCtaLabel,
+    heroCtaLabelEn: body.heroCtaLabelEn !== undefined ? sanitizeText(body.heroCtaLabelEn, 50) : db.settings.heroCtaLabelEn,
     heroImage: nextHeroImage,
     whatsappNumber: whatsappDigits || db.settings.whatsappNumber,
     currency: sanitizeText(body.currency, 12) || db.settings.currency,
@@ -457,14 +486,17 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
     isStoreOpen: typeof body.isStoreOpen === 'boolean' ? body.isStoreOpen : db.settings.isStoreOpen,
     instagramHandle: body.instagramHandle !== undefined ? sanitizeText(body.instagramHandle, 50) : db.settings.instagramHandle,
     tiktokHandle: body.tiktokHandle !== undefined ? sanitizeText(body.tiktokHandle, 50) : db.settings.tiktokHandle,
-    footerNote: body.footerNote !== undefined ? sanitizeText(body.footerNote, 200) : db.settings.footerNote,
-    footerNoteEn: body.footerNoteEn !== undefined ? sanitizeText(body.footerNoteEn, 200) : db.settings.footerNoteEn,
+    footerNote: body.footerNote !== undefined ? sanitizeText(body.footerNote, 240) : db.settings.footerNote,
+    footerNoteEn: body.footerNoteEn !== undefined ? sanitizeText(body.footerNoteEn, 240) : db.settings.footerNoteEn,
     activeThemeId: themeExists ? activeThemeId : db.settings.activeThemeId,
     catalogVersion: db.settings.catalogVersion,
+    updatedAt: Date.now(),
+    uiTextAr: sanitizeUiTextMap(body.uiTextAr, db.settings.uiTextAr),
+    uiTextEn: sanitizeUiTextMap(body.uiTextEn, db.settings.uiTextEn),
   };
 
   saveDb({ ...db, settings: nextSettings });
-  res.json({ settings: nextSettings });
+  res.json({ settings: loadDb().settings });
 });
 
 app.post('/api/admin/themes', requireAdmin, (req, res) => {
@@ -646,7 +678,7 @@ app.post('/api/admin/products', requireAdmin, (req, res) => {
 
   const nextProducts = [product, ...db.products];
   saveDb({ ...db, products: nextProducts });
-  res.status(201).json({ product, products: nextProducts });
+  res.status(201).json({ product, settings: loadDb().settings });
 });
 
 app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
@@ -706,7 +738,7 @@ app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
   const nextProducts = [...db.products];
   nextProducts[idx] = updated;
   saveDb({ ...db, products: nextProducts });
-  res.json({ product: updated, products: nextProducts });
+  res.json({ product: updated, settings: loadDb().settings });
 });
 
 app.delete('/api/admin/products', requireAdmin, (_req, res) => {
@@ -736,7 +768,7 @@ app.delete('/api/admin/products/:id', requireAdmin, (req, res) => {
   const id = sanitizeText(req.params.id, 60);
   const nextProducts = db.products.filter((p) => p.id !== id);
   saveDb({ ...db, products: nextProducts });
-  res.json({ products: nextProducts });
+  res.json({ deletedId: id, settings: loadDb().settings });
 });
 
 // Categories CRUD
@@ -759,6 +791,33 @@ app.post('/api/admin/categories', requireAdmin, (req, res) => {
   res.status(201).json({ categories: nextCategories });
 });
 
+app.put('/api/admin/categories/:id', requireAdmin, (req, res) => {
+  const db = loadDb();
+  const id = sanitizeText(req.params.id, 60);
+  const idx = db.categories.findIndex((c) => c.id === id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'القسم غير موجود.' });
+    return;
+  }
+  const existing = db.categories[idx];
+  const name = req.body?.name !== undefined ? sanitizeText(req.body.name, 50) : existing.name;
+  const nameEn = req.body?.nameEn !== undefined ? sanitizeText(req.body.nameEn, 50) : existing.nameEn;
+  if (!name) {
+    res.status(400).json({ error: 'يرجى إدخال اسم القسم.' });
+    return;
+  }
+  const updated = {
+    ...existing,
+    name,
+    nameEn: nameEn || name,
+    sortOrder: req.body?.sortOrder !== undefined ? Number(req.body.sortOrder) || existing.sortOrder : existing.sortOrder,
+  };
+  const nextCategories = [...db.categories];
+  nextCategories[idx] = updated;
+  saveDb({ ...db, categories: nextCategories });
+  res.json({ category: updated, categories: nextCategories });
+});
+
 app.delete('/api/admin/categories/:id', requireAdmin, (req, res) => {
   const db = loadDb();
   const id = sanitizeText(req.params.id, 60);
@@ -770,7 +829,7 @@ app.delete('/api/admin/categories/:id', requireAdmin, (req, res) => {
   const fallbackId = nextCategories[0].id;
   const nextProducts = db.products.map((p) => (p.categoryId === id ? { ...p, categoryId: fallbackId } : p));
   saveDb({ ...db, categories: nextCategories, products: nextProducts });
-  res.json({ categories: nextCategories, products: nextProducts });
+  res.json({ categories: nextCategories, reassignedFromId: id, fallbackCategoryId: fallbackId, settings: loadDb().settings });
 });
 
 // Delivery Zones CRUD
@@ -910,22 +969,49 @@ app.put('/api/admin/security/passcode', requireAdmin, (req, res) => {
 
 // --- AI Assistant Endpoint ---
 app.post('/api/ai/assistant', async (req, res) => {
-  const prompt = sanitizeText(req.body?.prompt, 500);
+  const prompt = sanitizeText(req.body?.prompt, 600);
   if (!prompt) {
     res.status(400).json({ error: 'يرجى كتابة رسالة.' });
     return;
   }
 
+  const rawHistory = Array.isArray(req.body?.history) ? req.body.history : [];
+  const normalizedHistory: Array<{ role: 'user' | 'model'; text: string }> = [];
+  for (const entry of rawHistory.slice(-8)) {
+    const role: 'user' | 'model' = entry?.sender === 'user' ? 'user' : 'model';
+    const text = sanitizeText(entry?.text, 400);
+    if (!text) continue;
+    // Gemini requires contents to start with 'user' and strictly alternate user/model
+    if (normalizedHistory.length === 0 && role !== 'user') continue;
+    const prev = normalizedHistory[normalizedHistory.length - 1];
+    if (prev && prev.role === role) {
+      prev.text = `${prev.text}\n${text}`.slice(0, 500);
+    } else {
+      normalizedHistory.push({ role, text });
+    }
+  }
+  // Ensure history ends on 'model' before appending the current 'user' prompt
+  while (normalizedHistory.length > 0 && normalizedHistory[normalizedHistory.length - 1].role === 'user') {
+    normalizedHistory.pop();
+  }
+  const history = normalizedHistory.slice(-6);
+
   const db = loadDb();
 
   if (!process.env.GEMINI_API_KEY) {
-    res.json(buildLocalZizoResponse(prompt, db.products));
+    res.json({ ...buildLocalZizoResponse(prompt, db.products), engine: 'smart-local' });
     return;
   }
 
   try {
-    const productCatalogSummary = selectCatalogContextForAI(prompt, db.products, 75);
-    const validIdSet = new Set(db.products.map((p) => p.id));
+    const productCatalogSummary = selectCatalogContextForAI(prompt, db.products, 90, db.categories);
+    const productById = new Map(db.products.map((p) => [p.id, p]));
+    const matchedTpl = matchRecipeTemplate(prompt);
+    const savoryCooking = isSavoryCookingQuery(prompt);
+    const excludedCats = new Set<string>(
+      matchedTpl?.excludedCategoryIds ||
+        (savoryCooking ? ['cat-chips', 'cat-biscuits', 'cat-care', 'cat-drinks', 'cat-bakery'] : [])
+    );
 
     const ai = new GoogleGenAI({
       apiKey: process.env.GEMINI_API_KEY,
@@ -936,48 +1022,108 @@ app.post('/api/ai/assistant', async (req, res) => {
       },
     });
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-4-hydrogen',
-      contents: `User message: "${prompt}"\n\nRelevant supermarket products:\n${JSON.stringify(productCatalogSummary)}\n\nInstructions: You are Zizo (زيزو), Zest Market's friendly Egyptian AI shopping assistant. Reply in warm, energetic Egyptian Arabic. If the user asks for a recipe, break it down into clear steps & ingredients and pick matching product IDs strictly from the list above. If the user asks for specific items, pick their product IDs. Return JSON matching the schema.`,
-      config: {
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            reply: { type: Type.STRING, description: 'Friendly Egyptian Arabic response from Zizo' },
-            suggestedProductIds: {
-              type: Type.ARRAY,
-              items: { type: Type.STRING },
-              description: 'Array of product IDs from the catalog matching the request',
-            },
-            autoAdd: { type: Type.BOOLEAN, description: 'Whether to automatically add these items to cart' },
-          },
-          required: ['reply', 'suggestedProductIds', 'autoAdd'],
-        },
-      },
-    });
+    const systemInstruction =
+      `أنت "زيزو"، المساعد الذكي وخبير الطبخ والتسوق لمتجر "${db.settings.storeName}" (العملة: ${db.settings.currency}).\n` +
+      `قواعد حاسمة يجب الالتزام بها:\n` +
+      `1. تحدث باللهجة المصرية الودودة والذكية (أو الإنجليزية إذا كتب المستخدم بالإنجليزية).\n` +
+      `2. افهم طلب المستخدم بذكاء حقيقي: إذا سأل عن أكلة أو وصفة (مثل محشي، مكرونة بشاميل، كشري، كبسة، ملوخية، فطار، إلخ)، اشرح له المقادير والكميات والخطوات العملية بدقة وبأسلوب شيق.\n` +
+      `3. اختر فقط المنتجات المطابقة تماماً للوصفة أو الطلب من قائمة المنتجات المرفقة في الحقل suggestedProductIds (بحد أقصى 6 منتجات). لا ترشح أبداً شيبسي أو بسكويت أو مولتو أو مكرونة لو الأكلة مش محتاجاهم (مثلاً المحشي مستحيل يحتاج مولتو أو مكرونة أو شيبسي!).\n` +
+      `4. لو هناك مكوّن مهم غير متوفر في القائمة المرفقة، اذكره في الرد النصي بوضوح ولا تضع منتجاً خاطئاً مكانه.\n` +
+      `5. اجعل autoAdd = true فقط لو طلب المستخدم صراحة إضافة المنتجات للسلة أو العربة فوراً.`;
 
-    const parsed = JSON.parse((response.text || '{}').trim());
+    const contents = [
+      ...history.map((h: { role: string; text: string }) => ({
+        role: h.role as 'user' | 'model',
+        parts: [{ text: h.text }],
+      })),
+      {
+        role: 'user' as const,
+        parts: [
+          {
+            text:
+              `رسالة العميل الحالية: "${prompt}"\n\n` +
+              `المنتجات المتوفرة ذات الصلة في المتجر:\n${JSON.stringify(productCatalogSummary)}`,
+          },
+        ],
+      },
+    ];
+
+    const jsonSchema = {
+      type: Type.OBJECT,
+      properties: {
+        reply: { type: Type.STRING, description: 'Helpful, accurate culinary & shopping reply in Egyptian Arabic' },
+        suggestedProductIds: {
+          type: Type.ARRAY,
+          items: { type: Type.STRING },
+          description: 'Up to 6 genuine matching product IDs strictly from the provided catalog',
+        },
+        autoAdd: { type: Type.BOOLEAN, description: 'True only if user explicitly asked to add items to cart now' },
+      },
+      required: ['reply', 'suggestedProductIds', 'autoAdd'],
+    };
+
+    const callGeminiModel = async (model: string, withThinking: boolean) => {
+      return ai.models.generateContent({
+        model,
+        contents,
+        config: {
+          systemInstruction,
+          ...(withThinking ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {}),
+          responseMimeType: 'application/json',
+          responseSchema: jsonSchema,
+        },
+      });
+    };
+
+    let response;
+    try {
+      response = await callGeminiModel('gemini-4-hydrogen', true);
+    } catch (primaryErr) {
+      console.warn('Primary Gemini model busy, falling back to gemini-3.1-flash-lite:', primaryErr);
+      response = await callGeminiModel('gemini-3.1-flash-lite', false);
+    }
+
+    const rawJson = (response.text || '{}')
+      .trim()
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/```$/i, '')
+      .trim();
+    const parsed = JSON.parse(rawJson || '{}');
     const validSuggested = Array.isArray(parsed.suggestedProductIds)
-      ? parsed.suggestedProductIds.filter((id: unknown) => typeof id === 'string' && validIdSet.has(id))
+      ? parsed.suggestedProductIds.filter((id: unknown): id is string => {
+          if (typeof id !== 'string') return false;
+          const prod = productById.get(id);
+          if (!prod || !prod.inStock) return false;
+          if (excludedCats.has(prod.categoryId)) return false;
+          if (savoryCooking && normalizeArabic(prod.name).includes('مولتو')) return false;
+          return true;
+        })
       : [];
+
+    const fallbackLocal = buildLocalZizoResponse(prompt, db.products);
+    const directMatches = findMatchingProducts(prompt, db.products, 5, {
+      excludedCategoryIds: excludedCats.size > 0 ? Array.from(excludedCats) : undefined,
+    }).map((p) => p.id);
 
     const finalSuggested =
       validSuggested.length > 0
-        ? validSuggested.slice(0, 6)
-        : findMatchingProducts(prompt, db.products, 5).map((p) => p.id);
+        ? Array.from(new Set(validSuggested)).slice(0, 6)
+        : matchedTpl
+          ? fallbackLocal.suggestedProductIds
+          : directMatches;
 
     res.json({
-      reply: typeof parsed.reply === 'string' && parsed.reply.trim()
-        ? parsed.reply
-        : buildLocalZizoResponse(prompt, db.products).reply,
+      reply:
+        typeof parsed.reply === 'string' && parsed.reply.trim()
+          ? parsed.reply
+          : fallbackLocal.reply,
       suggestedProductIds: finalSuggested,
       autoAdd: Boolean(parsed.autoAdd),
+      engine: 'gemini',
     });
   } catch (err) {
     console.error('AI assistant error:', err);
-    res.json(buildLocalZizoResponse(prompt, db.products));
+    res.json({ ...buildLocalZizoResponse(prompt, db.products), engine: 'smart-local' });
   }
 });
 

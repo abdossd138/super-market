@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, Copy, MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import type { AppLang, DeliveryZone, Order, PaymentMethod, Product, StoreSettings } from '../types/store';
 import { createOrderClient, validatePromoCodeClient } from '../services/firestoreStore';
-import { UI_COPY, pickText } from '../utils/i18n';
+import { getStoreCopy, pickText } from '../utils/i18n';
 import { buildOrderWhatsAppText, buildWhatsAppUrl } from '../utils/whatsapp';
 import { ProductVisual } from './ProductVisual';
 
@@ -35,7 +35,7 @@ export function CartDrawer({
   onRemoveItem,
   onClearCart,
 }: CartDrawerProps) {
-  const t = UI_COPY[lang];
+  const t = getStoreCopy(lang, settings);
   const currency = pickText(lang, settings.currency, settings.currencyEn);
   const storeName = pickText(lang, settings.storeName, settings.storeNameEn);
 

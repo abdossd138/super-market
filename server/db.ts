@@ -167,11 +167,18 @@ export function loadDb(): DatabaseState {
 }
 
 export function saveDb(next: DatabaseState): void {
-  state = next;
+  const stamped: DatabaseState = {
+    ...next,
+    settings: {
+      ...next.settings,
+      updatedAt: Date.now(),
+    },
+  };
+  state = stamped;
   try {
     ensureDir();
     const tmpPath = path.resolve(DATA_DIR, `store.${process.pid}.${Date.now()}.tmp`);
-    fs.writeFileSync(tmpPath, JSON.stringify(next, null, 2), 'utf8');
+    fs.writeFileSync(tmpPath, JSON.stringify(stamped, null, 2), 'utf8');
     fs.renameSync(tmpPath, DB_PATH);
   } catch (err) {
     // In read-only serverless lambdas, mutations are preserved in memory

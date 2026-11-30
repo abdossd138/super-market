@@ -1,4 +1,4 @@
-import type { AppLang } from '../types/store';
+import type { AppLang, StoreSettings } from '../types/store';
 
 export const UI_COPY = {
   ar: {
@@ -17,6 +17,11 @@ export const UI_COPY = {
     storeStatus: 'حالة المتجر',
     openNow: 'مفتوح الآن',
     closedNow: 'مغلق مؤقتاً',
+    marqueeCatalogTag: 'منتج سوبر ماركت أصلي',
+    marqueePayLabel: 'دفع مرن: كاش · إنستاباي · محفظة إلكترونية',
+    marqueeWhatsappLabel: 'تأكيد سريع مباشرة عبر واتساب',
+    mobileCatalogTag: 'تشكيلة السوبر ماركت الكاملة',
+    mobilePayLabel: 'كاش · إنستاباي · واتساب',
     catalogTitle: 'المتجر والمنتجات',
     catalogSub: 'تصفح وأضف طلباتك بلمسة واحدة',
     searchPlaceholder: 'ابحث عن منتج...',
@@ -93,6 +98,12 @@ export const UI_COPY = {
     mSaved: 'المفضلة',
     mCart: 'السلة',
     mAdmin: 'الإدارة',
+    // Zizo AI
+    aiName: 'زيزو الذكي',
+    aiSubtitle: 'مساعدك للطبخ والمقاضي الذكية',
+    aiBubble: 'ازيك؟ أنا زيزو 🤖',
+    aiWelcome: 'ازيك؟ أنا اسمي زيزو، ممكن أساعدك في اختيار الوصفات ومقاضي البيت النهاردة؟ 🤖🛒',
+    aiPlaceholder: 'اكتب اسم الوصفة أو المنتج (مثال: محشي مشكل)...',
   },
   en: {
     navProducts: 'Products',
@@ -110,6 +121,11 @@ export const UI_COPY = {
     storeStatus: 'Store Status',
     openNow: 'Open Now',
     closedNow: 'Paused',
+    marqueeCatalogTag: 'Real Supermarket Items',
+    marqueePayLabel: 'Flexible Pay: Cash · InstaPay · Wallet',
+    marqueeWhatsappLabel: 'Instant WhatsApp Order Dispatch',
+    mobileCatalogTag: 'Full Supermarket Catalog',
+    mobilePayLabel: 'Cash · InstaPay · WhatsApp',
     catalogTitle: 'Shop Essentials',
     catalogSub: 'Tap to add fresh drops straight to your bag',
     searchPlaceholder: 'Search products...',
@@ -184,8 +200,134 @@ export const UI_COPY = {
     mSaved: 'Saved',
     mCart: 'Bag',
     mAdmin: 'Admin',
+    aiName: 'Smart Zizo',
+    aiSubtitle: 'Your Smart Cooking & Grocery AI',
+    aiBubble: 'Hi! I am Zizo 🤖',
+    aiWelcome: 'Hi! I am Zizo. Tell me what you want to cook or buy today! 🤖🛒',
+    aiPlaceholder: 'Type a dish or item (e.g. Mahshi)...',
   },
 } as const;
+
+export type UiCopyKey = keyof typeof UI_COPY.ar;
+export type UiCopyMap = Record<UiCopyKey, string>;
+
+export const UI_COPY_GROUPS: Array<{
+  title: string;
+  items: Array<{ key: UiCopyKey; label: string }>;
+}> = [
+  {
+    title: 'القائمة العلوية والتنقل',
+    items: [
+      { key: 'navProducts', label: 'رابط المنتجات' },
+      { key: 'navCategories', label: 'رابط الأقسام' },
+      { key: 'navDelivery', label: 'رابط التوصيل' },
+      { key: 'navAdmin', label: 'رابط لوحة التحكم' },
+      { key: 'cart', label: 'زر السلة العلوي' },
+      { key: 'whatsappChat', label: 'زر واتساب' },
+      { key: 'darkNeon', label: 'زر الوضع الليلي' },
+      { key: 'lightClean', label: 'زر الوضع النهاري' },
+      { key: 'storeClosed', label: 'تنبيه إغلاق المتجر' },
+      { key: 'adminAccess', label: 'رابط دخول الإدارة في الفوتر' },
+    ],
+  },
+  {
+    title: 'شريط المميزات والشريط المتحرك',
+    items: [
+      { key: 'deliveryIn', label: 'عنوان بطاقة سرعة التوصيل' },
+      { key: 'freeShipping', label: 'عنوان بطاقة الشحن المجاني' },
+      { key: 'freeOver', label: 'كلمة "فوق" للشحن المجاني' },
+      { key: 'whatsappOrder', label: 'عنوان بطاقة تأكيد واتساب' },
+      { key: 'fastDirect', label: 'وصف بطاقة تأكيد واتساب' },
+      { key: 'storeStatus', label: 'عنوان حالة المتجر' },
+      { key: 'openNow', label: 'حالة: مفتوح الآن' },
+      { key: 'closedNow', label: 'حالة: مغلق مؤقتاً' },
+      { key: 'marqueeCatalogTag', label: 'نص عدد المنتجات بالشريط المتحرك' },
+      { key: 'marqueePayLabel', label: 'نص طرق الدفع بالشريط المتحرك' },
+      { key: 'marqueeWhatsappLabel', label: 'نص واتساب بالشريط المتحرك' },
+      { key: 'mobileCatalogTag', label: 'نص الشريط المتحرك بالموبايل' },
+      { key: 'mobilePayLabel', label: 'نص الدفع بالموبايل' },
+    ],
+  },
+  {
+    title: 'قسم المنتجات والأزرار والبحث',
+    items: [
+      { key: 'catalogTitle', label: 'عنوان قسم المنتجات' },
+      { key: 'catalogSub', label: 'الوصف تحت عنوان المنتجات' },
+      { key: 'searchPlaceholder', label: 'نص مربع البحث' },
+      { key: 'all', label: 'تبويب "الكل"' },
+      { key: 'favoritesOnly', label: 'زر المفضلة' },
+      { key: 'sortFeatured', label: 'ترتيب: المميز' },
+      { key: 'sortAsc', label: 'ترتيب: الأقل سعراً' },
+      { key: 'sortDesc', label: 'ترتيب: الأعلى سعراً' },
+      { key: 'addToCart', label: 'زر أضف للسلة (كبير)' },
+      { key: 'addShort', label: 'زر أضف (صغير/موبايل)' },
+      { key: 'outOfStock', label: 'شارة غير متوفر' },
+      { key: 'showMore', label: 'زر عرض المزيد' },
+      { key: 'noResults', label: 'عنوان عدم وجود نتائج' },
+      { key: 'noResultsSub', label: 'وصف عدم وجود نتائج' },
+      { key: 'showAll', label: 'زر عرض كل المنتجات' },
+      { key: 'quantity', label: 'عنوان الكمية المطلوبة بنافذة المنتج' },
+    ],
+  },
+  {
+    title: 'مناطق التوصيل وخطوات الطلب',
+    items: [
+      { key: 'zonesTitle', label: 'عنوان مناطق التوصيل' },
+      { key: 'zonesSub', label: 'عبارة التوصيل المجاني للطلبات' },
+      { key: 'zonesOrMore', label: 'كلمة "فأكثر"' },
+      { key: 'stepsTitle', label: 'عنوان قسم خطوات الطلب' },
+      { key: 'step1Title', label: 'عنوان الخطوة 1' },
+      { key: 'step1Desc', label: 'وصف الخطوة 1' },
+      { key: 'step2Title', label: 'عنوان الخطوة 2' },
+      { key: 'step2Desc', label: 'وصف الخطوة 2' },
+      { key: 'step3Title', label: 'عنوان الخطوة 3' },
+      { key: 'step3Desc', label: 'وصف الخطوة 3' },
+      { key: 'openCart', label: 'زر فتح السلة' },
+    ],
+  },
+  {
+    title: 'سلة التسوق وإتمام الطلب وقائمة الموبايل',
+    items: [
+      { key: 'cartTitle', label: 'عنوان سلة التسوق' },
+      { key: 'checkoutTitle', label: 'عنوان بيانات التوصيل' },
+      { key: 'proceedCheckout', label: 'زر متابعة لإتمام الطلب' },
+      { key: 'confirmWhatsappBtn', label: 'زر تأكيد وإرسال عبر واتساب' },
+      { key: 'payCash', label: 'طريقة الدفع: كاش' },
+      { key: 'payInstapay', label: 'طريقة الدفع: إنستاباي' },
+      { key: 'payWallet', label: 'طريقة الدفع: محفظة' },
+      { key: 'emptyCart', label: 'رسالة السلة الفاضية' },
+      { key: 'emptyCartSub', label: 'وصف السلة الفاضية' },
+      { key: 'browseProducts', label: 'زر تصفح المنتجات بالسلة' },
+      { key: 'mHome', label: 'زر الرئيسية بالموبايل' },
+      { key: 'mSaved', label: 'زر المفضلة بالموبايل' },
+      { key: 'mCart', label: 'زر السلة بالموبايل' },
+      { key: 'mAdmin', label: 'زر الإدارة بالموبايل' },
+    ],
+  },
+  {
+    title: 'مساعد الذكاء الاصطناعي (زيزو)',
+    items: [
+      { key: 'aiName', label: 'اسم المساعد الذكي' },
+      { key: 'aiSubtitle', label: 'الوصف أسفل اسم المساعد' },
+      { key: 'aiBubble', label: 'الفقاعة العائمة للمساعد' },
+      { key: 'aiWelcome', label: 'رسالة الترحيب الأولى في الشات' },
+      { key: 'aiPlaceholder', label: 'نص مربع الكتابة للشات' },
+    ],
+  },
+];
+
+export function getStoreCopy(lang: AppLang, settings?: StoreSettings | null): UiCopyMap {
+  const base: Record<string, string> = { ...UI_COPY[lang] };
+  const overrides = lang === 'en' ? settings?.uiTextEn : settings?.uiTextAr;
+  if (overrides && typeof overrides === 'object') {
+    for (const [k, v] of Object.entries(overrides)) {
+      if (k in base && typeof v === 'string' && v.trim().length > 0) {
+        base[k] = v;
+      }
+    }
+  }
+  return base as UiCopyMap;
+}
 
 export function pickText(lang: AppLang, ar?: string, en?: string): string {
   if (lang === 'en') return en && en.trim() ? en : ar || '';

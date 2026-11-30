@@ -20,7 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import type { AppLang, Product, PublicStorePayload, RadiusStyle } from '../types/store';
-import { UI_COPY, pickText } from '../utils/i18n';
+import { getStoreCopy, pickText } from '../utils/i18n';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { CartDrawer, type CartEntry } from './CartDrawer';
 import { CategoryIcon } from './CategoryIcon';
@@ -68,7 +68,7 @@ export function Storefront({ data, onNavigateAdmin }: StorefrontProps) {
   const tokens = effectiveTheme.tokens;
   const radii = RADIUS_MAP[effectiveTheme.radiusStyle] || RADIUS_MAP.modern;
   const glow = effectiveTheme.glowIntensity;
-  const t = UI_COPY[lang];
+  const t = useMemo(() => getStoreCopy(lang, settings), [lang, settings]);
   const currency = pickText(lang, settings.currency, settings.currencyEn);
   const storeName = pickText(lang, settings.storeName, settings.storeNameEn);
 
@@ -107,6 +107,25 @@ export function Storefront({ data, onNavigateAdmin }: StorefrontProps) {
     return map;
   }, [categories, lang]);
 
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const p of products) {
+      counts.set(p.categoryId, (counts.get(p.categoryId) || 0) + 1);
+    }
+    return counts;
+  }, [products]);
+
+  const searchIndex = useMemo(() => {
+    const idx = new Map<string, string>();
+    for (const p of products) {
+      idx.set(
+        p.id,
+        `${p.name} ${p.nameEn} ${p.brand || ''} ${p.brandEn || ''} ${p.description} ${p.descriptionEn}`.toLowerCase()
+      );
+    }
+    return idx;
+  }, [products]);
+
   useEffect(() => {
     setVisibleLimit(24);
   }, [selectedCategory, searchQuery, showFavoritesOnly]);
@@ -115,15 +134,10 @@ export function Storefront({ data, onNavigateAdmin }: StorefrontProps) {
     const q = searchQuery.trim().toLowerCase();
     let list = products.filter((p) => {
       if (showFavoritesOnly && !favorites.has(p.id)) return false;
-      const matchCat = selectedCategory === 'all' || p.categoryId === selectedCategory;
-      const pName = `${p.name} ${p.nameEn} ${p.brand || ''} ${p.brandEn || ''}`.toLowerCase();
-      const pDesc = `${p.description} ${p.descriptionEn}`.toLowerCase();
-      const matchSearch =
-        !q ||
-        pName.includes(q) ||
-        pDesc.includes(q) ||
-        (categoryMap.get(p.categoryId) || '').toLowerCase().includes(q);
-      return matchCat && matchSearch;
+      if (selectedCategory !== 'all' && p.categoryId !== selectedCategory) return false;
+      if (!q) return true;
+      const indexed = searchIndex.get(p.id) || '';
+      return indexed.includes(q) || (categoryMap.get(p.categoryId) || '').toLowerCase().includes(q);
     });
 
     if (sortBy === 'price_asc') {
@@ -134,7 +148,7 @@ export function Storefront({ data, onNavigateAdmin }: StorefrontProps) {
       list = [...list].sort((a, b) => Number(b.featured) - Number(a.featured));
     }
     return list;
-  }, [products, selectedCategory, searchQuery, sortBy, categoryMap, showFavoritesOnly, favorites]);
+  }, [products, selectedCategory, searchQuery, sortBy, categoryMap, searchIndex, showFavoritesOnly, favorites]);
 
   const displayedProducts = useMemo(
     () => filteredProducts.slice(0, visibleLimit),
@@ -669,7 +683,7 @@ export function Storefront({ data, onNavigateAdmin }: StorefrontProps) {
                 <div key={dup} className="flex items-center gap-8 px-4">
                   <span style={{ color: 'var(--store-ink)' }}>
                     {products.length.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US')}{' '}
-                    {lang === 'ar' ? 'منتج سوبر ماركت أصلي' : 'Real Supermarket Items'}
+                    {t.marqueeCatalogTag}
                   </span>
                   <span style={{ color: 'var(--store-accent)' }}>✦</span>
                   <span>
@@ -681,17 +695,9 @@ export function Storefront({ data, onNavigateAdmin }: StorefrontProps) {
                     {t.freeShipping} {t.freeOver} {settings.freeDeliveryThreshold} {currency}
                   </span>
                   <span style={{ color: 'var(--store-accent)' }}>✦</span>
-                  <span>
-                    {lang === 'ar'
-                      ? 'دفع مرن: كاش · إنستاباي · محفظة إلكترونية'
-                      : 'Flexible Pay: Cash · InstaPay · Wallet'}
-                  </span>
+                  <span>{t.marqueePayLabel}</span>
                   <span style={{ color: 'var(--store-accent)' }}>✦</span>
-                  <span>
-                    {lang === 'ar'
-                      ? 'تأكيد سريع مباشرة عبر واتساب'
-                      : 'Instant WhatsApp Order Dispatch'}
-                  </span>
+                  <span>{t.marqueeWhatsappLabel}</span>
                   <span style={{ color: 'var(--store-accent)' }}>✦</span>
                 </div>
               ))}
@@ -841,7 +847,7 @@ export function Storefront({ data, onNavigateAdmin }: StorefrontProps) {
             </motion.button>
 
             {categories.map((cat, catIdx) => {
-              const count = products.filter((p) => p.categoryId === cat.id).length;
+              const count = categoryCounts.get(cat.id) || 0;
               const active = selectedCategory === cat.id && !showFavoritesOnly;
               return (
                 <motion.button
@@ -952,13 +958,12 @@ export function Storefront({ data, onNavigateAdmin }: StorefrontProps) {
                 return (
                   <motion.article
                     key={product.id}
-                    initial={{ opacity: 0, y: 26, scale: 0.95, filter: 'blur(4px)' }}
-                    whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-                    whileHover={{ y: -3 }}
-                    viewport={{ once: true, amount: 0.06 }}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    whileHover={{ y: -2 }}
                     transition={{
-                      duration: 0.36,
-                      delay: Math.min((index % 6) * 0.035, 0.16),
+                      duration: 0.16,
+                      delay: Math.min((index % 6) * 0.015, 0.08),
                       ease: [0.16, 1, 0.3, 1],
                     }}
                     className="border p-3.5 flex items-center gap-4"
@@ -1104,13 +1109,12 @@ export function Storefront({ data, onNavigateAdmin }: StorefrontProps) {
                 return (
                   <motion.article
                     key={product.id}
-                    initial={{ opacity: 0, y: 28, scale: 0.95, filter: 'blur(4px)' }}
-                    whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-                    whileHover={{ y: -4 }}
-                    viewport={{ once: true, amount: 0.06 }}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    whileHover={{ y: -3 }}
                     transition={{
-                      duration: 0.38,
-                      delay: Math.min((index % 3) * 0.045, 0.16),
+                      duration: 0.18,
+                      delay: Math.min((index % 3) * 0.02, 0.08),
                       ease: [0.16, 1, 0.3, 1],
                     }}
                     className={`border overflow-hidden flex flex-col justify-between group ${
@@ -1508,11 +1512,19 @@ export function Storefront({ data, onNavigateAdmin }: StorefrontProps) {
         categoryName={quickViewProduct ? categoryMap.get(quickViewProduct.categoryId) || '' : ''}
         currency={currency}
         lang={lang}
+        settings={settings}
         onClose={() => setQuickViewProduct(null)}
         onAddToCart={addToCart}
       />
 
-      <AiAssistantWidget products={products} currency={currency} onAddToCart={addToCart} cartItemCount={totalItemsInCart} />
+      <AiAssistantWidget
+        products={products}
+        currency={currency}
+        settings={settings}
+        lang={lang}
+        onAddToCart={addToCart}
+        cartItemCount={totalItemsInCart}
+      />
     </div>
   );
 }
