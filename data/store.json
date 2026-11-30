@@ -29,7 +29,7 @@
     "footerNoteEn": "A fast, modern Gen-Z grocery delivery experience built for your daily mood.",
     "activeThemeId": "neon-acid-obsidian",
     "catalogVersion": 8,
-    "updatedAt": 1796035458367,
+    "updatedAt": 0,
     "uiTextAr": {
       "catalogTitle": "قسم التجربة المخصص"
     }
@@ -78968,36 +78968,36 @@
   ],
   "deliveryZones": [
     {
-      "id": "zone-maadi",
-      "name": "المعادي ودجلة",
-      "nameEn": "Maadi & Degla",
+      "id": "zone-reefiya",
+      "name": "الريفية",
+      "nameEn": "Al Reefiya",
       "fee": 20,
-      "eta": "20 - 30 دقيقة",
-      "etaEn": "20 - 30 mins"
+      "eta": "20 دقيقة",
+      "etaEn": "20 mins"
     },
     {
-      "id": "zone-nasr",
-      "name": "مدينة نصر ومصر الجديدة",
-      "nameEn": "Nasr City & Heliopolis",
+      "id": "zone-alam-roum",
+      "name": "علم الروم",
+      "nameEn": "Alam El Roum",
       "fee": 25,
-      "eta": "25 - 35 دقيقة",
-      "etaEn": "25 - 35 mins"
+      "eta": "25 دقيقة",
+      "etaEn": "25 mins"
     },
     {
-      "id": "zone-zamalek",
-      "name": "الزمالك والمهندسين",
-      "nameEn": "Zamalek & Mohandessin",
-      "fee": 25,
-      "eta": "25 - 35 دقيقة",
-      "etaEn": "25 - 35 mins"
+      "id": "zone-alex-st",
+      "name": "شارع إسكندرية",
+      "nameEn": "Alexandria St.",
+      "fee": 20,
+      "eta": "20 دقيقة",
+      "etaEn": "20 mins"
     },
     {
-      "id": "zone-tagamoa",
-      "name": "التجمع الخامس والرحاب",
-      "nameEn": "New Cairo & Rehab",
-      "fee": 35,
-      "eta": "35 - 45 دقيقة",
-      "etaEn": "35 - 45 mins"
+      "id": "zone-kilo-4",
+      "name": "الكيلو 4",
+      "nameEn": "Kilo 4",
+      "fee": 30,
+      "eta": "30 دقيقة",
+      "etaEn": "30 mins"
     }
   ],
   "promoCodes": [
@@ -79024,9 +79024,9 @@
       "orderNumber": "ORD-1041",
       "customerName": "كريم طارق",
       "customerPhone": "01012345678",
-      "zoneId": "zone-maadi",
-      "zoneName": "المعادي ودجلة",
-      "address": "شارع 9، عمارة 14، الدور الثالث",
+      "zoneId": "zone-reefiya",
+      "zoneName": "الريفية",
+      "address": "مطروح — الريفية، الشارع الرئيسي، عمارة 14",
       "notes": "رن الجرس عند الوصول",
       "paymentMethod": "cash",
       "items": [
@@ -79046,9 +79046,9 @@
         }
       ],
       "subtotal": 435,
-      "deliveryFee": 0,
+      "deliveryFee": 20,
       "discount": 0,
-      "total": 435,
+      "total": 455,
       "status": "preparing",
       "createdAt": "2026-11-28T06:30:00.000Z"
     },

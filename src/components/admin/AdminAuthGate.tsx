@@ -62,7 +62,7 @@ export function AdminAuthGate({
   };
 
   return (
-    <div className="min-h-screen bg-[#07080B] text-slate-100 flex flex-col justify-between p-6 relative overflow-hidden">
+    <div dir="rtl" className="min-h-screen bg-[#07080B] text-slate-100 flex flex-col justify-between p-6 relative overflow-hidden">
       <div
         aria-hidden="true"
         className="absolute -top-28 -right-28 w-80 h-80 rounded-full opacity-15 pointer-events-none"
@@ -135,13 +135,13 @@ export function AdminAuthGate({
                   value={passcode}
                   onChange={(e) => setPasscode(e.target.value)}
                   placeholder="••••"
-                  className="w-full px-3.5 py-3 pl-10 text-sm bg-[#07080B] border border-[#232A38] rounded-xl text-white outline-none focus:border-[#C8FF00] font-mono-num transition-colors"
+                  className="w-full px-3.5 py-3 pe-10 text-sm bg-[#07080B] border border-[#232A38] rounded-xl text-white outline-none focus:border-[#C8FF00] font-mono-num transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPasscode((v) => !v)}
                   aria-label={showPasscode ? 'إخفاء' : 'إظهار'}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
+                  className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
                 >
                   {showPasscode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>

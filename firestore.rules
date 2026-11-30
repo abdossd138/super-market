@@ -45,7 +45,8 @@ service cloud.firestore {
           'heroImage', 'whatsappNumber', 'currency', 'currencyEn',
           'deliveryTimeEstimate', 'deliveryTimeEstimateEn', 'freeDeliveryThreshold',
           'isStoreOpen', 'instagramHandle', 'tiktokHandle', 'footerNote', 'footerNoteEn',
-          'activeThemeId', 'catalogVersion', 'uiTextAr', 'uiTextEn'
+          'activeThemeId', 'catalogVersion', 'updatedAt', 'catalogCleared', 'deletedProductIds',
+          'uiTextAr', 'uiTextEn'
         ]) &&
         data.storeName is string && data.storeName.size() >= 1 && data.storeName.size() <= 60 &&
         data.whatsappNumber is string && data.whatsappNumber.size() >= 6 && data.whatsappNumber.size() <= 25 &&
@@ -58,10 +59,27 @@ service cloud.firestore {
         (!('announcementText' in data) || (data.announcementText is string && data.announcementText.size() <= 180)) &&
         (!('announcementTextEn' in data) || (data.announcementTextEn is string && data.announcementTextEn.size() <= 180)) &&
         (!('showAnnouncement' in data) || data.showAnnouncement is bool) &&
+        (!('heroKicker' in data) || (data.heroKicker is string && data.heroKicker.size() <= 120)) &&
+        (!('heroKickerEn' in data) || (data.heroKickerEn is string && data.heroKickerEn.size() <= 120)) &&
         (!('heroHeadline' in data) || (data.heroHeadline is string && data.heroHeadline.size() <= 200)) &&
         (!('heroHeadlineEn' in data) || (data.heroHeadlineEn is string && data.heroHeadlineEn.size() <= 200)) &&
+        (!('heroSubheadline' in data) || (data.heroSubheadline is string && data.heroSubheadline.size() <= 360)) &&
+        (!('heroSubheadlineEn' in data) || (data.heroSubheadlineEn is string && data.heroSubheadlineEn.size() <= 360)) &&
+        (!('heroCtaLabel' in data) || (data.heroCtaLabel is string && data.heroCtaLabel.size() <= 50)) &&
+        (!('heroCtaLabelEn' in data) || (data.heroCtaLabelEn is string && data.heroCtaLabelEn.size() <= 50)) &&
+        (!('heroImage' in data) || (data.heroImage is string && data.heroImage.size() <= 500000)) &&
+        (!('currencyEn' in data) || (data.currencyEn is string && data.currencyEn.size() <= 12)) &&
+        (!('deliveryTimeEstimate' in data) || (data.deliveryTimeEstimate is string && data.deliveryTimeEstimate.size() <= 40)) &&
+        (!('deliveryTimeEstimateEn' in data) || (data.deliveryTimeEstimateEn is string && data.deliveryTimeEstimateEn.size() <= 40)) &&
         (!('freeDeliveryThreshold' in data) || (data.freeDeliveryThreshold is number && data.freeDeliveryThreshold >= 0)) &&
+        (!('instagramHandle' in data) || (data.instagramHandle is string && data.instagramHandle.size() <= 50)) &&
+        (!('tiktokHandle' in data) || (data.tiktokHandle is string && data.tiktokHandle.size() <= 50)) &&
+        (!('footerNote' in data) || (data.footerNote is string && data.footerNote.size() <= 240)) &&
+        (!('footerNoteEn' in data) || (data.footerNoteEn is string && data.footerNoteEn.size() <= 240)) &&
         (!('catalogVersion' in data) || (data.catalogVersion is number && data.catalogVersion >= 1)) &&
+        (!('updatedAt' in data) || (data.updatedAt is number && data.updatedAt >= 0)) &&
+        (!('catalogCleared' in data) || data.catalogCleared is bool) &&
+        (!('deletedProductIds' in data) || (data.deletedProductIds is list && data.deletedProductIds.size() <= 500)) &&
         (!('uiTextAr' in data) || data.uiTextAr is map) &&
         (!('uiTextEn' in data) || data.uiTextEn is map);
     }
@@ -84,8 +102,8 @@ service cloud.firestore {
       return data.keys().hasAll(['id', 'name', 'nameEn', 'sortOrder']) &&
         data.keys().hasOnly(['id', 'name', 'nameEn', 'sortOrder']) &&
         data.id is string && data.id.size() >= 1 && data.id.size() <= 60 &&
-        data.name is string && data.name.size() >= 1 && data.name.size() <= 40 &&
-        data.nameEn is string && data.nameEn.size() >= 1 && data.nameEn.size() <= 40 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 50 &&
+        data.nameEn is string && data.nameEn.size() >= 1 && data.nameEn.size() <= 50 &&
         data.sortOrder is number;
     }
 
@@ -94,20 +112,28 @@ service cloud.firestore {
         data.keys().hasOnly([
           'id', 'name', 'nameEn', 'brand', 'brandEn', 'categoryId', 'price', 'oldPrice',
           'unit', 'unitEn', 'stock', 'badge', 'badgeEn',
-          'description', 'descriptionEn', 'image', 'featured', 'inStock', 'createdAt'
+          'description', 'descriptionEn', 'image', 'featured', 'inStock', 'createdAt', 'updatedAt'
         ]) &&
         data.id is string && data.id.size() >= 1 && data.id.size() <= 60 &&
         data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        (!('nameEn' in data) || (data.nameEn is string && data.nameEn.size() <= 100)) &&
         (!('brand' in data) || (data.brand is string && data.brand.size() <= 50)) &&
         (!('brandEn' in data) || (data.brandEn is string && data.brandEn.size() <= 50)) &&
         data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 60 &&
         data.price is number && data.price > 0 &&
         (!('oldPrice' in data) || (data.oldPrice is number && data.oldPrice >= 0)) &&
         data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 40 &&
+        (!('unitEn' in data) || (data.unitEn is string && data.unitEn.size() <= 40)) &&
         data.stock is number && data.stock >= 0 &&
+        (!('badge' in data) || (data.badge is string && data.badge.size() <= 30)) &&
+        (!('badgeEn' in data) || (data.badgeEn is string && data.badgeEn.size() <= 30)) &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 400)) &&
+        (!('descriptionEn' in data) || (data.descriptionEn is string && data.descriptionEn.size() <= 400)) &&
         data.image is string && data.image.size() >= 1 && data.image.size() <= 900000 &&
         (!('featured' in data) || data.featured is bool) &&
-        data.inStock is bool;
+        data.inStock is bool &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 40)) &&
+        (!('updatedAt' in data) || (data.updatedAt is number && data.updatedAt >= 0));
     }
 
     function isValidZone(data) {
@@ -115,8 +141,10 @@ service cloud.firestore {
         data.keys().hasOnly(['id', 'name', 'nameEn', 'fee', 'eta', 'etaEn']) &&
         data.id is string && data.id.size() >= 1 && data.id.size() <= 60 &&
         data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+        (!('nameEn' in data) || (data.nameEn is string && data.nameEn.size() <= 60)) &&
         data.fee is number && data.fee >= 0 &&
-        data.eta is string && data.eta.size() >= 1 && data.eta.size() <= 40;
+        data.eta is string && data.eta.size() >= 1 && data.eta.size() <= 40 &&
+        (!('etaEn' in data) || (data.etaEn is string && data.etaEn.size() <= 40));
     }
 
     function isValidPromo(data) {

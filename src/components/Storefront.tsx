@@ -313,7 +313,7 @@ export function Storefront({ data, onNavigateAdmin }: StorefrontProps) {
                   type="button"
                   onClick={() => setDismissAnnouncement(true)}
                   aria-label="Close announcement"
-                  className="absolute left-3 p-1 opacity-80 hover:opacity-100 cursor-pointer transition-transform hover:scale-110"
+                  className="absolute end-3 p-1 opacity-80 hover:opacity-100 cursor-pointer transition-transform hover:scale-110"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -724,7 +724,7 @@ export function Storefront({ data, onNavigateAdmin }: StorefrontProps) {
             <div className="flex items-center gap-3">
               <div className="relative w-64">
                 <Search
-                  className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   style={{ color: 'var(--store-muted)' }}
                 />
                 <input
@@ -732,7 +732,7 @@ export function Storefront({ data, onNavigateAdmin }: StorefrontProps) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t.searchPlaceholder}
-                  className="w-full pr-10 pl-8 py-2.5 text-sm border outline-none transition-colors"
+                  className="w-full ps-10 pe-8 py-2.5 text-sm border outline-none transition-colors"
                   style={{
                     backgroundColor: 'var(--store-surface)',
                     borderColor: searchQuery ? 'var(--store-accent)' : 'var(--store-border)',
@@ -744,7 +744,7 @@ export function Storefront({ data, onNavigateAdmin }: StorefrontProps) {
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Clear search"
-                    className="absolute left-2.5 top-1/2 -translate-y-1/2 p-0.5 hover:opacity-75 cursor-pointer"
+                    className="absolute end-2.5 top-1/2 -translate-y-1/2 p-0.5 hover:opacity-75 cursor-pointer"
                     style={{ color: 'var(--store-muted)' }}
                   >
                     <X className="w-3.5 h-3.5" />
@@ -1153,7 +1153,7 @@ export function Storefront({ data, onNavigateAdmin }: StorefrontProps) {
                         transition={{ duration: 0.25 }}
                         onClick={() => toggleFavorite(product.id)}
                         aria-label="Favorite"
-                        className="absolute top-3 left-3 w-9 h-9 flex items-center justify-center border backdrop-blur-sm cursor-pointer"
+                        className="absolute top-3 end-3 w-9 h-9 flex items-center justify-center border backdrop-blur-sm cursor-pointer"
                         style={{
                           backgroundColor: 'var(--store-surface)',
                           borderColor: 'var(--store-border)',

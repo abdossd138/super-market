@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Package } from 'lucide-react';
 
 interface ProductVisualProps {
@@ -47,6 +47,10 @@ export function isVideoMedia(src: string): boolean {
 
 export function ProductVisual({ src, alt, className = '', fit = 'auto', eager = false }: ProductVisualProps) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   const svgConfig = SVG_PRESETS[src];
   if (svgConfig) {

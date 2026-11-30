@@ -4,6 +4,7 @@ import { X, Send, Sparkles, ShoppingBag, Check } from 'lucide-react';
 import type { AppLang, Product, StoreSettings } from '../types/store';
 import { getStoreCopy } from '../utils/i18n';
 import { buildLocalZizoResponse } from '../utils/zizoEngine';
+import { ProductVisual } from './ProductVisual';
 
 interface AiAssistantWidgetProps {
   products: Product[];
@@ -79,9 +80,13 @@ export function AiAssistantWidget({
   }, [cartItemCount]);
 
   useEffect(() => {
-    if (isOpen) {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }
+    if (!isOpen) return;
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, messages]);
 
   const handleSendMessage = async (textToSend?: string) => {
@@ -344,11 +349,13 @@ export function AiAssistantWidget({
                               className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-800/90 border border-slate-700/80 hover:border-emerald-500/40 transition-all"
                             >
                               <div className="flex items-center gap-3 overflow-hidden">
-                                <img
-                                  src={prod.image}
-                                  alt={prod.name}
-                                  className="w-12 h-12 object-cover rounded-lg bg-slate-900 shrink-0"
-                                />
+                                <div className="w-12 h-12 rounded-lg overflow-hidden bg-slate-900 shrink-0">
+                                  <ProductVisual
+                                    src={prod.image}
+                                    alt={prod.name}
+                                    className="w-full h-full"
+                                  />
+                                </div>
                                 <div className="overflow-hidden">
                                   <h4 className="font-bold text-xs truncate text-white">{prod.name}</h4>
                                   <p className="text-[11px] text-emerald-400 font-semibold mt-0.5">

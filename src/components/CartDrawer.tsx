@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, Copy, MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import type { AppLang, DeliveryZone, Order, PaymentMethod, Product, StoreSettings } from '../types/store';
@@ -47,6 +47,12 @@ export function CartDrawer({
   const [notes, setNotes] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
 
+  useEffect(() => {
+    if (deliveryZones.length > 0 && !deliveryZones.some((z) => z.id === zoneId)) {
+      setZoneId(deliveryZones[0].id);
+    }
+  }, [deliveryZones, zoneId]);
+
   const [promoInput, setPromoInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState<{ code: string; discount: number } | null>(null);
   const [promoError, setPromoError] = useState('');
@@ -72,6 +78,58 @@ export function CartDrawer({
   const deliveryFee = items.length === 0 ? 0 : isFreeDelivery ? 0 : selectedZone?.fee || 0;
   const discount = appliedPromo ? Math.min(appliedPromo.discount, subtotal) : 0;
   const total = Math.max(0, subtotal - discount + deliveryFee);
+
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (step === 'confirmed') {
+          setStep('cart');
+          setConfirmedOrder(null);
+        }
+        onCloseRef.current();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, step]);
+
+  const appliedPromoCode = appliedPromo?.code;
+  useEffect(() => {
+    if (items.length === 0) {
+      if (appliedPromoCode) setAppliedPromo(null);
+      setPromoError('');
+      return;
+    }
+    if (!appliedPromoCode) return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const result = await validatePromoCodeClient(appliedPromoCode, subtotal, lang);
+        if (cancelled) return;
+        if (!result.ok) {
+          setAppliedPromo(null);
+          setPromoError(result.error);
+        } else {
+          setAppliedPromo((prev) =>
+            prev && prev.code === result.code && prev.discount === result.discount
+              ? prev
+              : { code: result.code, discount: result.discount }
+          );
+          setPromoError('');
+        }
+      } catch {
+        // Keep current promo if transient network check fails
+      }
+    }, 180);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [subtotal, items.length, appliedPromoCode, lang]);
 
   const remainingForFree =
     settings.freeDeliveryThreshold > 0
@@ -457,6 +515,12 @@ export function CartDrawer({
                         type="text"
                         value={promoInput}
                         onChange={(e) => setPromoInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            void handleApplyPromo();
+                          }
+                        }}
                         placeholder={t.promoPlaceholder}
                         className="flex-1 px-3 py-2 text-sm border outline-none bg-transparent"
                         style={{
@@ -480,9 +544,22 @@ export function CartDrawer({
                     </div>
                     {promoError && <p className="text-xs text-red-500">{promoError}</p>}
                     {appliedPromo && (
-                      <p className="text-xs text-emerald-500 font-medium">
-                        {appliedPromo.code}: -{appliedPromo.discount} {currency}
-                      </p>
+                      <div className="flex items-center justify-between text-xs text-emerald-500 font-medium">
+                        <span>
+                          {appliedPromo.code}: -{appliedPromo.discount} {currency}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAppliedPromo(null);
+                            setPromoError('');
+                          }}
+                          className="p-0.5 hover:opacity-75 cursor-pointer"
+                          aria-label="Remove promo"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     )}
                   </div>
                 </div>

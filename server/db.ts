@@ -53,7 +53,7 @@ export function loadDb(): DatabaseState {
       const activeThemeExists = mergedThemes.some((t) => t.id === rawSettings.activeThemeId);
       const prevVersion = rawSettings.catalogVersion || 1;
       const needsCatalogUpgrade = prevVersion < (fallback.settings.catalogVersion || 3);
-      const needsCopyUpgrade = prevVersion < 6;
+      const needsCopyUpgrade = !rawSettings.updatedAt && prevVersion < 6;
 
       // Enrich categories/products/zones on catalog upgrade while preserving admin custom items
       const fallbackCatMap = new Map(fallback.categories.map((c) => [c.id, c]));

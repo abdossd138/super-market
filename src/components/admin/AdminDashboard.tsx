@@ -1,19 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
+import { onAuthStateChanged } from 'firebase/auth';
 import {
   ArrowRight,
   CheckCircle2,
+  Cloud,
+  CloudOff,
   Film,
   ImagePlus,
   Layers,
   LayoutDashboard,
   Lock,
+  MapPin,
   Menu,
   MessageCircle,
   Package,
   Palette,
   Pencil,
   Plus,
+  RefreshCw,
   RotateCcw,
   Save,
   Search,
@@ -24,10 +29,29 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { auth } from '../../lib/firebase';
+import {
+  deleteCategoryInCloud,
+  deleteOrderInCloud,
+  deleteProductInCloud,
+  deletePromoInCloud,
+  deleteZoneInCloud,
+  isCloudSyncReady,
+  saveCategoryInCloud,
+  saveProductInCloud,
+  savePromoInCloud,
+  saveSettingsInCloud,
+  saveZoneInCloud,
+  signInCloudAdmin,
+  signOutCloudAdmin,
+  syncDashboardToCloud,
+  updateOrderStatusInCloud,
+} from '../../services/firestoreStore';
 import type {
   AdminDashboardPayload,
   AppLang,
   Category,
+  DeliveryZone,
   OrderStatus,
   Product,
   PromoCode,
@@ -102,7 +126,7 @@ export function AdminDashboard({
     }
     return null;
   });
-  const [loading, setLoading] = useState(!initialData);
+  const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState('');
 
   const designSaveRef = useRef<(() => Promise<void>) | null>(null);
@@ -153,12 +177,17 @@ export function AdminDashboard({
   const [newZoneNameEn, setNewZoneNameEn] = useState('');
   const [newZoneFee, setNewZoneFee] = useState('25');
   const [newZoneEta, setNewZoneEta] = useState('30 دقيقة');
+  const [editingZoneId, setEditingZoneId] = useState<string | null>(null);
+  const [editingZoneName, setEditingZoneName] = useState('');
+  const [editingZoneNameEn, setEditingZoneNameEn] = useState('');
+  const [editingZoneFee, setEditingZoneFee] = useState('20');
+  const [editingZoneEta, setEditingZoneEta] = useState('25 دقيقة');
   const [newPromoCode, setNewPromoCode] = useState('');
   const [newPromoType, setNewPromoType] = useState<'percent' | 'fixed'>('percent');
   const [newPromoValue, setNewPromoValue] = useState('10');
   const [newPromoMin, setNewPromoMin] = useState('150');
 
-  const [settingsDraft, setSettingsDraft] = useState<StoreSettings | null>(null);
+  const [settingsDraft, setSettingsDraft] = useState<StoreSettings | null>(() => initialData?.settings || null);
   const [settingsSaving, setSettingsSaving] = useState(false);
   const [heroUploading, setHeroUploading] = useState(false);
   const [heroUploadError, setHeroUploadError] = useState('');
@@ -167,10 +196,35 @@ export function AdminDashboard({
   const [newPass, setNewPass] = useState('');
   const [secMsg, setSecMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
+  const [cloudUserEmail, setCloudUserEmail] = useState<string | null>(() =>
+    auth.currentUser?.emailVerified ? auth.currentUser.email || 'Admin' : null
+  );
+  const [cloudSyncing, setCloudSyncing] = useState(false);
+
   const notify = useCallback((msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast(''), 3000);
+    setTimeout(() => setToast(''), 3400);
   }, []);
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (user) => {
+      setCloudUserEmail(user?.emailVerified ? user.email || 'Admin' : null);
+    });
+    return () => unsub();
+  }, []);
+
+  const mirrorCloud = useCallback(
+    async (task: () => Promise<void>) => {
+      if (!isCloudSyncReady()) return;
+      try {
+        await task();
+      } catch (err) {
+        console.warn('Cloud sync warning:', err);
+        notify('تم الحفظ محلياً — تعذر التحديث السحابي، تأكد من حساب الإدارة في Google');
+      }
+    },
+    [notify]
+  );
 
   const hasInitialProductsRef = useRef(Boolean(initialData?.products?.length));
 
@@ -323,6 +377,7 @@ export function AdminDashboard({
       });
       if (res.ok) {
         await fetchDashboard();
+        await mirrorCloud(() => updateOrderStatusInCloud(orderId, status));
         notify('تم تحديث حالة الطلب');
       }
     } catch (err) {
@@ -338,6 +393,7 @@ export function AdminDashboard({
       });
       if (res.ok) {
         await fetchDashboard();
+        await mirrorCloud(() => deleteOrderInCloud(orderId));
         notify('تم حذف الطلب');
       }
     } catch (err) {
@@ -569,6 +625,10 @@ export function AdminDashboard({
           },
           { upsert: savedProduct }
         );
+        await mirrorCloud(async () => {
+          await saveProductInCloud(savedProduct);
+          if (json.settings) await saveSettingsInCloud(json.settings, {});
+        });
         notify(editingProduct ? 'تم تعديل المنتج بنجاح' : 'تمت إضافة المنتج بنجاح');
       }
     } catch (err) {
@@ -601,6 +661,10 @@ export function AdminDashboard({
           },
           { upsert: savedProduct }
         );
+        await mirrorCloud(async () => {
+          await saveProductInCloud(savedProduct);
+          if (json.settings) await saveSettingsInCloud(json.settings, {});
+        });
         notify(p.inStock ? 'تم تحديد المنتج كغير متوفر' : 'تم توفير المنتج');
       } else {
         notify(json.error || 'تعذر تحديث حالة المنتج');
@@ -626,6 +690,10 @@ export function AdminDashboard({
           },
           { deleteId: id }
         );
+        await mirrorCloud(async () => {
+          await deleteProductInCloud(id);
+          if (json.settings) await saveSettingsInCloud(json.settings, {});
+        });
         notify('تم حذف المنتج');
       } else {
         notify(json.error || 'تعذر حذف المنتج');
@@ -642,9 +710,18 @@ export function AdminDashboard({
         method: 'DELETE',
         headers: { Authorization: `Bearer ${authToken}` },
       });
+      const json = await res.json().catch(() => ({}));
       if (res.ok) {
         setConfirmClearAll(false);
-        applyStoreSync({ products: [] }, { clearAll: true });
+        applyStoreSync(
+          { products: [], ...(json.settings ? { settings: json.settings } : {}) },
+          { clearAll: true }
+        );
+        await mirrorCloud(async () => {
+          if (json.settings) {
+            await saveSettingsInCloud(json.settings, { catalogCleared: true, deletedProductIds: [] });
+          }
+        });
         notify('تم مسح جميع المنتجات');
       } else {
         notify('تعذر مسح المنتجات');
@@ -666,9 +743,18 @@ export function AdminDashboard({
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.categories && json.products) {
         applyStoreSync(
-          { categories: json.categories, products: json.products },
+          {
+            categories: json.categories,
+            products: json.products,
+            ...(json.settings ? { settings: json.settings } : {}),
+          },
           { restoreAll: true }
         );
+        await mirrorCloud(async () => {
+          if (json.settings) {
+            await saveSettingsInCloud(json.settings, { catalogCleared: false, deletedProductIds: [] });
+          }
+        });
         notify('تم تحميل كتالوج السوبر ماركت الكامل');
       } else {
         notify(json.error || 'تعذر استعادة الكتالوج');
@@ -699,7 +785,14 @@ export function AdminDashboard({
       if (res.ok && json.categories) {
         setNewCategoryName('');
         setNewCategoryNameEn('');
-        applyStoreSync({ categories: json.categories });
+        applyStoreSync({
+          categories: json.categories,
+          ...(json.settings ? { settings: json.settings } : {}),
+        });
+        await mirrorCloud(async () => {
+          if (json.category) await saveCategoryInCloud(json.category);
+          if (json.settings) await saveSettingsInCloud(json.settings, {});
+        });
         notify('تمت إضافة القسم');
       } else {
         notify(json.error || 'تعذر إضافة القسم');
@@ -729,6 +822,10 @@ export function AdminDashboard({
           categories: json.categories,
           ...(nextProducts ? { products: nextProducts } : {}),
           ...(json.settings ? { settings: json.settings } : {}),
+        });
+        await mirrorCloud(async () => {
+          await deleteCategoryInCloud(id);
+          if (json.settings) await saveSettingsInCloud(json.settings, {});
         });
         notify('تم حذف القسم');
       } else {
@@ -762,7 +859,14 @@ export function AdminDashboard({
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.categories) {
         setEditingCatId(null);
-        applyStoreSync({ categories: json.categories });
+        applyStoreSync({
+          categories: json.categories,
+          ...(json.settings ? { settings: json.settings } : {}),
+        });
+        await mirrorCloud(async () => {
+          if (json.category) await saveCategoryInCloud(json.category);
+          if (json.settings) await saveSettingsInCloud(json.settings, {});
+        });
         notify('تم تعديل اسم القسم بنجاح');
       } else {
         notify(json.error || 'تعذر تعديل اسم القسم');
@@ -786,17 +890,70 @@ export function AdminDashboard({
           name: newZoneName.trim(),
           nameEn: newZoneNameEn.trim() || newZoneName.trim(),
           fee: Number(newZoneFee),
-          eta: newZoneEta,
+          eta: newZoneEta.trim() || '25 دقيقة',
+          etaEn: newZoneEta.trim() || '25 mins',
         }),
       });
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.deliveryZones) {
         setNewZoneName('');
         setNewZoneNameEn('');
-        applyStoreSync({ deliveryZones: json.deliveryZones });
-        notify('تمت إضافة منطقة التوصيل');
+        applyStoreSync({
+          deliveryZones: json.deliveryZones,
+          ...(json.settings ? { settings: json.settings } : {}),
+        });
+        await mirrorCloud(async () => {
+          if (json.zone) await saveZoneInCloud(json.zone);
+          if (json.settings) await saveSettingsInCloud(json.settings, {});
+        });
+        notify('تمت إضافة منطقة التوصيل وحفظها في المتجر');
       } else {
         notify(json.error || 'تعذر إضافة منطقة التوصيل');
+      }
+    } catch (err) {
+      onAsyncError(err instanceof Error ? err : new Error(String(err)));
+    }
+  };
+
+  const startEditZone = (zone: DeliveryZone) => {
+    setEditingZoneId(zone.id);
+    setEditingZoneName(zone.name);
+    setEditingZoneNameEn(zone.nameEn);
+    setEditingZoneFee(String(zone.fee));
+    setEditingZoneEta(zone.eta);
+  };
+
+  const handleSaveZoneEdit = async (zoneId: string) => {
+    if (!editingZoneName.trim()) return;
+    try {
+      const res = await fetch(`/api/admin/zones/${zoneId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({
+          name: editingZoneName.trim(),
+          nameEn: editingZoneNameEn.trim() || editingZoneName.trim(),
+          fee: Math.max(0, Number(editingZoneFee) || 0),
+          eta: editingZoneEta.trim() || '25 دقيقة',
+          etaEn: editingZoneEta.trim() || '25 mins',
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.deliveryZones) {
+        setEditingZoneId(null);
+        applyStoreSync({
+          deliveryZones: json.deliveryZones,
+          ...(json.settings ? { settings: json.settings } : {}),
+        });
+        await mirrorCloud(async () => {
+          if (json.zone) await saveZoneInCloud(json.zone);
+          if (json.settings) await saveSettingsInCloud(json.settings, {});
+        });
+        notify('تم تعديل وحفظ منطقة التوصيل بنجاح');
+      } else {
+        notify(json.error || 'تعذر تعديل المنطقة');
       }
     } catch (err) {
       onAsyncError(err instanceof Error ? err : new Error(String(err)));
@@ -811,7 +968,14 @@ export function AdminDashboard({
       });
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.deliveryZones) {
-        applyStoreSync({ deliveryZones: json.deliveryZones });
+        applyStoreSync({
+          deliveryZones: json.deliveryZones,
+          ...(json.settings ? { settings: json.settings } : {}),
+        });
+        await mirrorCloud(async () => {
+          await deleteZoneInCloud(id);
+          if (json.settings) await saveSettingsInCloud(json.settings, {});
+        });
         notify('تم حذف منطقة التوصيل');
       } else {
         notify(json.error || 'تعذر حذف المنطقة');
@@ -823,7 +987,8 @@ export function AdminDashboard({
 
   const handleAddPromo = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newPromoCode.trim()) return;
+    const submittedCode = newPromoCode.trim().toUpperCase();
+    if (!submittedCode) return;
     try {
       const res = await fetch('/api/admin/promos', {
         method: 'POST',
@@ -832,7 +997,7 @@ export function AdminDashboard({
           Authorization: `Bearer ${authToken}`,
         },
         body: JSON.stringify({
-          code: newPromoCode.trim(),
+          code: submittedCode,
           type: newPromoType,
           value: Number(newPromoValue),
           minOrder: Number(newPromoMin),
@@ -842,6 +1007,12 @@ export function AdminDashboard({
       if (res.ok && json.promoCodes) {
         setNewPromoCode('');
         setData((prev) => (prev ? { ...prev, promoCodes: json.promoCodes } : prev));
+        const created =
+          (json.promo as PromoCode | undefined) ||
+          (json.promoCodes as PromoCode[]).find((p) => p.code.toUpperCase() === submittedCode);
+        if (created) {
+          await mirrorCloud(() => savePromoInCloud(created));
+        }
         notify('تم إنشاء كود الخصم');
       } else {
         notify(json.error || 'تعذر إنشاء كود الخصم');
@@ -853,7 +1024,7 @@ export function AdminDashboard({
 
   const handleTogglePromo = async (promo: PromoCode) => {
     try {
-      const res = await fetch(`/api/admin/promos/${promo.id}`, {
+      const res = await fetch(`/api/admin/promos/${encodeURIComponent(promo.id)}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -864,6 +1035,7 @@ export function AdminDashboard({
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.promoCodes) {
         setData((prev) => (prev ? { ...prev, promoCodes: json.promoCodes } : prev));
+        await mirrorCloud(() => savePromoInCloud({ ...promo, active: !promo.active }));
         notify(promo.active ? 'تم إيقاف كود الخصم' : 'تم تفعيل كود الخصم');
       }
     } catch (err) {
@@ -871,15 +1043,17 @@ export function AdminDashboard({
     }
   };
 
-  const handleDeletePromo = async (id: string) => {
+  const handleDeletePromo = async (promo: PromoCode) => {
     try {
-      const res = await fetch(`/api/admin/promos/${id}`, {
+      const res = await fetch(`/api/admin/promos/${encodeURIComponent(promo.id)}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${authToken}` },
       });
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.promoCodes) {
         setData((prev) => (prev ? { ...prev, promoCodes: json.promoCodes } : prev));
+        const cloudKey = promo.code.toUpperCase().replace(/[^A-Z0-9_-]/g, '') || promo.id;
+        await mirrorCloud(() => deletePromoInCloud(cloudKey));
         notify('تم حذف كود الخصم');
       }
     } catch (err) {
@@ -910,6 +1084,7 @@ export function AdminDashboard({
       }
 
       let updatedCategories: Category[] | undefined;
+      const syncedCategories: Category[] = [];
       if (tab === 'texts') {
         const changedCats = effectiveData.categories.filter((c) => {
           const d = catDrafts[c.id];
@@ -931,6 +1106,7 @@ export function AdminDashboard({
           const cJson = await cRes.json().catch(() => ({}));
           if (cRes.ok && cJson.categories) {
             updatedCategories = cJson.categories;
+            if (cJson.category) syncedCategories.push(cJson.category as Category);
           }
         }
       }
@@ -938,6 +1114,12 @@ export function AdminDashboard({
       applyStoreSync({
         settings: json.settings,
         ...(updatedCategories ? { categories: updatedCategories } : {}),
+      });
+      await mirrorCloud(async () => {
+        await saveSettingsInCloud(json.settings, {});
+        for (const cat of syncedCategories) {
+          await saveCategoryInCloud(cat);
+        }
       });
       notify('تم حفظ جميع التغييرات وتحديث المتجر فوراً');
       return true;
@@ -947,6 +1129,45 @@ export function AdminDashboard({
     } finally {
       setSettingsSaving(false);
     }
+  };
+
+  const handleConnectCloudSync = async () => {
+    if (!effectiveData) return;
+    setCloudSyncing(true);
+    try {
+      const signInRes = await signInCloudAdmin();
+      if (!signInRes.ok) {
+        notify(signInRes.error);
+        return;
+      }
+      setCloudUserEmail(signInRes.email);
+      await syncDashboardToCloud(effectiveData);
+      notify('تم تفعيل الحفظ السحابي الدائم ومزامنة كل بيانات المتجر ومناطق التوصيل');
+    } catch (err) {
+      console.warn('Cloud connect sync error:', err);
+      notify('تأكد من تسجيل الدخول ببريد الأدمن المصرّح له لتفعيل الحفظ السحابي');
+    } finally {
+      setCloudSyncing(false);
+    }
+  };
+
+  const handleManualCloudSync = async () => {
+    if (!effectiveData) return;
+    setCloudSyncing(true);
+    try {
+      await syncDashboardToCloud(effectiveData);
+      notify('تمت مزامنة كل إعدادات ومناطق ونصوص المتجر في السحابة بنجاح');
+    } catch {
+      notify('تعذر المزامنة السحابية. تأكد من صلاحيات الحساب.');
+    } finally {
+      setCloudSyncing(false);
+    }
+  };
+
+  const handleDisconnectCloud = async () => {
+    await signOutCloudAdmin();
+    setCloudUserEmail(null);
+    notify('تم فصل الجلسة السحابية');
   };
 
   const handleSaveSettings = async (e: React.FormEvent) => {
@@ -1192,10 +1413,64 @@ export function AdminDashboard({
             animate={{ opacity: 1, y: 0 }}
             className="fixed bottom-5 left-5 z-50 px-4 py-2.5 rounded-lg bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2"
           >
-            <CheckCircle2 className="w-4 h-4 text-lime-400" />
+            <CheckCircle2 className="w-4 h-4 text-lime-400 shrink-0" />
             <span>{toast}</span>
           </motion.div>
         )}
+
+        {/* Cloud Persistence Status Bar */}
+        <div
+          className={`px-5 md:px-8 py-2.5 border-b text-xs flex flex-wrap items-center justify-between gap-3 ${
+            cloudUserEmail
+              ? 'bg-emerald-50/80 border-emerald-200 text-emerald-900'
+              : 'bg-amber-50/80 border-amber-200 text-amber-950'
+          }`}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            {cloudUserEmail ? (
+              <Cloud className="w-4 h-4 text-emerald-600 shrink-0" />
+            ) : (
+              <CloudOff className="w-4 h-4 text-amber-600 shrink-0" />
+            )}
+            <span className="font-semibold truncate">
+              {cloudUserEmail
+                ? `الحفظ السحابي الدائم مفعّل (${cloudUserEmail}) — كل تعديل محفوظ في قاعدة البيانات على فيرسل والموبايل والكمبيوتر`
+                : 'لتثبيت التعديلات للأبد على فيرسل والموبايل بدون رجوع أبداً، اربط حساب الإدارة السحابي:'}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {cloudUserEmail ? (
+              <>
+                <button
+                  type="button"
+                  disabled={cloudSyncing}
+                  onClick={handleManualCloudSync}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700 disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${cloudSyncing ? 'animate-spin' : ''}`} />
+                  <span>{cloudSyncing ? 'جاري المزامنة...' : 'مزامنة الكل الآن'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDisconnectCloud}
+                  className="px-2.5 py-1.5 rounded-lg border border-emerald-300 text-emerald-800 hover:bg-emerald-100 font-semibold cursor-pointer"
+                >
+                  فصل
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                disabled={cloudSyncing}
+                onClick={handleConnectCloudSync}
+                className="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white font-bold hover:bg-slate-800 disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Cloud className="w-3.5 h-3.5" />
+                <span>{cloudSyncing ? 'جاري الربط...' : 'تفعيل الحفظ السحابي الدائم (Google)'}</span>
+              </button>
+            )}
+          </div>
+        </div>
 
         <motion.main
           key={tab}
@@ -1657,21 +1932,31 @@ export function AdminDashboard({
 
               {/* Delivery Zones */}
               <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-                <h2 className="text-sm font-bold text-slate-900">مناطق ورسوم التوصيل</h2>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                      <MapPin className="w-4 h-4 text-emerald-600" />
+                      <span>مناطق التوصيل والمواقع ({effectiveData.deliveryZones.length})</span>
+                    </h2>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      أضف أو عدّل أو احذف أي منطقة على مزاجك (مثل مناطق مطروح وغيرها)
+                    </p>
+                  </div>
+                </div>
                 <form onSubmit={handleAddZone} className="space-y-2.5">
                   <input
                     type="text"
                     required
                     value={newZoneName}
                     onChange={(e) => setNewZoneName(e.target.value)}
-                    placeholder="اسم المنطقة بالعربي"
+                    placeholder="اسم المنطقة بالعربي (مثال: الرميلة / علم الروم)"
                     className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-slate-500"
                   />
                   <input
                     type="text"
                     value={newZoneNameEn}
                     onChange={(e) => setNewZoneNameEn(e.target.value)}
-                    placeholder="Zone name in English"
+                    placeholder="Zone name in English (optional)"
                     className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-slate-500"
                   />
                   <div className="grid grid-cols-2 gap-2">
@@ -1694,29 +1979,96 @@ export function AdminDashboard({
                   </div>
                   <button
                     type="submit"
-                    className="w-full py-2 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer"
+                    className="w-full py-2 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 cursor-pointer flex items-center justify-center gap-1.5"
                   >
-                    إضافة منطقة توصيل
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>إضافة منطقة / مكان جديد</span>
                   </button>
                 </form>
 
                 <div className="divide-y divide-slate-100">
                   {effectiveData.deliveryZones.map((z) => (
-                    <div key={z.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
-                      <div>
-                        <div className="font-semibold text-slate-800">{z.name}</div>
-                        <div className="text-[11px] text-slate-500">
-                          {z.fee} {effectiveData.settings.currency} · {z.eta}
+                    <div key={z.id} className="py-2.5 text-xs">
+                      {editingZoneId === z.id ? (
+                        <div className="space-y-2 py-1 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                          <input
+                            type="text"
+                            value={editingZoneName}
+                            onChange={(e) => setEditingZoneName(e.target.value)}
+                            placeholder="اسم المنطقة بالعربي"
+                            className="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg text-xs"
+                          />
+                          <input
+                            type="text"
+                            value={editingZoneNameEn}
+                            onChange={(e) => setEditingZoneNameEn(e.target.value)}
+                            placeholder="English zone name"
+                            className="w-full px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg text-xs"
+                          />
+                          <div className="grid grid-cols-2 gap-2">
+                            <input
+                              type="number"
+                              min="0"
+                              value={editingZoneFee}
+                              onChange={(e) => setEditingZoneFee(e.target.value)}
+                              placeholder="سعر التوصيل"
+                              className="px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg text-xs font-mono-num"
+                            />
+                            <input
+                              type="text"
+                              value={editingZoneEta}
+                              onChange={(e) => setEditingZoneEta(e.target.value)}
+                              placeholder="الوقت المتوقع"
+                              className="px-2.5 py-1.5 border border-slate-300 bg-white rounded-lg text-xs"
+                            />
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleSaveZoneEdit(z.id)}
+                              className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700 cursor-pointer"
+                            >
+                              حفظ التعديل
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingZoneId(null)}
+                              className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 cursor-pointer"
+                            >
+                              إلغاء
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteZone(z.id)}
-                        className="p-1.5 text-slate-400 hover:text-red-600 cursor-pointer"
-                        aria-label="حذف المنطقة"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      ) : (
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <div className="font-semibold text-slate-800">{z.name}</div>
+                            <div className="text-[11px] text-slate-500">
+                              {z.fee} {effectiveData.settings.currency} · {z.eta}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => startEditZone(z)}
+                              className="p-1.5 text-slate-400 hover:text-slate-900 cursor-pointer"
+                              aria-label="تعديل المنطقة"
+                              title="تعديل اسم أو سعر المنطقة"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteZone(z.id)}
+                              className="p-1.5 text-slate-400 hover:text-red-600 cursor-pointer"
+                              aria-label="حذف المنطقة"
+                              title="حذف المنطقة"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -1794,7 +2146,7 @@ export function AdminDashboard({
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleDeletePromo(promo.id)}
+                          onClick={() => handleDeletePromo(promo)}
                           className="p-1.5 text-slate-400 hover:text-red-600 cursor-pointer"
                           aria-label="حذف الكود"
                         >
@@ -2001,11 +2353,21 @@ export function AdminDashboard({
 
               {/* Card 2: Category Names Editor */}
               <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-                <div>
-                  <h2 className="text-base font-bold text-slate-900">تعديل أسماء الأقسام في الموقع</h2>
-                  <p className="text-xs text-slate-500">
-                    غيّر اسم أي قسم بالعربي أو الإنجليزي واضغط حفظ بجانبه ليظهر فوراً للعملاء
-                  </p>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-base font-bold text-slate-900">تعديل أسماء الأقسام ومناطق التوصيل في الموقع</h2>
+                    <p className="text-xs text-slate-500">
+                      غيّر اسم أي قسم بالعربي أو الإنجليزي واضغط حفظ بجانبه ليظهر فوراً للعملاء
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setTab('operations')}
+                    className="px-3.5 py-2 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-bold hover:bg-emerald-100 inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <MapPin className="w-3.5 h-3.5" />
+                    <span>تعديل وإضافة مناطق التوصيل والمواقع</span>
+                  </button>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {effectiveData.categories.map((cat) => {
@@ -2348,6 +2710,7 @@ export function AdminDashboard({
                       <img
                         src={settingsDraft.heroImage}
                         alt="معاينة البانر الرئيسي"
+                        referrerPolicy="no-referrer"
                         className="w-full max-h-56 object-cover"
                       />
                     )}

@@ -61,6 +61,8 @@ export interface StoreSettings {
   activeThemeId: string;
   catalogVersion?: number;
   updatedAt?: number;
+  catalogCleared?: boolean;
+  deletedProductIds?: string[];
   uiTextAr?: Record<string, string>;
   uiTextEn?: Record<string, string>;
 }
@@ -92,6 +94,7 @@ export interface Product {
   featured: boolean;
   inStock: boolean;
   createdAt: string;
+  updatedAt?: number;
 }
 
 export interface DeliveryZone {

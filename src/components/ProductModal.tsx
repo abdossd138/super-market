@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Minus, Plus, ShoppingBag, X } from 'lucide-react';
 import type { AppLang, Product, StoreSettings } from '../types/store';
@@ -26,6 +26,21 @@ export function ProductModal({
 }: ProductModalProps) {
   const [qty, setQty] = useState(1);
   const t = getStoreCopy(lang, settings);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    setQty(1);
+  }, [product?.id]);
+
+  useEffect(() => {
+    if (!product) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseRef.current();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [product]);
 
   return (
     <AnimatePresence>
@@ -71,7 +86,7 @@ export function ProductModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="absolute top-3 left-3 w-10 h-10 flex items-center justify-center border transition-transform hover:scale-105 cursor-pointer"
+                className="absolute top-3 start-3 w-10 h-10 flex items-center justify-center border transition-transform hover:scale-105 cursor-pointer"
                 style={{
                   backgroundColor: 'var(--store-surface)',
                   color: 'var(--store-ink)',

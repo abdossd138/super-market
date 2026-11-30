@@ -79256,44 +79256,36 @@ export const DEFAULT_DATABASE: DatabaseState = {
   ],
   "deliveryZones": [
     {
-      "id": "zone-maadi",
-      "name": "المعادي ودجلة",
-      "nameEn": "Maadi & Degla",
+      "id": "zone-reefiya",
+      "name": "الريفية",
+      "nameEn": "Al Reefiya",
+      "fee": 20,
+      "eta": "20 دقيقة",
+      "etaEn": "20 mins"
+    },
+    {
+      "id": "zone-alam-roum",
+      "name": "علم الروم",
+      "nameEn": "Alam El Roum",
       "fee": 25,
       "eta": "25 دقيقة",
       "etaEn": "25 mins"
     },
     {
-      "id": "zone-nasr",
-      "name": "مدينة نصر",
-      "nameEn": "Nasr City",
+      "id": "zone-alex-st",
+      "name": "شارع إسكندرية",
+      "nameEn": "Alexandria St.",
+      "fee": 20,
+      "eta": "20 دقيقة",
+      "etaEn": "20 mins"
+    },
+    {
+      "id": "zone-kilo-4",
+      "name": "الكيلو 4",
+      "nameEn": "Kilo 4",
       "fee": 30,
       "eta": "30 دقيقة",
       "etaEn": "30 mins"
-    },
-    {
-      "id": "zone-zamalek",
-      "name": "الزمالك وجاردن سيتي",
-      "nameEn": "Zamalek & Garden City",
-      "fee": 30,
-      "eta": "30 دقيقة",
-      "etaEn": "30 mins"
-    },
-    {
-      "id": "zone-tagamoa",
-      "name": "التجمع الخامس",
-      "nameEn": "Fifth Settlement",
-      "fee": 35,
-      "eta": "35 دقيقة",
-      "etaEn": "35 mins"
-    },
-    {
-      "id": "zone-zayed",
-      "name": "الشيخ زايد وأكتوبر",
-      "nameEn": "Sheikh Zayed & October",
-      "fee": 40,
-      "eta": "45 دقيقة",
-      "etaEn": "45 mins"
     }
   ],
   "promoCodes": [
@@ -79320,9 +79312,9 @@ export const DEFAULT_DATABASE: DatabaseState = {
       "orderNumber": "ORD-1024",
       "customerName": "كريم طارق",
       "customerPhone": "01012345678",
-      "zoneId": "zone-maadi",
-      "zoneName": "المعادي ودجلة",
-      "address": "شارع 9، عمارة 14، الدور الثالث",
+      "zoneId": "zone-reefiya",
+      "zoneName": "الريفية",
+      "address": "مطروح — الريفية، الشارع الرئيسي، عمارة 14",
       "notes": "يرجى الاتصال عند الوصول",
       "paymentMethod": "cash",
       "items": [
@@ -79342,9 +79334,9 @@ export const DEFAULT_DATABASE: DatabaseState = {
         }
       ],
       "subtotal": 50,
-      "deliveryFee": 25,
+      "deliveryFee": 20,
       "discount": 0,
-      "total": 75,
+      "total": 70,
       "status": "preparing",
       "createdAt": "2026-11-28T09:15:00.000Z"
     }

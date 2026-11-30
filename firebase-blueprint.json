@@ -33,7 +33,12 @@
         "footerNote": { "type": "string", "maxLength": 200 },
         "footerNoteEn": { "type": "string", "maxLength": 200 },
         "activeThemeId": { "type": "string", "maxLength": 60 },
-        "catalogVersion": { "type": "number" }
+        "catalogVersion": { "type": "number" },
+        "updatedAt": { "type": "number" },
+        "catalogCleared": { "type": "boolean" },
+        "deletedProductIds": { "type": "array" },
+        "uiTextAr": { "type": "object" },
+        "uiTextEn": { "type": "object" }
       },
       "required": ["storeName", "whatsappNumber", "currency", "activeThemeId", "isStoreOpen"]
     },
@@ -60,8 +65,8 @@
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 60 },
-        "name": { "type": "string", "maxLength": 40 },
-        "nameEn": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 50 },
+        "nameEn": { "type": "string", "maxLength": 50 },
         "sortOrder": { "type": "number" }
       },
       "required": ["id", "name", "nameEn", "sortOrder"]
@@ -89,7 +94,8 @@
         "image": { "type": "string", "maxLength": 900000 },
         "featured": { "type": "boolean" },
         "inStock": { "type": "boolean" },
-        "createdAt": { "type": "string", "maxLength": 40 }
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "number" }
       },
       "required": ["id", "name", "categoryId", "price", "unit", "stock", "image", "inStock"]
     },

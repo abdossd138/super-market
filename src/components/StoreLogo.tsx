@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export const BUILTIN_LOGOS = [
   { id: 'logo://bolt', labelAr: 'صاعق نيون', labelEn: 'Neon Bolt' },
@@ -26,6 +26,10 @@ export function StoreLogo({
   size = 'md',
 }: StoreLogoProps) {
   const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [logo]);
 
   const dims =
     size === 'sm' ? 'w-7 h-7' : size === 'lg' ? 'w-11 h-11' : 'w-9 h-9';

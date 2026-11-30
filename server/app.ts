@@ -87,7 +87,14 @@ function getActiveTheme(themes: ThemePreset[], activeId: string): ThemePreset {
 
 export const app = express();
 app.set('trust proxy', true);
-app.use(express.json({ limit: '6mb' }));
+const jsonParser = express.json({ limit: '6mb' });
+app.use((req, res, next) => {
+  if (req.path === '/api/admin/upload') {
+    next();
+    return;
+  }
+  jsonParser(req, res, next);
+});
 
 const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 
@@ -492,6 +499,8 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
     activeThemeId: themeExists ? activeThemeId : db.settings.activeThemeId,
     catalogVersion: db.settings.catalogVersion,
     updatedAt: Date.now(),
+    ...(db.settings.catalogCleared !== undefined ? { catalogCleared: db.settings.catalogCleared } : {}),
+    ...(db.settings.deletedProductIds ? { deletedProductIds: db.settings.deletedProductIds } : {}),
     uiTextAr: sanitizeUiTextMap(body.uiTextAr, db.settings.uiTextAr),
     uiTextEn: sanitizeUiTextMap(body.uiTextEn, db.settings.uiTextEn),
   };
@@ -554,7 +563,7 @@ app.post('/api/admin/themes', requireAdmin, (req, res) => {
     settings: activate ? { ...db.settings, activeThemeId: newTheme.id } : db.settings,
   };
   saveDb(nextDb);
-  res.status(201).json({ theme: newTheme, themes: nextDb.themes, settings: nextDb.settings });
+  res.status(201).json({ theme: newTheme, themes: nextDb.themes, settings: loadDb().settings });
 });
 
 app.put('/api/admin/themes/:id', requireAdmin, (req, res) => {
@@ -603,7 +612,7 @@ app.put('/api/admin/themes/:id', requireAdmin, (req, res) => {
   const nextSettings = body.activate ? { ...db.settings, activeThemeId: updated.id } : db.settings;
 
   saveDb({ ...db, themes: nextThemes, settings: nextSettings });
-  res.json({ theme: updated, themes: nextThemes, settings: nextSettings });
+  res.json({ theme: updated, themes: nextThemes, settings: loadDb().settings });
 });
 
 app.delete('/api/admin/themes/:id', requireAdmin, (req, res) => {
@@ -625,7 +634,7 @@ app.delete('/api/admin/themes/:id', requireAdmin, (req, res) => {
       : db.settings;
 
   saveDb({ ...db, themes: nextThemes, settings: nextSettings });
-  res.json({ themes: nextThemes, settings: nextSettings });
+  res.json({ themes: nextThemes, settings: loadDb().settings });
 });
 
 // Products CRUD
@@ -675,10 +684,20 @@ app.post('/api/admin/products', requireAdmin, (req, res) => {
     featured: Boolean(body.featured),
     inStock: body.inStock !== false,
     createdAt: new Date().toISOString(),
+    updatedAt: Date.now(),
   };
 
   const nextProducts = [product, ...db.products];
-  saveDb({ ...db, products: nextProducts });
+  const nextDeletedIds = (db.settings.deletedProductIds || []).filter((pid) => pid !== product.id);
+  saveDb({
+    ...db,
+    products: nextProducts,
+    settings: {
+      ...db.settings,
+      catalogCleared: false,
+      deletedProductIds: nextDeletedIds,
+    },
+  });
   res.status(201).json({ product, settings: loadDb().settings });
 });
 
@@ -734,6 +753,7 @@ app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
     image: nextImage,
     featured: typeof body.featured === 'boolean' ? body.featured : existing.featured,
     inStock: typeof body.inStock === 'boolean' ? body.inStock : existing.inStock,
+    updatedAt: Date.now(),
   };
 
   const nextProducts = [...db.products];
@@ -744,8 +764,12 @@ app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
 
 app.delete('/api/admin/products', requireAdmin, (_req, res) => {
   const db = loadDb();
-  saveDb({ ...db, products: [] });
-  res.json({ products: [] });
+  saveDb({
+    ...db,
+    products: [],
+    settings: { ...db.settings, catalogCleared: true, deletedProductIds: [] },
+  });
+  res.json({ products: [], settings: loadDb().settings });
 });
 
 app.post('/api/admin/catalog/restore', requireAdmin, (_req, res) => {
@@ -758,17 +782,25 @@ app.post('/api/admin/catalog/restore', requireAdmin, (_req, res) => {
     products: clonedProducts,
     settings: {
       ...db.settings,
+      catalogCleared: false,
+      deletedProductIds: [],
       catalogVersion: DEFAULT_DATABASE.settings.catalogVersion,
     },
   });
-  res.json({ categories: clonedCategories, products: clonedProducts });
+  res.json({ categories: clonedCategories, products: clonedProducts, settings: loadDb().settings });
 });
 
 app.delete('/api/admin/products/:id', requireAdmin, (req, res) => {
   const db = loadDb();
   const id = sanitizeText(req.params.id, 60);
   const nextProducts = db.products.filter((p) => p.id !== id);
-  saveDb({ ...db, products: nextProducts });
+  const prevDeleted = db.settings.deletedProductIds || [];
+  const nextDeleted = prevDeleted.includes(id) ? prevDeleted : [...prevDeleted, id].slice(-450);
+  saveDb({
+    ...db,
+    products: nextProducts,
+    settings: { ...db.settings, deletedProductIds: nextDeleted },
+  });
   res.json({ deletedId: id, settings: loadDb().settings });
 });
 
@@ -789,7 +821,7 @@ app.post('/api/admin/categories', requireAdmin, (req, res) => {
   };
   const nextCategories = [...db.categories, newCat];
   saveDb({ ...db, categories: nextCategories });
-  res.status(201).json({ categories: nextCategories });
+  res.status(201).json({ category: newCat, categories: nextCategories, settings: loadDb().settings });
 });
 
 app.put('/api/admin/categories/:id', requireAdmin, (req, res) => {
@@ -816,7 +848,7 @@ app.put('/api/admin/categories/:id', requireAdmin, (req, res) => {
   const nextCategories = [...db.categories];
   nextCategories[idx] = updated;
   saveDb({ ...db, categories: nextCategories });
-  res.json({ category: updated, categories: nextCategories });
+  res.json({ category: updated, categories: nextCategories, settings: loadDb().settings });
 });
 
 app.delete('/api/admin/categories/:id', requireAdmin, (req, res) => {
@@ -840,7 +872,7 @@ app.post('/api/admin/zones', requireAdmin, (req, res) => {
   const nameEn = sanitizeText(req.body?.nameEn, 60) || name;
   const fee = Math.max(0, Number(req.body?.fee ?? 0));
   const eta = sanitizeText(req.body?.eta, 40) || '30 دقيقة';
-  const etaEn = sanitizeText(req.body?.etaEn, 40) || '30 mins';
+  const etaEn = sanitizeText(req.body?.etaEn, 40) || eta;
   if (!name || !Number.isFinite(fee)) {
     res.status(400).json({ error: 'يرجى إدخال اسم المنطقة وسعر التوصيل.' });
     return;
@@ -855,7 +887,41 @@ app.post('/api/admin/zones', requireAdmin, (req, res) => {
   };
   const nextZones = [...db.deliveryZones, zone];
   saveDb({ ...db, deliveryZones: nextZones });
-  res.status(201).json({ deliveryZones: nextZones });
+  res.status(201).json({ zone, deliveryZones: nextZones, settings: loadDb().settings });
+});
+
+app.put('/api/admin/zones/:id', requireAdmin, (req, res) => {
+  const db = loadDb();
+  const id = sanitizeText(req.params.id, 60);
+  const idx = db.deliveryZones.findIndex((z) => z.id === id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'منطقة التوصيل غير موجودة.' });
+    return;
+  }
+  const existing = db.deliveryZones[idx];
+  const name = req.body?.name !== undefined ? sanitizeText(req.body.name, 60) : existing.name;
+  const nameEn = req.body?.nameEn !== undefined ? sanitizeText(req.body.nameEn, 60) : existing.nameEn;
+  const fee = req.body?.fee !== undefined ? Number(req.body.fee) : existing.fee;
+  const eta = req.body?.eta !== undefined ? sanitizeText(req.body.eta, 40) : existing.eta;
+  const etaEn = req.body?.etaEn !== undefined ? sanitizeText(req.body.etaEn, 40) : existing.etaEn;
+
+  if (!name || !Number.isFinite(fee) || fee < 0) {
+    res.status(400).json({ error: 'يرجى إدخال اسم المنطقة وسعر توصيل صحيح.' });
+    return;
+  }
+
+  const updated = {
+    ...existing,
+    name,
+    nameEn: nameEn || name,
+    fee: Math.round(fee),
+    eta: eta || existing.eta,
+    etaEn: etaEn || eta || existing.etaEn,
+  };
+  const nextZones = [...db.deliveryZones];
+  nextZones[idx] = updated;
+  saveDb({ ...db, deliveryZones: nextZones });
+  res.json({ zone: updated, deliveryZones: nextZones, settings: loadDb().settings });
 });
 
 app.delete('/api/admin/zones/:id', requireAdmin, (req, res) => {
@@ -867,19 +933,21 @@ app.delete('/api/admin/zones/:id', requireAdmin, (req, res) => {
   }
   const nextZones = db.deliveryZones.filter((z) => z.id !== id);
   saveDb({ ...db, deliveryZones: nextZones });
-  res.json({ deliveryZones: nextZones });
+  res.json({ deliveryZones: nextZones, settings: loadDb().settings });
 });
 
 // Promo Codes CRUD
 app.post('/api/admin/promos', requireAdmin, (req, res) => {
   const db = loadDb();
-  const code = sanitizeText(req.body?.code, 30).toUpperCase();
+  const code = sanitizeText(req.body?.code, 30)
+    .toUpperCase()
+    .replace(/[^A-Z0-9_-]/g, '');
   const type = req.body?.type === 'fixed' ? 'fixed' : 'percent';
   const value = Number(req.body?.value);
   const minOrder = Math.max(0, Number(req.body?.minOrder ?? 0));
 
-  if (!code || !Number.isFinite(value) || value <= 0) {
-    res.status(400).json({ error: 'يرجى إدخال كود خصم وقيمة صحيحة.' });
+  if (code.length < 2 || !Number.isFinite(value) || value <= 0) {
+    res.status(400).json({ error: 'يرجى إدخال كود خصم صحيح (حرفان إنجليزيان أو أرقام على الأقل) وقيمة صحيحة.' });
     return;
   }
   if (type === 'percent' && value > 90) {
@@ -891,7 +959,7 @@ app.post('/api/admin/promos', requireAdmin, (req, res) => {
     return;
   }
   const promo = {
-    id: `promo-${crypto.randomUUID().slice(0, 6)}`,
+    id: code,
     code,
     type: type as 'fixed' | 'percent',
     value: Math.round(value),
@@ -900,14 +968,17 @@ app.post('/api/admin/promos', requireAdmin, (req, res) => {
   };
   const nextPromos = [...db.promoCodes, promo];
   saveDb({ ...db, promoCodes: nextPromos });
-  res.status(201).json({ promoCodes: nextPromos });
+  res.status(201).json({ promo, promoCodes: nextPromos });
 });
 
 app.patch('/api/admin/promos/:id', requireAdmin, (req, res) => {
   const db = loadDb();
   const id = sanitizeText(req.params.id, 60);
+  const idUpper = id.toUpperCase();
   const nextPromos = db.promoCodes.map((p) =>
-    p.id === id ? { ...p, active: typeof req.body?.active === 'boolean' ? req.body.active : !p.active } : p
+    p.id === id || p.code.toUpperCase() === idUpper
+      ? { ...p, active: typeof req.body?.active === 'boolean' ? req.body.active : !p.active }
+      : p
   );
   saveDb({ ...db, promoCodes: nextPromos });
   res.json({ promoCodes: nextPromos });
@@ -916,7 +987,8 @@ app.patch('/api/admin/promos/:id', requireAdmin, (req, res) => {
 app.delete('/api/admin/promos/:id', requireAdmin, (req, res) => {
   const db = loadDb();
   const id = sanitizeText(req.params.id, 60);
-  const nextPromos = db.promoCodes.filter((p) => p.id !== id);
+  const idUpper = id.toUpperCase();
+  const nextPromos = db.promoCodes.filter((p) => p.id !== id && p.code.toUpperCase() !== idUpper);
   saveDb({ ...db, promoCodes: nextPromos });
   res.json({ promoCodes: nextPromos });
 });

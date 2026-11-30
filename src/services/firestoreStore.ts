@@ -3,6 +3,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocFromServer,
   getDocs,
   orderBy,
   query,
@@ -10,13 +11,16 @@ import {
   setDoc,
   Timestamp,
   updateDoc,
+  where,
   writeBatch,
   onSnapshot,
   type Unsubscribe,
 } from 'firebase/firestore';
+import { signInWithPopup, signOut } from 'firebase/auth';
 import { BUILTIN_THEMES, DEFAULT_DATABASE } from '../../server/defaultData';
-import { db, handleFirestoreError, OperationType, stripUndefined } from '../lib/firebase';
+import { auth, db, googleProvider, handleFirestoreError, OperationType, stripUndefined } from '../lib/firebase';
 import type {
+  AdminDashboardPayload,
   AppLang,
   Category,
   DeliveryZone,
@@ -62,6 +66,9 @@ const SETTINGS_ALLOWED_KEYS = [
   'footerNoteEn',
   'activeThemeId',
   'catalogVersion',
+  'updatedAt',
+  'catalogCleared',
+  'deletedProductIds',
   'uiTextAr',
   'uiTextEn',
 ] as const;
@@ -116,6 +123,7 @@ function sanitizeProduct(product: Product): Record<string, unknown> {
     featured: Boolean(product.featured),
     inStock: Boolean(product.inStock),
     createdAt: product.createdAt || new Date().toISOString(),
+    updatedAt: typeof product.updatedAt === 'number' ? product.updatedAt : Date.now(),
   };
   if (product.brand && product.brand.trim()) {
     payload.brand = product.brand.trim().slice(0, 50);
@@ -268,6 +276,35 @@ export function applyDeltaToStorePayload(
   };
 }
 
+function saveRemoteSnapshotToLocalDelta(
+  payload: PublicStorePayload,
+  modifiedCloudProducts?: Product[],
+  deletedIds?: string[],
+  clearedAll?: boolean
+): void {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    const prev = readLocalDelta();
+    const delta: LocalStoreDelta = {
+      updatedAt: Math.max(Date.now(), payload.settings.updatedAt || 0, prev?.updatedAt || 0),
+      settings: payload.settings,
+      themes: payload.themes,
+      categories: payload.categories,
+      deliveryZones: payload.deliveryZones,
+      clearedAllProducts: clearedAll ?? Boolean(payload.settings.catalogCleared),
+      upsertedProducts:
+        modifiedCloudProducts && modifiedCloudProducts.length > 0
+          ? modifiedCloudProducts.slice(0, 60)
+          : prev?.upsertedProducts || [],
+      deletedProductIds:
+        deletedIds ?? payload.settings.deletedProductIds ?? prev?.deletedProductIds ?? [],
+    };
+    window.localStorage.setItem(LOCAL_DELTA_KEY, JSON.stringify(delta));
+  } catch {
+    // Ignore storage quota errors cleanly
+  }
+}
+
 export function persistLocalStoreDelta(next: PublicStorePayload, productAction?: {
   upsert?: Product;
   deleteId?: string;
@@ -305,9 +342,22 @@ export function persistLocalStoreDelta(next: PublicStorePayload, productAction?:
       }
     }
 
+    const monotonicUpdatedAt = Math.max(
+      Date.now(),
+      next.settings.updatedAt || 0,
+      (prev?.updatedAt || 0) + 1
+    );
+
+    const stampedSettings: StoreSettings = {
+      ...next.settings,
+      updatedAt: monotonicUpdatedAt,
+      catalogCleared: clearedAllProducts,
+      deletedProductIds: deletedProductIds.slice(-450),
+    };
+
     const delta: LocalStoreDelta = {
-      updatedAt: Math.max(Date.now(), next.settings.updatedAt || 0),
-      settings: next.settings,
+      updatedAt: monotonicUpdatedAt,
+      settings: stampedSettings,
       themes: next.themes,
       categories: next.categories,
       deliveryZones: next.deliveryZones,
@@ -324,6 +374,77 @@ export function persistLocalStoreDelta(next: PublicStorePayload, productAction?:
 export function readHydratedInitialStore(): PublicStorePayload {
   const baseline = buildBaselinePayload();
   return applyDeltaToStorePayload(baseline, readLocalDelta());
+}
+
+interface CloudOverridesResult {
+  updatedAt: number;
+  settings: StoreSettings;
+  themes: ThemePreset[];
+  categories: Category[];
+  deliveryZones: DeliveryZone[];
+  modifiedProducts: Product[];
+}
+
+async function fetchPublicCloudOverrides(): Promise<CloudOverridesResult | null> {
+  try {
+    let configSnap;
+    try {
+      configSnap = await getDocFromServer(doc(db, 'storeConfig', 'main'));
+    } catch {
+      configSnap = await getDoc(doc(db, 'storeConfig', 'main'));
+    }
+    if (!configSnap.exists()) return null;
+
+    const rawCfg = configSnap.data() as Partial<StoreSettings>;
+    const updatedAt = typeof rawCfg.updatedAt === 'number' ? rawCfg.updatedAt : 0;
+    if (updatedAt <= 0) {
+      return null;
+    }
+
+    const [themesSnap, catsSnap, zonesSnap, modProdsSnap] = await Promise.all([
+      getDocs(collection(db, 'themes')).catch(() => null),
+      getDocs(collection(db, 'categories')).catch(() => null),
+      getDocs(collection(db, 'deliveryZones')).catch(() => null),
+      getDocs(query(collection(db, 'products'), where('updatedAt', '>', 0))).catch(() => null),
+    ]);
+
+    const settings: StoreSettings = {
+      ...DEFAULT_DATABASE.settings,
+      ...rawCfg,
+    };
+
+    let themes: ThemePreset[] = BUILTIN_THEMES;
+    if (themesSnap && !themesSnap.empty) {
+      const cloudThemes = themesSnap.docs.map((d) => d.data() as ThemePreset);
+      const customIds = new Set(cloudThemes.map((t) => t.id));
+      themes = [...cloudThemes, ...BUILTIN_THEMES.filter((b) => !customIds.has(b.id))];
+    }
+
+    const categories: Category[] =
+      catsSnap && !catsSnap.empty
+        ? catsSnap.docs.map((d) => d.data() as Category).sort((a, b) => a.sortOrder - b.sortOrder)
+        : DEFAULT_DATABASE.categories;
+
+    const deliveryZones: DeliveryZone[] =
+      zonesSnap && !zonesSnap.empty
+        ? zonesSnap.docs.map((d) => d.data() as DeliveryZone)
+        : DEFAULT_DATABASE.deliveryZones;
+
+    const modifiedProducts: Product[] = modProdsSnap
+      ? modProdsSnap.docs.map((d) => d.data() as Product)
+      : [];
+
+    return {
+      updatedAt,
+      settings,
+      themes,
+      categories,
+      deliveryZones,
+      modifiedProducts,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function subscribeToPublicStore(
@@ -475,45 +596,90 @@ export function subscribeToPublicStore(
     };
   };
 
-  // 2. Primary live store fetch from backend API (fast, skips heavy 4305-doc Firestore listeners)
-  void fetch('/api/store')
-    .then((r) => (r.ok ? r.json() : null))
-    .then((json: PublicStorePayload | null) => {
-      if (!active) return;
-      if (json && json.settings) {
-        const localDelta = readLocalDelta();
-        const serverUpdatedAt = json.settings.updatedAt || 0;
-        const localUpdatedAt = localDelta?.updatedAt || 0;
+  // 2. Fetch live store from backend API AND lightweight Firestore Cloud config in parallel
+  const apiPromise = fetch('/api/store')
+    .then((r) => (r.ok ? (r.json() as Promise<PublicStorePayload>) : null))
+    .catch(() => null);
+  const cloudPromise = fetchPublicCloudOverrides().catch(() => null);
 
-        if (localDelta && localUpdatedAt > serverUpdatedAt) {
-          const merged = applyDeltaToStorePayload(json, localDelta);
-          settings = merged.settings;
-          themes = merged.themes;
-          categories = merged.categories;
-          products = merged.products;
-          deliveryZones = merged.deliveryZones;
-        } else {
-          settings = json.settings;
-          themes = json.themes?.length ? json.themes : BUILTIN_THEMES;
-          categories = json.categories?.length ? json.categories : DEFAULT_DATABASE.categories;
-          products = json.products || DEFAULT_DATABASE.products;
-          deliveryZones = json.deliveryZones?.length ? json.deliveryZones : DEFAULT_DATABASE.deliveryZones;
-          if (localDelta && serverUpdatedAt >= localUpdatedAt) {
-            try {
-              window.localStorage.removeItem(LOCAL_DELTA_KEY);
-            } catch {
-              // Ignore
-            }
-          }
-        }
-        emit();
-      } else {
-        startFirestoreFallback();
-      }
-    })
-    .catch(() => {
+  void Promise.all([apiPromise, cloudPromise]).then(([json, cloud]) => {
+    if (!active) return;
+
+    if (!json && !cloud) {
       startFirestoreFallback();
-    });
+      return;
+    }
+
+    const localDelta = readLocalDelta();
+    const serverUpdatedAt = json?.settings?.updatedAt || 0;
+    const cloudUpdatedAt = cloud?.updatedAt || 0;
+    const localUpdatedAt = localDelta?.updatedAt || 0;
+
+    const basePayload: PublicStorePayload =
+      json && json.settings
+        ? {
+            settings: json.settings,
+            activeTheme:
+              json.activeTheme ||
+              (json.themes || BUILTIN_THEMES).find((t) => t.id === json.settings.activeThemeId) ||
+              BUILTIN_THEMES[0],
+            themes: json.themes?.length ? json.themes : BUILTIN_THEMES,
+            categories: json.categories?.length ? json.categories : DEFAULT_DATABASE.categories,
+            products: json.products || DEFAULT_DATABASE.products,
+            deliveryZones: json.deliveryZones?.length
+              ? json.deliveryZones
+              : DEFAULT_DATABASE.deliveryZones,
+          }
+        : buildBaselinePayload();
+
+    if (cloud && cloudUpdatedAt >= serverUpdatedAt && cloudUpdatedAt >= localUpdatedAt) {
+      const mergedFromCloud = applyDeltaToStorePayload(basePayload, {
+        updatedAt: cloudUpdatedAt,
+        settings: cloud.settings,
+        themes: cloud.themes,
+        categories: cloud.categories,
+        deliveryZones: cloud.deliveryZones,
+        clearedAllProducts: Boolean(cloud.settings.catalogCleared),
+        upsertedProducts: cloud.modifiedProducts,
+        deletedProductIds: cloud.settings.deletedProductIds || [],
+      });
+      settings = mergedFromCloud.settings;
+      themes = mergedFromCloud.themes;
+      categories = mergedFromCloud.categories;
+      products = mergedFromCloud.products;
+      deliveryZones = mergedFromCloud.deliveryZones;
+      saveRemoteSnapshotToLocalDelta(
+        mergedFromCloud,
+        cloud.modifiedProducts,
+        cloud.settings.deletedProductIds || [],
+        Boolean(cloud.settings.catalogCleared)
+      );
+      emit();
+      return;
+    }
+
+    if (localDelta && localUpdatedAt > serverUpdatedAt && localUpdatedAt > cloudUpdatedAt) {
+      const merged = applyDeltaToStorePayload(basePayload, localDelta);
+      settings = merged.settings;
+      themes = merged.themes;
+      categories = merged.categories;
+      products = merged.products;
+      deliveryZones = merged.deliveryZones;
+      emit();
+      return;
+    }
+
+    // Server payload is newest
+    settings = basePayload.settings;
+    themes = basePayload.themes;
+    categories = basePayload.categories;
+    products = basePayload.products;
+    deliveryZones = basePayload.deliveryZones;
+    if (serverUpdatedAt > localUpdatedAt) {
+      saveRemoteSnapshotToLocalDelta(basePayload);
+    }
+    emit();
+  });
 
   return () => {
     active = false;
@@ -761,13 +927,137 @@ export function subscribeToAdminCollections(
   };
 }
 
+// --- Admin Cloud Auth & Full Sync Helpers ---
+
+export function isCloudSyncReady(): boolean {
+  return Boolean(auth.currentUser && auth.currentUser.emailVerified);
+}
+
+export async function signInCloudAdmin(): Promise<{ ok: true; email: string } | { ok: false; error: string }> {
+  try {
+    const cred = await signInWithPopup(auth, googleProvider);
+    const email = cred.user.email || '';
+    if (!cred.user.emailVerified) {
+      return { ok: false, error: 'يرجى تأكيد البريد الإلكتروني للحساب.' };
+    }
+    return { ok: true, email };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.includes('popup-closed-by-user')) {
+      return { ok: false, error: 'تم إغلاق نافذة تسجيل الدخول.' };
+    }
+    return { ok: false, error: 'تعذر تسجيل الدخول السحابي عبر Google.' };
+  }
+}
+
+export async function signOutCloudAdmin(): Promise<void> {
+  await signOut(auth);
+}
+
+export async function syncDashboardToCloud(payload: AdminDashboardPayload): Promise<void> {
+  if (!isCloudSyncReady()) return;
+
+  const [existingZonesSnap, existingCatsSnap, existingThemesSnap, existingPromosSnap] =
+    await Promise.all([
+      getDocs(collection(db, 'deliveryZones')).catch(() => null),
+      getDocs(collection(db, 'categories')).catch(() => null),
+      getDocs(collection(db, 'themes')).catch(() => null),
+      getDocs(collection(db, 'promoCodes')).catch(() => null),
+    ]);
+
+  const ops: Array<(batch: ReturnType<typeof writeBatch>) => void> = [];
+
+  const zoneIds = new Set(payload.deliveryZones.map((z) => z.id));
+  if (existingZonesSnap) {
+    for (const d of existingZonesSnap.docs) {
+      if (!zoneIds.has(d.id)) {
+        ops.push((b) => b.delete(d.ref));
+      }
+    }
+  }
+  for (const zone of payload.deliveryZones) {
+    ops.push((b) => b.set(doc(db, 'deliveryZones', zone.id), sanitizeZone(zone)));
+  }
+
+  const catIds = new Set(payload.categories.map((c) => c.id));
+  if (existingCatsSnap) {
+    for (const d of existingCatsSnap.docs) {
+      if (!catIds.has(d.id)) {
+        ops.push((b) => b.delete(d.ref));
+      }
+    }
+  }
+  for (const cat of payload.categories) {
+    ops.push((b) => b.set(doc(db, 'categories', cat.id), sanitizeCategory(cat)));
+  }
+
+  const themeIds = new Set(payload.themes.map((t) => t.id));
+  if (existingThemesSnap) {
+    for (const d of existingThemesSnap.docs) {
+      if (!themeIds.has(d.id)) {
+        ops.push((b) => b.delete(d.ref));
+      }
+    }
+  }
+  for (const theme of payload.themes) {
+    ops.push((b) => b.set(doc(db, 'themes', theme.id), sanitizeTheme(theme)));
+  }
+
+  const promoIds = new Set(payload.promoCodes.map((p) => p.code.toUpperCase()));
+  if (existingPromosSnap) {
+    for (const d of existingPromosSnap.docs) {
+      if (!promoIds.has(d.id)) {
+        ops.push((b) => b.delete(d.ref));
+      }
+    }
+  }
+  for (const promo of payload.promoCodes) {
+    const cleanCode = promo.code.toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+    if (cleanCode.length >= 2) {
+      ops.push((b) =>
+        b.set(doc(db, 'promoCodes', cleanCode), sanitizePromo({ ...promo, id: cleanCode, code: cleanCode }))
+      );
+    }
+  }
+
+  // Sync admin-modified or custom products without uploading all 4305 default catalog items
+  const localDelta = readLocalDelta();
+  const modifiedMap = new Map<string, Product>();
+  for (const p of payload.products) {
+    if (typeof p.updatedAt === 'number' && p.updatedAt > 0) {
+      modifiedMap.set(p.id, p);
+    }
+  }
+  for (const p of localDelta?.upsertedProducts || []) {
+    modifiedMap.set(p.id, { ...p, updatedAt: p.updatedAt || Date.now() });
+  }
+  for (const p of modifiedMap.values()) {
+    ops.push((b) => b.set(doc(db, 'products', p.id), sanitizeProduct(p)));
+  }
+
+  const stampedSettings: StoreSettings = {
+    ...payload.settings,
+    updatedAt: Math.max(Date.now(), payload.settings.updatedAt || 0),
+    catalogCleared: payload.products.length === 0 || Boolean(payload.settings.catalogCleared),
+    deletedProductIds: payload.settings.deletedProductIds || localDelta?.deletedProductIds || [],
+  };
+
+  ops.push((b) => b.set(doc(db, 'storeConfig', 'main'), sanitizeSettings(stampedSettings)));
+
+  await commitBatchInChunks(ops, 'storeConfig/main');
+}
+
 // --- Admin Cloud Write Operations ---
 
 export async function saveSettingsInCloud(
   currentSettings: StoreSettings,
   patch: Partial<StoreSettings>
 ): Promise<void> {
-  const merged: StoreSettings = { ...currentSettings, ...patch };
+  const merged: StoreSettings = {
+    ...currentSettings,
+    ...patch,
+    updatedAt: Math.max(Date.now(), currentSettings.updatedAt || 0, patch.updatedAt || 0),
+  };
   try {
     await setDoc(doc(db, 'storeConfig', 'main'), sanitizeSettings(merged), { merge: true });
   } catch (err) {
@@ -796,7 +1086,10 @@ export async function deleteThemeInCloud(themeId: string): Promise<void> {
 export async function saveProductInCloud(product: Product): Promise<void> {
   const path = `products/${product.id}`;
   try {
-    await setDoc(doc(db, 'products', product.id), sanitizeProduct(product));
+    await setDoc(
+      doc(db, 'products', product.id),
+      sanitizeProduct({ ...product, updatedAt: product.updatedAt || Date.now() })
+    );
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, path);
   }

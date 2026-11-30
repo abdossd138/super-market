@@ -10,6 +10,12 @@ import type {
   ThemePreset,
   ThemeTokens,
 } from '../../types/store';
+import {
+  deleteThemeInCloud,
+  isCloudSyncReady,
+  saveSettingsInCloud,
+  saveThemeInCloud,
+} from '../../services/firestoreStore';
 import { StoreLogo } from '../StoreLogo';
 
 interface DesignStudioTabProps {
@@ -79,6 +85,11 @@ export function DesignStudioTab({
       if (res.ok && json.settings) {
         setSelectedId(themeId);
         onSyncStore({ settings: json.settings });
+        if (isCloudSyncReady()) {
+          void saveSettingsInCloud(json.settings, {}).catch((e) =>
+            console.warn('Cloud sync warning:', e)
+          );
+        }
         onNotify('تم حفظ وتطبيق التصميم الجديد على المتجر فوراً');
       } else {
         onNotify(json.error || 'تعذر تفعيل التصميم');
@@ -110,6 +121,14 @@ export function DesignStudioTab({
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.themes && json.settings) {
         onSyncStore({ themes: json.themes, settings: json.settings });
+        if (isCloudSyncReady()) {
+          if (json.theme) {
+            void saveThemeInCloud(json.theme).catch((e) => console.warn('Cloud sync warning:', e));
+          }
+          void saveSettingsInCloud(json.settings, {}).catch((e) =>
+            console.warn('Cloud sync warning:', e)
+          );
+        }
         onNotify('تم حفظ تعديلات التصميم وتفعيله على المتجر');
       } else {
         onNotify(json.error || 'تعذر حفظ تعديلات التصميم');
@@ -165,6 +184,12 @@ export function DesignStudioTab({
         setNewThemeSubtitle('');
         setSelectedId(json.theme.id);
         onSyncStore({ themes: json.themes, settings: json.settings });
+        if (isCloudSyncReady()) {
+          void saveThemeInCloud(json.theme).catch((e) => console.warn('Cloud sync warning:', e));
+          void saveSettingsInCloud(json.settings, {}).catch((e) =>
+            console.warn('Cloud sync warning:', e)
+          );
+        }
         onNotify('تم إنشاء التصميم الجديد وتفعيله على المتجر');
       } else {
         onNotify(json.error || 'تعذر إنشاء التصميم');
@@ -187,6 +212,12 @@ export function DesignStudioTab({
       if (res.ok && json.themes && json.settings) {
         if (selectedId === themeId && json.themes[0]) setSelectedId(json.themes[0].id);
         onSyncStore({ themes: json.themes, settings: json.settings });
+        if (isCloudSyncReady()) {
+          void deleteThemeInCloud(themeId).catch((e) => console.warn('Cloud sync warning:', e));
+          void saveSettingsInCloud(json.settings, {}).catch((e) =>
+            console.warn('Cloud sync warning:', e)
+          );
+        }
         onNotify('تم حذف التصميم المخصص');
       } else {
         onNotify(json.error || 'تعذر حذف التصميم');

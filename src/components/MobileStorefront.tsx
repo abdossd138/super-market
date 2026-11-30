@@ -159,6 +159,19 @@ export function MobileStorefront({
 
       {/* Mobile Content Flow */}
       <div className="px-4 pt-4 space-y-5">
+        {!settings.isStoreOpen && (
+          <div
+            className="px-3.5 py-2.5 border text-xs font-semibold text-center"
+            style={{
+              backgroundColor: 'var(--store-surface-alt)',
+              borderColor: 'var(--store-border)',
+              borderRadius: 'var(--store-radius)',
+            }}
+          >
+            {t.storeClosed}
+          </div>
+        )}
+
         {/* Neon Hero Banner Card (Dedicated Mobile Layout) */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -274,7 +287,7 @@ export function MobileStorefront({
         {/* Mobile Search Bar */}
         <div className="relative">
           <Search
-            className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-4 h-4 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             style={{ color: 'var(--store-muted)' }}
           />
           <input
@@ -282,7 +295,7 @@ export function MobileStorefront({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t.searchPlaceholder}
-            className="w-full pr-10 pl-8 py-2.5 text-sm border outline-none transition-colors"
+            className="w-full ps-10 pe-8 py-2.5 text-sm border outline-none transition-colors"
             style={{
               backgroundColor: 'var(--store-surface)',
               borderColor: searchQuery ? 'var(--store-accent)' : 'var(--store-border)',
@@ -294,7 +307,7 @@ export function MobileStorefront({
               type="button"
               onClick={() => onSearchChange('')}
               aria-label="Clear search"
-              className="absolute left-3 top-1/2 -translate-y-1/2 p-0.5 cursor-pointer"
+              className="absolute end-3 top-1/2 -translate-y-1/2 p-0.5 cursor-pointer"
               style={{ color: 'var(--store-muted)' }}
             >
               <X className="w-3.5 h-3.5" />
@@ -484,7 +497,7 @@ export function MobileStorefront({
                       transition={{ duration: 0.25 }}
                       onClick={() => onToggleFavorite(product.id)}
                       aria-label="Favorite"
-                      className="absolute top-2 left-2 w-7 h-7 flex items-center justify-center border backdrop-blur-sm cursor-pointer"
+                      className="absolute top-2 end-2 w-7 h-7 flex items-center justify-center border backdrop-blur-sm cursor-pointer"
                       style={{
                         backgroundColor: 'var(--store-surface)',
                         borderColor: 'var(--store-border)',

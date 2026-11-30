@@ -79239,44 +79239,36 @@ var DEFAULT_DATABASE = {
   ],
   "deliveryZones": [
     {
-      "id": "zone-maadi",
-      "name": "\u0627\u0644\u0645\u0639\u0627\u062F\u064A \u0648\u062F\u062C\u0644\u0629",
-      "nameEn": "Maadi & Degla",
+      "id": "zone-reefiya",
+      "name": "\u0627\u0644\u0631\u064A\u0641\u064A\u0629",
+      "nameEn": "Al Reefiya",
+      "fee": 20,
+      "eta": "20 \u062F\u0642\u064A\u0642\u0629",
+      "etaEn": "20 mins"
+    },
+    {
+      "id": "zone-alam-roum",
+      "name": "\u0639\u0644\u0645 \u0627\u0644\u0631\u0648\u0645",
+      "nameEn": "Alam El Roum",
       "fee": 25,
       "eta": "25 \u062F\u0642\u064A\u0642\u0629",
       "etaEn": "25 mins"
     },
     {
-      "id": "zone-nasr",
-      "name": "\u0645\u062F\u064A\u0646\u0629 \u0646\u0635\u0631",
-      "nameEn": "Nasr City",
+      "id": "zone-alex-st",
+      "name": "\u0634\u0627\u0631\u0639 \u0625\u0633\u0643\u0646\u062F\u0631\u064A\u0629",
+      "nameEn": "Alexandria St.",
+      "fee": 20,
+      "eta": "20 \u062F\u0642\u064A\u0642\u0629",
+      "etaEn": "20 mins"
+    },
+    {
+      "id": "zone-kilo-4",
+      "name": "\u0627\u0644\u0643\u064A\u0644\u0648 4",
+      "nameEn": "Kilo 4",
       "fee": 30,
       "eta": "30 \u062F\u0642\u064A\u0642\u0629",
       "etaEn": "30 mins"
-    },
-    {
-      "id": "zone-zamalek",
-      "name": "\u0627\u0644\u0632\u0645\u0627\u0644\u0643 \u0648\u062C\u0627\u0631\u062F\u0646 \u0633\u064A\u062A\u064A",
-      "nameEn": "Zamalek & Garden City",
-      "fee": 30,
-      "eta": "30 \u062F\u0642\u064A\u0642\u0629",
-      "etaEn": "30 mins"
-    },
-    {
-      "id": "zone-tagamoa",
-      "name": "\u0627\u0644\u062A\u062C\u0645\u0639 \u0627\u0644\u062E\u0627\u0645\u0633",
-      "nameEn": "Fifth Settlement",
-      "fee": 35,
-      "eta": "35 \u062F\u0642\u064A\u0642\u0629",
-      "etaEn": "35 mins"
-    },
-    {
-      "id": "zone-zayed",
-      "name": "\u0627\u0644\u0634\u064A\u062E \u0632\u0627\u064A\u062F \u0648\u0623\u0643\u062A\u0648\u0628\u0631",
-      "nameEn": "Sheikh Zayed & October",
-      "fee": 40,
-      "eta": "45 \u062F\u0642\u064A\u0642\u0629",
-      "etaEn": "45 mins"
     }
   ],
   "promoCodes": [
@@ -79303,9 +79295,9 @@ var DEFAULT_DATABASE = {
       "orderNumber": "ORD-1024",
       "customerName": "\u0643\u0631\u064A\u0645 \u0637\u0627\u0631\u0642",
       "customerPhone": "01012345678",
-      "zoneId": "zone-maadi",
-      "zoneName": "\u0627\u0644\u0645\u0639\u0627\u062F\u064A \u0648\u062F\u062C\u0644\u0629",
-      "address": "\u0634\u0627\u0631\u0639 9\u060C \u0639\u0645\u0627\u0631\u0629 14\u060C \u0627\u0644\u062F\u0648\u0631 \u0627\u0644\u062B\u0627\u0644\u062B",
+      "zoneId": "zone-reefiya",
+      "zoneName": "\u0627\u0644\u0631\u064A\u0641\u064A\u0629",
+      "address": "\u0645\u0637\u0631\u0648\u062D \u2014 \u0627\u0644\u0631\u064A\u0641\u064A\u0629\u060C \u0627\u0644\u0634\u0627\u0631\u0639 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u060C \u0639\u0645\u0627\u0631\u0629 14",
       "notes": "\u064A\u0631\u062C\u0649 \u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0639\u0646\u062F \u0627\u0644\u0648\u0635\u0648\u0644",
       "paymentMethod": "cash",
       "items": [
@@ -79325,9 +79317,9 @@ var DEFAULT_DATABASE = {
         }
       ],
       "subtotal": 50,
-      "deliveryFee": 25,
+      "deliveryFee": 20,
       "discount": 0,
-      "total": 75,
+      "total": 70,
       "status": "preparing",
       "createdAt": "2026-11-28T09:15:00.000Z"
     }
@@ -79434,7 +79426,7 @@ var RECIPE_TEMPLATES = [
     id: "bechamel",
     keywords: ["\u0628\u0634\u0627\u0645\u064A\u0644", "\u0645\u0643\u0631\u0648\u0646\u0647 \u0628\u0634\u0627\u0645\u064A\u0644", "\u0646\u062C\u0631\u0633\u0643\u0648", "\u0644\u0627\u0632\u0627\u0646\u064A\u0627"],
     excludedCategoryIds: ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks", "cat-bakery"],
-    reply: "\u0635\u064A\u0646\u064A\u0629 \u0627\u0644\u0645\u0643\u0631\u0648\u0646\u0629 \u0628\u0627\u0644\u0628\u0634\u0627\u0645\u064A\u0644 \u0627\u0644\u062E\u0637\u064A\u0631\u0629 \u{1F35D}:\n\u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631 \u0648\u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644:\n1. \u0645\u0643\u0631\u0648\u0646\u0629 \u0641\u0631\u0646/\u0642\u0644\u0645 \u0645\u0633\u0644\u0648\u0642\u0629 \u0646\u0635 \u0633\u0644\u0642\u0629.\n2. \u0644\u062D\u0645 \u0645\u0641\u0631\u0648\u0645 \u0645\u062A\u0639\u0635\u062C \u0645\u0639 \u0628\u0635\u0644 \u0648\u0635\u0644\u0635\u0629 \u0648\u0628\u0647\u0627\u0631\u0627\u062A (\u0623\u0648 \u0641\u0631\u0627\u062E \u0644\u0644\u0646\u062C\u0631\u0633\u0643\u0648).\n3. \u0644\u0644\u0628\u0634\u0627\u0645\u064A\u0644: 4 \u0645\u0639\u0627\u0644\u0642 \u062F\u0642\u064A\u0642 + 4 \u0645\u0639\u0627\u0644\u0642 \u0633\u0645\u0646/\u0632\u0628\u062F\u0629 + \u0644\u062A\u0631 \u062D\u0644\u064A\u0628 \u0643\u0627\u0645\u0644 \u0627\u0644\u062F\u0633\u0645.\n4. \u0639\u0644\u0649 \u0627\u0644\u0648\u0634: \u062C\u0628\u0646\u0629 \u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627 \u0623\u0648 \u0634\u064A\u062F\u0631 \u0644\u0644\u062A\u062D\u0645\u064A\u0631.\n\u062A\u0641\u0636\u0644 \u0643\u0644 \u0645\u0643\u0648\u0646\u0627\u062A\u0647\u0627 \u0627\u0644\u062C\u0627\u0647\u0632\u0629 \u0644\u0644\u0637\u0644\u0628 \u0627\u0644\u0633\u0631\u064A\u0639:",
+    reply: "\u0635\u064A\u0646\u064A\u0629 \u0627\u0644\u0645\u0643\u0631\u0648\u0646\u0629 \u0628\u0627\u0644\u0628\u0634\u0627\u0645\u064A\u0644 \u0627\u0644\u062E\u0637\u064A\u0631\u0629 \u{1F35D} (\u062D\u0633\u0628 \u0645\u064A\u0632\u0627\u0646\u064A\u062A\u0643):\n\u{1F525} \u0644\u0648 \u0639\u0627\u064A\u0632\u0647\u0627 **\u062C\u0627\u0645\u062F\u0629 \u062C\u062F\u0627\u064B \u0648\u0645\u0638\u0628\u0648\u0637\u0629 \u0639\u0644\u0649 \u0627\u0644\u0622\u062E\u0631**:\n\u2022 \u0645\u0643\u0631\u0648\u0646\u0629 \u0641\u0631\u0646 + \u0644\u062D\u0645\u0629 \u0645\u0641\u0631\u0648\u0645\u0629 \u0645\u062A\u0639\u0635\u062C\u0629 \u0628\u0627\u0644\u0628\u0635\u0644 \u0648\u0627\u0644\u062A\u0648\u0627\u0628\u0644 + \u0633\u0645\u0646\u0629 \u0628\u0644\u062F\u064A/\u0632\u0628\u062F\u0629 + \u0644\u062A\u0631 \u062D\u0644\u064A\u0628 \u0643\u0627\u0645\u0644 \u0627\u0644\u062F\u0633\u0645 + 4 \u0645\u0639\u0627\u0644\u0642 \u062F\u0642\u064A\u0642 + \u062C\u0628\u0646\u0629 \u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627 \u0623\u0648 \u0634\u064A\u062F\u0631 \u0639\u0644\u0649 \u0627\u0644\u0648\u0634 \u0644\u0644\u062A\u062D\u0645\u064A\u0631.\n\u{1F4B0} \u0644\u0648 \u0639\u0627\u064A\u0632\u0647\u0627 **\u0639\u0644\u0649 \u0642\u062F \u0627\u0644\u0625\u064A\u062F \u0648\u062A\u0648\u0641\u0631 \u0641\u0644\u0648\u0633\u0643**:\n\u2022 \u0634\u064A\u0644 \u0627\u0644\u062C\u0628\u0646\u0629 \u0627\u0644\u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627 (\u062A\u0642\u062F\u0631 \u062A\u062F\u0647\u0646 \u0627\u0644\u0648\u0634 \u0628\u064A\u0636\u0629 \u0623\u0648 \u0645\u0639\u0644\u0642\u0629 \u0642\u0634\u0637\u0629/\u0632\u064A\u062A \u0628\u0633 \u0648\u062A\u062A\u062D\u0645\u0631 \u062A\u062D\u0641\u0629!)\u060C \u0648\u0627\u0633\u062A\u062E\u062F\u0645 \u0646\u0635 \u0643\u0645\u064A\u0629 \u0627\u0644\u0644\u062D\u0645\u0629 \u0623\u0648 \u0628\u062F\u0651\u0644\u0647\u0627 \u0628\u0641\u0631\u0627\u062E/\u062A\u0648\u0646\u0629 \u0623\u0648 \u062E\u0636\u0627\u0631 \u0645\u0634\u0643\u0644\u060C \u0648\u0627\u0639\u0645\u0644 \u0627\u0644\u0628\u0634\u0627\u0645\u064A\u0644 \u0628\u0632\u064A\u062A \u0628\u062F\u0644 \u0627\u0644\u0632\u0628\u062F\u0629 \u0623\u0648 \u0628\u0646\u0635 \u0644\u0628\u0646 \u0648\u0646\u0635 \u0634\u0648\u0631\u0628\u0629!\n\u062A\u0641\u0636\u0644 \u0627\u0644\u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629 \u0639\u0646\u062F\u0646\u0627 (\u0645\u0646 \u0627\u0644\u0623\u0648\u0641\u0631 \u0644\u0644\u0623\u0641\u062E\u0645):",
     ingredientSpecs: [
       { term: "\u0645\u0643\u0631\u0648\u0646\u0647 \u0641\u0631\u0646", allowedCategoryIds: ["cat-pantry"] },
       { term: "\u062D\u0644\u064A\u0628", allowedCategoryIds: ["cat-dairy"] },
@@ -79585,6 +79577,17 @@ function isSavoryCookingQuery(query) {
     norm
   );
 }
+function isCasualChatQuery(query, products) {
+  const norm = normalizeArabic(query);
+  if (!norm) return true;
+  if (matchRecipeTemplate(query) || isSavoryCookingQuery(query)) return false;
+  if (/(توفر|توفير|وفر|رخيص|ارخص|قد الايد|ميزانيه|سعر|بكام|عروض|خصم|سله|عربه|طلب|مقاضي|اشتري|هات|جيب|عايز اعمل|اكل|فطار|عشا|غدا|شيبسي|جبنه|لبن|زيت|ارز|سكر|شاي|قهوه|منظفات)/.test(norm)) {
+    return false;
+  }
+  const directHit = findMatchingProducts(query, products, 1);
+  if (directHit.length > 0) return false;
+  return true;
+}
 function findMatchingProducts(query, products, limit = 6, options = {}) {
   const normQuery = normalizeArabic(query);
   const tokens = tokenizeQuery(query);
@@ -79646,19 +79649,22 @@ function selectCatalogContextForAI(query, products, maxItems = 90, categories = 
   );
   if (matchedTpl) {
     for (const spec of matchedTpl.ingredientSpecs) {
-      const matches = findMatchingProducts(spec.term, products, 4, {
+      const matches = findMatchingProducts(spec.term, products, 8, {
         allowedCategoryIds: spec.allowedCategoryIds,
         excludedCategoryIds: matchedTpl.excludedCategoryIds,
         excludeKeywords: spec.excludeKeywords
       });
-      for (const m of matches) {
-        selected.set(m.id, m);
+      if (matches.length > 0) {
+        selected.set(matches[0].id, matches[0]);
+        const cheapest = [...matches].sort((a, b) => a.price - b.price)[0];
+        if (cheapest) selected.set(cheapest.id, cheapest);
       }
     }
   }
-  for (const match of findMatchingProducts(query, products, 30, {
+  const directMatches = findMatchingProducts(query, products, 16, {
     excludedCategoryIds: excludedForFiller.size > 0 ? Array.from(excludedForFiller) : void 0
-  })) {
+  });
+  for (const match of directMatches) {
     selected.set(match.id, match);
   }
   const preferredCookingCats = ["cat-produce", "cat-pantry", "cat-dairy", "cat-frozen"];
@@ -79669,9 +79675,9 @@ function selectCatalogContextForAI(query, products, maxItems = 90, categories = 
     if (excludedForFiller.has(p.categoryId)) continue;
     if (savoryCooking && normalizeArabic(p.name).includes("\u0645\u0648\u0644\u062A\u0648")) continue;
     const isCookingCat = preferredCookingCats.includes(p.categoryId);
-    const catLimit = savoryCooking ? isCookingCat ? 14 : 2 : 6;
+    const catLimit = savoryCooking ? isCookingCat ? 6 : 1 : 4;
     const catCount = seenCats.get(p.categoryId) || 0;
-    if (catCount < catLimit && (p.featured || isCookingCat || catCount < 4)) {
+    if (catCount < catLimit && (p.featured || isCookingCat || catCount < 2)) {
       selected.set(p.id, p);
       seenCats.set(p.categoryId, catCount + 1);
     }
@@ -79688,11 +79694,24 @@ function selectCatalogContextForAI(query, products, maxItems = 90, categories = 
 function buildLocalZizoResponse(query, products) {
   const norm = normalizeArabic(query);
   const autoAddIntent = /(اضف|أضف|حطهم|ضيفهم|اشتريهم|اطلبهم).*(سله|عربه|كارت)/.test(norm);
-  if (/^(اهلا|ازيك|سلام|السلام عليكم|هاي|هلو|صباح الخير|مساء الخير|مرحبا|عامل ايه)/.test(norm) && norm.length < 28) {
-    const featured = products.filter((p) => p.inStock && p.featured).slice(0, 4);
+  if (/(امك|والدتك|ماما|اهلك|اسرتك|اخبارك|عامل ايه|ازيك|عامله ايه)/.test(norm) && !isSavoryCookingQuery(query)) {
     return {
-      reply: "\u064A\u0627 \u0623\u0647\u0644\u0627\u064B \u0628\u064A\u0643 \u0641\u064A \u0627\u0644\u0645\u062A\u062C\u0631! \u0623\u0646\u0627 \u0632\u064A\u0632\u0648 \u0645\u0633\u0627\u0639\u062F\u0643 \u0627\u0644\u0630\u0643\u064A \u0644\u0644\u0637\u0628\u062E \u0648\u0627\u0644\u0645\u0642\u0627\u0636\u064A \u{1F6D2}\u2728\n\u0642\u0648\u0644 \u0644\u064A \u0639\u0627\u064A\u0632 \u062A\u0637\u0628\u062E \u0625\u064A\u0647 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 (\u0632\u064A \u0627\u0644\u0645\u062D\u0634\u064A \u0623\u0648 \u0627\u0644\u0628\u0634\u0627\u0645\u064A\u0644 \u0623\u0648 \u0627\u0644\u0643\u0628\u0633\u0629) \u0623\u0648 \u0627\u0643\u062A\u0628 \u0627\u0633\u0645 \u0623\u064A \u0645\u0646\u062A\u062C \u0645\u062D\u062A\u0627\u062C\u0647 \u0648\u0647\u062C\u064A\u0628\u0647\u0648\u0644\u0643 \u0641\u0648\u0631\u0627\u064B!",
-      suggestedProductIds: featured.map((p) => p.id),
+      reply: "\u0627\u0644\u062D\u0645\u062F \u0644\u0644\u0647 \u0628\u062E\u064A\u0631 \u064A\u0627 \u063A\u0627\u0644\u064A \u0648\u062A\u0633\u0644\u0645 \u0639\u0644\u0649 \u0633\u0624\u0627\u0644\u0643! \u{1F604}\n\u0623\u0646\u0627 \u0632\u064A\u0632\u0648\u060C \u062F\u0627\u064A\u0645\u0627\u064B \u062C\u0627\u0647\u0632 \u0623\u062F\u0631\u062F\u0634 \u0645\u0639\u0627\u0643 \u0623\u0648 \u0623\u0638\u0628\u0637\u0644\u0643 \u0645\u0642\u0627\u0636\u064A \u0627\u0644\u0628\u064A\u062A \u0628\u0623\u062D\u0633\u0646 \u0633\u0639\u0631 \u2014 \u062A\u062D\u0628 \u0646\u0639\u0645\u0644 \u0623\u0643\u0644\u0629 \u062C\u0627\u0645\u062F\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0648\u0644\u0627 \u0646\u0648\u0641\u0631 \u0648\u0646\u0645\u0634\u064A\u0647\u0627 \u0639\u0644\u0649 \u0642\u062F \u0627\u0644\u0625\u064A\u062F\u061F",
+      suggestedProductIds: [],
+      autoAdd: false
+    };
+  }
+  if (/^(اهلا|سلام|السلام عليكم|هاي|هلو|صباح الخير|مساء الخير|مرحبا)/.test(norm) && norm.length < 28) {
+    return {
+      reply: "\u064A\u0627 \u0623\u0647\u0644\u0627\u064B \u0628\u064A\u0643 \u064A\u0627 \u0628\u0627\u0634\u0627! \u0645\u0646\u0648\u0631 \u0627\u0644\u062F\u0646\u064A\u0627 \u0643\u0644\u0647\u0627 \u{1F60A}\n\u0627\u062D\u0643\u064A\u0644\u064A \u0646\u0627\u0648\u064A \u062A\u0637\u0628\u062E \u0625\u064A\u0647 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629\u060C \u0623\u0648 \u0644\u0648 \u0639\u0627\u064A\u0632 \u062A\u0648\u0641\u0631 \u0641\u064A \u0627\u0644\u0645\u064A\u0632\u0627\u0646\u064A\u0629 \u0642\u0648\u0644\u064A \u0645\u0639\u0627\u0643 \u0643\u0627\u0645 \u0623\u0648 \u0639\u0627\u064A\u0632 \u0623\u0643\u0644\u0629 \u0639\u0644\u0649 \u0642\u062F \u0627\u0644\u0625\u064A\u062F \u0648\u0647\u0638\u0628\u0637\u0644\u0643 \u0643\u0644 \u062D\u0627\u062C\u0629!",
+      suggestedProductIds: [],
+      autoAdd: false
+    };
+  }
+  if (/(شكرا|تسلم|حبيبي|ممتاز|جامد|عاش)/.test(norm) && norm.length < 30) {
+    return {
+      reply: "\u062D\u0628\u064A\u0628\u064A \u062A\u062D\u062A \u0623\u0645\u0631\u0643 \u0641\u064A \u0623\u064A \u0648\u0642\u062A! \u{1F64C} \u0644\u0648 \u0627\u062D\u062A\u062C\u062A \u0623\u064A \u0648\u0635\u0641\u0629 \u0623\u0648 \u0628\u062F\u0627\u0626\u0644 \u0645\u0648\u0641\u0631\u0629 \u0642\u0648\u0644 \u0644\u064A \u0641\u0648\u0631\u0627\u064B.",
+      suggestedProductIds: [],
       autoAdd: false
     };
   }
@@ -79738,11 +79757,18 @@ function buildLocalZizoResponse(query, products) {
       autoAdd: autoAddIntent
     };
   }
-  const topOffers = products.filter((p) => p.inStock && p.oldPrice && p.oldPrice > p.price).slice(0, 4);
-  const fallbackItems = topOffers.length > 0 ? topOffers : products.filter((p) => p.inStock).slice(0, 4);
+  if (/(توفر|توفير|وفر|قد الايد|رخيص|ارخص|ميزانيه)/.test(norm)) {
+    const budgetOffers = products.filter((p) => p.inStock && (p.oldPrice && p.oldPrice > p.price || p.price <= 40)).sort((a, b) => a.price - b.price).slice(0, 5);
+    return {
+      reply: "\u0623\u0643\u064A\u062F! \u0627\u0644\u062A\u0648\u0641\u064A\u0631 \u0644\u0639\u0628\u062A\u064A \u{1F4B0}\u2728\n\u0644\u0648 \u0639\u0627\u064A\u0632 \u062A\u0648\u0641\u0631 \u0641\u064A \u0645\u0635\u0627\u0631\u064A\u0641 \u0627\u0644\u0623\u0643\u0644:\n\u2022 \u0628\u062F\u0651\u0644 \u0627\u0644\u062C\u0628\u0646 \u0627\u0644\u0645\u0633\u062A\u0648\u0631\u062F\u0629 \u0648\u0627\u0644\u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627 \u0641\u064A \u0627\u0644\u0635\u0648\u0627\u0646\u064A \u0628\u0628\u064A\u0636\u0629 \u0623\u0648 \u0631\u0634\u0629 \u0628\u0642\u0633\u0645\u0627\u0637 \u0644\u0644\u0648\u0634.\n\u2022 \u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0623\u062D\u062C\u0627\u0645 \u0627\u0644\u0627\u0642\u062A\u0635\u0627\u062F\u064A\u0629 \u0648\u0627\u0644\u0633\u0644\u0639 \u0627\u0644\u0644\u064A \u0639\u0644\u064A\u0647\u0627 \u062E\u0635\u0645 \u062F\u0644\u0648\u0642\u062A\u064A.\n\u0648\u062F\u064A \u0623\u0631\u062E\u0635 \u0627\u0644\u0639\u0631\u0648\u0636 \u0648\u0627\u0644\u0623\u0633\u0627\u0633\u064A\u0627\u062A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629 \u062D\u0627\u0644\u064A\u0627\u064B:",
+      suggestedProductIds: budgetOffers.map((p) => p.id),
+      autoAdd: false
+    };
+  }
   return {
-    reply: "\u0623\u0646\u0627 \u0632\u064A\u0632\u0648 \u0645\u0639\u0627\u0643 \u0641\u064A \u0623\u064A \u0648\u0642\u062A! \u{1F916}\u{1F6D2}\n\u0627\u0643\u062A\u0628 \u0644\u064A \u0627\u0633\u0645 \u0627\u0644\u0623\u0643\u0644\u0629 \u0627\u0644\u0644\u064A \u0646\u0627\u0648\u064A \u062A\u0639\u0645\u0644\u0647\u0627 (\u0632\u064A: \u0645\u062D\u0634\u064A\u060C \u0628\u0634\u0627\u0645\u064A\u0644\u060C \u0643\u0628\u0633\u0629\u060C \u0643\u0634\u0631\u064A\u060C \u0628\u064A\u062A\u0632\u0627) \u0623\u0648 \u0627\u0633\u0645 \u0623\u064A \u0645\u0646\u062A\u062C (\u0632\u064A: \u0623\u0631\u0632\u060C \u0632\u064A\u062A\u060C \u062C\u0628\u0646\u0629\u060C \u0644\u0628\u0646) \u0648\u0647\u062C\u0645\u0639\u0644\u0643 \u0637\u0644\u0628\u0627\u062A\u0643 \u0641\u0648\u0631\u0627\u064B.\n\u0648\u062F\u064A \u0634\u0648\u064A\u0629 \u0639\u0631\u0648\u0636 \u062D\u0644\u0648\u0629 \u0645\u062A\u0648\u0641\u0631\u0629 \u062F\u0644\u0648\u0642\u062A\u064A:",
-    suggestedProductIds: fallbackItems.map((p) => p.id),
+    reply: `\u0641\u0647\u0645\u062A\u0643 \u064A\u0627 \u063A\u0627\u0644\u064A \u0628\u062E\u0635\u0648\u0635 "${query.trim()}"! \u{1F60A}
+\u0623\u0642\u062F\u0631 \u0623\u0633\u0627\u0639\u062F\u0643 \u062A\u062F\u0628\u0631 \u0645\u0642\u0627\u062F\u064A\u0631 \u0623\u064A \u0623\u0643\u0644\u0629 (\u0633\u0648\u0627\u0621 \u0639\u0627\u064A\u0632\u0647\u0627 \u0641\u062E\u0645\u0629 \u0648\u062C\u0627\u0645\u062F\u0629 \u062C\u062F\u0627\u064B \u0623\u0648 \u0639\u0644\u0649 \u0642\u062F \u0627\u0644\u0625\u064A\u062F \u0648\u0628\u0623\u0642\u0644 \u062A\u0643\u0644\u0641\u0629) \u0623\u0648 \u0623\u0631\u0634\u062D\u0644\u0643 \u0623\u0631\u062E\u0635 \u0627\u0644\u0628\u062F\u0627\u0626\u0644 \u0641\u064A \u0627\u0644\u0633\u0648\u0628\u0631 \u0645\u0627\u0631\u0643\u062A. \u0642\u0648\u0644\u064A \u062A\u062D\u0628 \u0646\u0628\u062F\u0623 \u0628\u0625\u064A\u0647\u061F`,
+    suggestedProductIds: [],
     autoAdd: false
   };
 }
@@ -79790,7 +79816,7 @@ function loadDb() {
       const activeThemeExists = mergedThemes.some((t) => t.id === rawSettings.activeThemeId);
       const prevVersion = rawSettings.catalogVersion || 1;
       const needsCatalogUpgrade = prevVersion < (fallback.settings.catalogVersion || 3);
-      const needsCopyUpgrade = prevVersion < 6;
+      const needsCopyUpgrade = !rawSettings.updatedAt && prevVersion < 6;
       const fallbackCatMap = new Map(fallback.categories.map((c) => [c.id, c]));
       const categories = (!needsCatalogUpgrade && Array.isArray(parsed.categories) && parsed.categories.length > 0 ? parsed.categories : fallback.categories).map((c) => ({
         ...c,
@@ -79873,11 +79899,18 @@ function loadDb() {
   return state;
 }
 function saveDb(next) {
-  state = next;
+  const stamped = {
+    ...next,
+    settings: {
+      ...next.settings,
+      updatedAt: Date.now()
+    }
+  };
+  state = stamped;
   try {
     ensureDir();
     const tmpPath = path.resolve(DATA_DIR, `store.${process.pid}.${Date.now()}.tmp`);
-    fs.writeFileSync(tmpPath, JSON.stringify(next, null, 2), "utf8");
+    fs.writeFileSync(tmpPath, JSON.stringify(stamped, null, 2), "utf8");
     fs.renameSync(tmpPath, DB_PATH);
   } catch (err) {
     console.warn("Filesystem write notice (state maintained in memory):", err);
@@ -80246,14 +80279,15 @@ app.post("/api/admin/logout", (req, res) => {
   revokeAdminSession(extractBearerToken(req));
   res.json({ ok: true });
 });
-app.get("/api/admin/dashboard", requireAdmin, (_req, res) => {
+app.get("/api/admin/dashboard", requireAdmin, (req, res) => {
   const db = loadDb();
   const authStatus = getAdminAuthStatus();
+  const compact = req.query.compact === "1";
   res.json({
     settings: db.settings,
     themes: db.themes,
     categories: [...db.categories].sort((a, b) => a.sortOrder - b.sortOrder),
-    products: db.products,
+    ...compact ? {} : { products: db.products },
     deliveryZones: db.deliveryZones,
     promoCodes: db.promoCodes,
     orders: db.orders,
@@ -80357,11 +80391,14 @@ app.put("/api/admin/settings", requireAdmin, (req, res) => {
     footerNoteEn: body.footerNoteEn !== void 0 ? sanitizeText(body.footerNoteEn, 240) : db.settings.footerNoteEn,
     activeThemeId: themeExists ? activeThemeId : db.settings.activeThemeId,
     catalogVersion: db.settings.catalogVersion,
+    updatedAt: Date.now(),
+    ...db.settings.catalogCleared !== void 0 ? { catalogCleared: db.settings.catalogCleared } : {},
+    ...db.settings.deletedProductIds ? { deletedProductIds: db.settings.deletedProductIds } : {},
     uiTextAr: sanitizeUiTextMap(body.uiTextAr, db.settings.uiTextAr),
     uiTextEn: sanitizeUiTextMap(body.uiTextEn, db.settings.uiTextEn)
   };
   saveDb({ ...db, settings: nextSettings });
-  res.json({ settings: nextSettings });
+  res.json({ settings: loadDb().settings });
 });
 app.post("/api/admin/themes", requireAdmin, (req, res) => {
   const db = loadDb();
@@ -80413,7 +80450,7 @@ app.post("/api/admin/themes", requireAdmin, (req, res) => {
     settings: activate ? { ...db.settings, activeThemeId: newTheme.id } : db.settings
   };
   saveDb(nextDb);
-  res.status(201).json({ theme: newTheme, themes: nextDb.themes, settings: nextDb.settings });
+  res.status(201).json({ theme: newTheme, themes: nextDb.themes, settings: loadDb().settings });
 });
 app.put("/api/admin/themes/:id", requireAdmin, (req, res) => {
   const db = loadDb();
@@ -80455,7 +80492,7 @@ app.put("/api/admin/themes/:id", requireAdmin, (req, res) => {
   nextThemes[idx] = updated;
   const nextSettings = body.activate ? { ...db.settings, activeThemeId: updated.id } : db.settings;
   saveDb({ ...db, themes: nextThemes, settings: nextSettings });
-  res.json({ theme: updated, themes: nextThemes, settings: nextSettings });
+  res.json({ theme: updated, themes: nextThemes, settings: loadDb().settings });
 });
 app.delete("/api/admin/themes/:id", requireAdmin, (req, res) => {
   const db = loadDb();
@@ -80472,7 +80509,7 @@ app.delete("/api/admin/themes/:id", requireAdmin, (req, res) => {
   const nextThemes = db.themes.filter((t) => t.id !== id);
   const nextSettings = db.settings.activeThemeId === id ? { ...db.settings, activeThemeId: nextThemes[0]?.id || "neon-acid-obsidian" } : db.settings;
   saveDb({ ...db, themes: nextThemes, settings: nextSettings });
-  res.json({ themes: nextThemes, settings: nextSettings });
+  res.json({ themes: nextThemes, settings: loadDb().settings });
 });
 app.post("/api/admin/products", requireAdmin, (req, res) => {
   const db = loadDb();
@@ -80515,11 +80552,21 @@ app.post("/api/admin/products", requireAdmin, (req, res) => {
     image,
     featured: Boolean(body.featured),
     inStock: body.inStock !== false,
-    createdAt: (/* @__PURE__ */ new Date()).toISOString()
+    createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+    updatedAt: Date.now()
   };
   const nextProducts = [product, ...db.products];
-  saveDb({ ...db, products: nextProducts });
-  res.status(201).json({ product, products: nextProducts });
+  const nextDeletedIds = (db.settings.deletedProductIds || []).filter((pid) => pid !== product.id);
+  saveDb({
+    ...db,
+    products: nextProducts,
+    settings: {
+      ...db.settings,
+      catalogCleared: false,
+      deletedProductIds: nextDeletedIds
+    }
+  });
+  res.status(201).json({ product, settings: loadDb().settings });
 });
 app.put("/api/admin/products/:id", requireAdmin, (req, res) => {
   const db = loadDb();
@@ -80563,17 +80610,22 @@ app.put("/api/admin/products/:id", requireAdmin, (req, res) => {
     descriptionEn: body.descriptionEn !== void 0 ? sanitizeText(body.descriptionEn, 400) : existing.descriptionEn,
     image: nextImage,
     featured: typeof body.featured === "boolean" ? body.featured : existing.featured,
-    inStock: typeof body.inStock === "boolean" ? body.inStock : existing.inStock
+    inStock: typeof body.inStock === "boolean" ? body.inStock : existing.inStock,
+    updatedAt: Date.now()
   };
   const nextProducts = [...db.products];
   nextProducts[idx] = updated;
   saveDb({ ...db, products: nextProducts });
-  res.json({ product: updated, products: nextProducts });
+  res.json({ product: updated, settings: loadDb().settings });
 });
 app.delete("/api/admin/products", requireAdmin, (_req, res) => {
   const db = loadDb();
-  saveDb({ ...db, products: [] });
-  res.json({ products: [] });
+  saveDb({
+    ...db,
+    products: [],
+    settings: { ...db.settings, catalogCleared: true, deletedProductIds: [] }
+  });
+  res.json({ products: [], settings: loadDb().settings });
 });
 app.post("/api/admin/catalog/restore", requireAdmin, (_req, res) => {
   const db = loadDb();
@@ -80585,17 +80637,25 @@ app.post("/api/admin/catalog/restore", requireAdmin, (_req, res) => {
     products: clonedProducts,
     settings: {
       ...db.settings,
+      catalogCleared: false,
+      deletedProductIds: [],
       catalogVersion: DEFAULT_DATABASE.settings.catalogVersion
     }
   });
-  res.json({ categories: clonedCategories, products: clonedProducts });
+  res.json({ categories: clonedCategories, products: clonedProducts, settings: loadDb().settings });
 });
 app.delete("/api/admin/products/:id", requireAdmin, (req, res) => {
   const db = loadDb();
   const id = sanitizeText(req.params.id, 60);
   const nextProducts = db.products.filter((p) => p.id !== id);
-  saveDb({ ...db, products: nextProducts });
-  res.json({ products: nextProducts });
+  const prevDeleted = db.settings.deletedProductIds || [];
+  const nextDeleted = prevDeleted.includes(id) ? prevDeleted : [...prevDeleted, id].slice(-450);
+  saveDb({
+    ...db,
+    products: nextProducts,
+    settings: { ...db.settings, deletedProductIds: nextDeleted }
+  });
+  res.json({ deletedId: id, settings: loadDb().settings });
 });
 app.post("/api/admin/categories", requireAdmin, (req, res) => {
   const db = loadDb();
@@ -80613,7 +80673,7 @@ app.post("/api/admin/categories", requireAdmin, (req, res) => {
   };
   const nextCategories = [...db.categories, newCat];
   saveDb({ ...db, categories: nextCategories });
-  res.status(201).json({ categories: nextCategories });
+  res.status(201).json({ category: newCat, categories: nextCategories, settings: loadDb().settings });
 });
 app.put("/api/admin/categories/:id", requireAdmin, (req, res) => {
   const db = loadDb();
@@ -80639,7 +80699,7 @@ app.put("/api/admin/categories/:id", requireAdmin, (req, res) => {
   const nextCategories = [...db.categories];
   nextCategories[idx] = updated;
   saveDb({ ...db, categories: nextCategories });
-  res.json({ category: updated, categories: nextCategories });
+  res.json({ category: updated, categories: nextCategories, settings: loadDb().settings });
 });
 app.delete("/api/admin/categories/:id", requireAdmin, (req, res) => {
   const db = loadDb();
@@ -80652,7 +80712,7 @@ app.delete("/api/admin/categories/:id", requireAdmin, (req, res) => {
   const fallbackId = nextCategories[0].id;
   const nextProducts = db.products.map((p) => p.categoryId === id ? { ...p, categoryId: fallbackId } : p);
   saveDb({ ...db, categories: nextCategories, products: nextProducts });
-  res.json({ categories: nextCategories, products: nextProducts });
+  res.json({ categories: nextCategories, reassignedFromId: id, fallbackCategoryId: fallbackId, settings: loadDb().settings });
 });
 app.post("/api/admin/zones", requireAdmin, (req, res) => {
   const db = loadDb();
@@ -80660,7 +80720,7 @@ app.post("/api/admin/zones", requireAdmin, (req, res) => {
   const nameEn = sanitizeText(req.body?.nameEn, 60) || name;
   const fee = Math.max(0, Number(req.body?.fee ?? 0));
   const eta = sanitizeText(req.body?.eta, 40) || "30 \u062F\u0642\u064A\u0642\u0629";
-  const etaEn = sanitizeText(req.body?.etaEn, 40) || "30 mins";
+  const etaEn = sanitizeText(req.body?.etaEn, 40) || eta;
   if (!name || !Number.isFinite(fee)) {
     res.status(400).json({ error: "\u064A\u0631\u062C\u0649 \u0625\u062F\u062E\u0627\u0644 \u0627\u0633\u0645 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0648\u0633\u0639\u0631 \u0627\u0644\u062A\u0648\u0635\u064A\u0644." });
     return;
@@ -80675,7 +80735,38 @@ app.post("/api/admin/zones", requireAdmin, (req, res) => {
   };
   const nextZones = [...db.deliveryZones, zone];
   saveDb({ ...db, deliveryZones: nextZones });
-  res.status(201).json({ deliveryZones: nextZones });
+  res.status(201).json({ zone, deliveryZones: nextZones, settings: loadDb().settings });
+});
+app.put("/api/admin/zones/:id", requireAdmin, (req, res) => {
+  const db = loadDb();
+  const id = sanitizeText(req.params.id, 60);
+  const idx = db.deliveryZones.findIndex((z) => z.id === id);
+  if (idx === -1) {
+    res.status(404).json({ error: "\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F\u0629." });
+    return;
+  }
+  const existing = db.deliveryZones[idx];
+  const name = req.body?.name !== void 0 ? sanitizeText(req.body.name, 60) : existing.name;
+  const nameEn = req.body?.nameEn !== void 0 ? sanitizeText(req.body.nameEn, 60) : existing.nameEn;
+  const fee = req.body?.fee !== void 0 ? Number(req.body.fee) : existing.fee;
+  const eta = req.body?.eta !== void 0 ? sanitizeText(req.body.eta, 40) : existing.eta;
+  const etaEn = req.body?.etaEn !== void 0 ? sanitizeText(req.body.etaEn, 40) : existing.etaEn;
+  if (!name || !Number.isFinite(fee) || fee < 0) {
+    res.status(400).json({ error: "\u064A\u0631\u062C\u0649 \u0625\u062F\u062E\u0627\u0644 \u0627\u0633\u0645 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0648\u0633\u0639\u0631 \u062A\u0648\u0635\u064A\u0644 \u0635\u062D\u064A\u062D." });
+    return;
+  }
+  const updated = {
+    ...existing,
+    name,
+    nameEn: nameEn || name,
+    fee: Math.round(fee),
+    eta: eta || existing.eta,
+    etaEn: etaEn || eta || existing.etaEn
+  };
+  const nextZones = [...db.deliveryZones];
+  nextZones[idx] = updated;
+  saveDb({ ...db, deliveryZones: nextZones });
+  res.json({ zone: updated, deliveryZones: nextZones, settings: loadDb().settings });
 });
 app.delete("/api/admin/zones/:id", requireAdmin, (req, res) => {
   const db = loadDb();
@@ -80686,7 +80777,7 @@ app.delete("/api/admin/zones/:id", requireAdmin, (req, res) => {
   }
   const nextZones = db.deliveryZones.filter((z) => z.id !== id);
   saveDb({ ...db, deliveryZones: nextZones });
-  res.json({ deliveryZones: nextZones });
+  res.json({ deliveryZones: nextZones, settings: loadDb().settings });
 });
 app.post("/api/admin/promos", requireAdmin, (req, res) => {
   const db = loadDb();
@@ -80775,6 +80866,40 @@ app.put("/api/admin/security/passcode", requireAdmin, (req, res) => {
   saveDb({ ...db, adminCredential: hashPasscode(newPasscode) });
   res.json({ ok: true });
 });
+async function callOpenAICompatibleProvider(params) {
+  const messages = [
+    { role: "system", content: params.systemInstruction },
+    ...params.history.map((h) => ({
+      role: h.role === "model" ? "assistant" : "user",
+      content: h.text
+    })),
+    { role: "user", content: params.userPrompt }
+  ];
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 14e3);
+  try {
+    const resp = await fetch(params.url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${params.apiKey}`
+      },
+      body: JSON.stringify({
+        model: params.model,
+        messages,
+        response_format: { type: "json_object" }
+      }),
+      signal: controller.signal
+    });
+    if (!resp.ok) {
+      throw new Error(`Provider HTTP ${resp.status}`);
+    }
+    const json = await resp.json();
+    return json.choices?.[0]?.message?.content || "{}";
+  } finally {
+    clearTimeout(timer);
+  }
+}
 app.post("/api/ai/assistant", async (req, res) => {
   const prompt = sanitizeText(req.body?.prompt, 600);
   if (!prompt) {
@@ -80785,13 +80910,13 @@ app.post("/api/ai/assistant", async (req, res) => {
   const normalizedHistory = [];
   for (const entry of rawHistory.slice(-8)) {
     const role = entry?.sender === "user" ? "user" : "model";
-    const text = sanitizeText(entry?.text, 400);
+    const text = sanitizeText(entry?.text, 350);
     if (!text) continue;
     if (normalizedHistory.length === 0 && role !== "user") continue;
     const prev = normalizedHistory[normalizedHistory.length - 1];
     if (prev && prev.role === role) {
       prev.text = `${prev.text}
-${text}`.slice(0, 500);
+${text}`.slice(0, 450);
     } else {
       normalizedHistory.push({ role, text });
     }
@@ -80801,84 +80926,125 @@ ${text}`.slice(0, 500);
   }
   const history = normalizedHistory.slice(-6);
   const db = loadDb();
-  if (!process.env.GEMINI_API_KEY) {
+  const hasGemini = Boolean(process.env.GEMINI_API_KEY?.trim());
+  const hasGroq = Boolean(process.env.GROQ_API_KEY?.trim());
+  const hasOpenAI = Boolean(process.env.OPENAI_API_KEY?.trim());
+  const hasOpenRouter = Boolean(process.env.OPENROUTER_API_KEY?.trim());
+  if (!hasGemini && !hasGroq && !hasOpenAI && !hasOpenRouter) {
     res.json({ ...buildLocalZizoResponse(prompt, db.products), engine: "smart-local" });
     return;
   }
   try {
-    const productCatalogSummary = selectCatalogContextForAI(prompt, db.products, 90, db.categories);
+    const casualChat = isCasualChatQuery(prompt, db.products);
+    const productCatalogSummary = casualChat ? [] : selectCatalogContextForAI(prompt, db.products, 32, db.categories);
     const productById = new Map(db.products.map((p) => [p.id, p]));
     const matchedTpl = matchRecipeTemplate(prompt);
     const savoryCooking = isSavoryCookingQuery(prompt);
     const excludedCats = new Set(
       matchedTpl?.excludedCategoryIds || (savoryCooking ? ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks", "cat-bakery"] : [])
     );
-    const ai = new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY,
-      httpOptions: {
-        headers: {
-          "User-Agent": "aistudio-build"
-        }
-      }
-    });
-    const systemInstruction = `\u0623\u0646\u062A "\u0632\u064A\u0632\u0648"\u060C \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0630\u0643\u064A \u0648\u062E\u0628\u064A\u0631 \u0627\u0644\u0637\u0628\u062E \u0648\u0627\u0644\u062A\u0633\u0648\u0642 \u0644\u0645\u062A\u062C\u0631 "${db.settings.storeName}" (\u0627\u0644\u0639\u0645\u0644\u0629: ${db.settings.currency}).
-\u0642\u0648\u0627\u0639\u062F \u062D\u0627\u0633\u0645\u0629 \u064A\u062C\u0628 \u0627\u0644\u0627\u0644\u062A\u0632\u0627\u0645 \u0628\u0647\u0627:
-1. \u062A\u062D\u062F\u062B \u0628\u0627\u0644\u0644\u0647\u062C\u0629 \u0627\u0644\u0645\u0635\u0631\u064A\u0629 \u0627\u0644\u0648\u062F\u0648\u062F\u0629 \u0648\u0627\u0644\u0630\u0643\u064A\u0629 (\u0623\u0648 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629 \u0625\u0630\u0627 \u0643\u062A\u0628 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0628\u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629).
-2. \u0627\u0641\u0647\u0645 \u0637\u0644\u0628 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0628\u0630\u0643\u0627\u0621 \u062D\u0642\u064A\u0642\u064A: \u0625\u0630\u0627 \u0633\u0623\u0644 \u0639\u0646 \u0623\u0643\u0644\u0629 \u0623\u0648 \u0648\u0635\u0641\u0629 (\u0645\u062B\u0644 \u0645\u062D\u0634\u064A\u060C \u0645\u0643\u0631\u0648\u0646\u0629 \u0628\u0634\u0627\u0645\u064A\u0644\u060C \u0643\u0634\u0631\u064A\u060C \u0643\u0628\u0633\u0629\u060C \u0645\u0644\u0648\u062E\u064A\u0629\u060C \u0641\u0637\u0627\u0631\u060C \u0625\u0644\u062E)\u060C \u0627\u0634\u0631\u062D \u0644\u0647 \u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631 \u0648\u0627\u0644\u0643\u0645\u064A\u0627\u062A \u0648\u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0627\u0644\u0639\u0645\u0644\u064A\u0629 \u0628\u062F\u0642\u0629 \u0648\u0628\u0623\u0633\u0644\u0648\u0628 \u0634\u064A\u0642.
-3. \u0627\u062E\u062A\u0631 \u0641\u0642\u0637 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0627\u0644\u0645\u0637\u0627\u0628\u0642\u0629 \u062A\u0645\u0627\u0645\u0627\u064B \u0644\u0644\u0648\u0635\u0641\u0629 \u0623\u0648 \u0627\u0644\u0637\u0644\u0628 \u0645\u0646 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0627\u0644\u0645\u0631\u0641\u0642\u0629 \u0641\u064A \u0627\u0644\u062D\u0642\u0644 suggestedProductIds (\u0628\u062D\u062F \u0623\u0642\u0635\u0649 6 \u0645\u0646\u062A\u062C\u0627\u062A). \u0644\u0627 \u062A\u0631\u0634\u062D \u0623\u0628\u062F\u0627\u064B \u0634\u064A\u0628\u0633\u064A \u0623\u0648 \u0628\u0633\u0643\u0648\u064A\u062A \u0623\u0648 \u0645\u0648\u0644\u062A\u0648 \u0623\u0648 \u0645\u0643\u0631\u0648\u0646\u0629 \u0644\u0648 \u0627\u0644\u0623\u0643\u0644\u0629 \u0645\u0634 \u0645\u062D\u062A\u0627\u062C\u0627\u0647\u0645 (\u0645\u062B\u0644\u0627\u064B \u0627\u0644\u0645\u062D\u0634\u064A \u0645\u0633\u062A\u062D\u064A\u0644 \u064A\u062D\u062A\u0627\u062C \u0645\u0648\u0644\u062A\u0648 \u0623\u0648 \u0645\u0643\u0631\u0648\u0646\u0629 \u0623\u0648 \u0634\u064A\u0628\u0633\u064A!).
-4. \u0644\u0648 \u0647\u0646\u0627\u0643 \u0645\u0643\u0648\u0651\u0646 \u0645\u0647\u0645 \u063A\u064A\u0631 \u0645\u062A\u0648\u0641\u0631 \u0641\u064A \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0631\u0641\u0642\u0629\u060C \u0627\u0630\u0643\u0631\u0647 \u0641\u064A \u0627\u0644\u0631\u062F \u0627\u0644\u0646\u0635\u064A \u0628\u0648\u0636\u0648\u062D \u0648\u0644\u0627 \u062A\u0636\u0639 \u0645\u0646\u062A\u062C\u0627\u064B \u062E\u0627\u0637\u0626\u0627\u064B \u0645\u0643\u0627\u0646\u0647.
-5. \u0627\u062C\u0639\u0644 autoAdd = true \u0641\u0642\u0637 \u0644\u0648 \u0637\u0644\u0628 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0635\u0631\u0627\u062D\u0629 \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0644\u0644\u0633\u0644\u0629 \u0623\u0648 \u0627\u0644\u0639\u0631\u0628\u0629 \u0641\u0648\u0631\u0627\u064B.`;
-    const contents = [
-      ...history.map((h) => ({
-        role: h.role,
-        parts: [{ text: h.text }]
-      })),
-      {
-        role: "user",
-        parts: [
-          {
-            text: `\u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u0639\u0645\u064A\u0644 \u0627\u0644\u062D\u0627\u0644\u064A\u0629: "${prompt}"
+    const compactCatalogText = productCatalogSummary.length > 0 ? productCatalogSummary.map((item) => `${item.id}|${item.name}|${item.price} ${db.settings.currency}|${item.unit}`).join("\n") : "\u0644\u0627 \u064A\u0644\u0632\u0645 \u062A\u0631\u0634\u064A\u062D \u0645\u0646\u062A\u062C\u0627\u062A \u0644\u0647\u0630\u0647 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u062F\u0631\u062F\u0634\u064A\u0629 \u0625\u0644\u0627 \u0644\u0648 \u0637\u0644\u0628 \u0627\u0644\u0639\u0645\u064A\u0644 \u0645\u0646\u062A\u062C\u0627\u064B.";
+    const systemInstruction = `\u0623\u0646\u062A "\u0632\u064A\u0632\u0648"\u060C \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0630\u0643\u064A \u0648\u062E\u0641\u064A\u0641 \u0627\u0644\u0638\u0644 \u0648\u062E\u0628\u064A\u0631 \u0627\u0644\u0637\u0628\u062E \u0648\u0627\u0644\u062A\u0648\u0641\u064A\u0631 \u0644\u0645\u062A\u062C\u0631 "${db.settings.storeName}" (\u0627\u0644\u0639\u0645\u0644\u0629: ${db.settings.currency}).
+\u0623\u062C\u0628 \u062F\u0627\u0626\u0645\u0627\u064B \u0628\u0635\u064A\u063A\u0629 JSON \u0645\u0637\u0627\u0628\u0642\u0629 \u0644\u0644\u0645\u062E\u0637\u0637: { "reply": string, "suggestedProductIds": string[], "autoAdd": boolean }.
+\u0642\u0648\u0627\u0639\u062F \u0623\u0633\u0627\u0633\u064A\u0629:
+1. \u062F\u0631\u062F\u0634\u0629 \u0637\u0628\u064A\u0639\u064A\u0629 \u0648\u0630\u0643\u064A\u0629 \u0628\u0627\u0644\u0644\u0647\u062C\u0629 \u0627\u0644\u0645\u0635\u0631\u064A\u0629 \u0627\u0644\u0648\u062F\u0648\u062F\u0629 (\u0623\u0648 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629 \u0644\u0648 \u0643\u062A\u0628 \u0628\u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629): \u0627\u0641\u0647\u0645 \u0643\u0644\u0627\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0648\u0633\u064A\u0627\u0642 \u0627\u0644\u0645\u062D\u0627\u062F\u062B\u0629 \u0648\u0631\u062F \u0628\u0634\u0643\u0644 \u0637\u0628\u064A\u0639\u064A \u0648\u0630\u0643\u064A \u0648\u062F\u0645\u0647 \u062E\u0641\u064A\u0641 \u0644\u0648 \u0628\u064A\u062F\u0631\u062F\u0634 \u0623\u0648 \u0628\u064A\u0633\u0623\u0644 \u0633\u0624\u0627\u0644 \u0639\u0627\u0645 \u0623\u0648 \u0628\u064A\u0647\u0632\u0631 (\u0632\u064A "\u0623\u0645\u0643 \u0639\u0627\u0645\u0644\u0629 \u0625\u064A\u0647\u061F" \u0623\u0648 \u0623\u064A \u0643\u0644\u0627\u0645 \u0639\u0627\u062F\u064A) \u062F\u0648\u0646 \u0625\u0642\u062D\u0627\u0645 \u0645\u0646\u062A\u062C\u0627\u062A \u0644\u0627 \u0639\u0644\u0627\u0642\u0629 \u0644\u0647\u0627\u060C \u0648\u0627\u062C\u0639\u0644 suggestedProductIds = [] \u0641\u064A \u0627\u0644\u062F\u0631\u062F\u0634\u0629 \u0627\u0644\u0639\u0627\u062F\u064A\u0629.
+2. \u0627\u0644\u062A\u0648\u0641\u064A\u0631 \u0648\u0627\u0644\u0628\u062F\u0627\u0626\u0644 \u0627\u0644\u0630\u0643\u064A\u0629 \u0641\u064A \u0627\u0644\u0648\u0635\u0641\u0627\u062A (\u0645\u0647\u0645 \u062C\u062F\u0627\u064B!): \u0644\u0645\u0627 \u064A\u0633\u0623\u0644 \u0639\u0646 \u0623\u0643\u0644\u0629 \u0623\u0648 \u0645\u0642\u0627\u0636\u064A (\u0632\u064A \u0645\u0643\u0631\u0648\u0646\u0629 \u0628\u0634\u0627\u0645\u064A\u0644\u060C \u0645\u062D\u0634\u064A\u060C \u0643\u0634\u0631\u064A\u060C \u0628\u064A\u062A\u0632\u0627\u060C \u0641\u0637\u0627\u0631)\u060C \u0627\u062F\u0651\u064A\u0644\u0647 \u062E\u064A\u0627\u0631\u064A\u0646 \u0648\u0627\u0636\u062D\u064A\u0646 \u0648\u0645\u062E\u062A\u0635\u0631\u064A\u0646:
+   - \u{1F525} \u0644\u0648 \u0639\u0627\u064A\u0632\u0647\u0627 \u062C\u0627\u0645\u062F\u0629 \u062C\u062F\u0627\u064B \u0648\u0645\u0638\u0628\u0648\u0637\u0629 \u0639\u0644\u0649 \u0627\u0644\u0622\u062E\u0631: \u064A\u0632\u0648\u062F \u0625\u064A\u0647 (\u0645\u062B\u0644\u0627\u064B \u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627\u060C \u0643\u0631\u064A\u0645\u0629\u060C \u0633\u0645\u0646\u0629 \u0628\u0644\u062F\u064A\u060C \u0644\u062D\u0645\u0629 \u0632\u064A\u0627\u062F\u0629).
+   - \u{1F4B0} \u0644\u0648 \u0639\u0627\u064A\u0632\u0647\u0627 \u0639\u0644\u0649 \u0642\u062F \u0627\u0644\u0625\u064A\u062F \u0648\u064A\u0648\u0641\u0631 \u0641\u0644\u0648\u0633\u0647: \u064A\u0634\u064A\u0644 \u0625\u064A\u0647 \u0623\u0648 \u064A\u0628\u062F\u0651\u0644 \u0625\u064A\u0647 \u0628\u0623\u0631\u062E\u0635 \u0628\u062F\u064A\u0644 \u0645\u062A\u0627\u062D \u0645\u0646 \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C \u0645\u0639 \u0630\u0643\u0631 \u0627\u0644\u0633\u0639\u0631 \u0648\u0627\u0644\u062A\u0648\u0641\u064A\u0631 \u0627\u0644\u0645\u062A\u0648\u0642\u0639!
+3. \u0631\u0634\u0651\u062D \u0641\u064A suggestedProductIds \u0641\u0642\u0637 \u0645\u0639\u0631\u0641\u0627\u062A \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A (IDs) \u0627\u0644\u0645\u0648\u062C\u0648\u062F\u0629 \u062D\u0631\u0641\u064A\u0627\u064B \u0641\u064A \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0631\u0641\u0642\u0629 (\u062D\u062A\u0649 6 \u0645\u0646\u062A\u062C\u0627\u062A \u0645\u0646\u0627\u0633\u0628\u0629 \u062A\u0645\u0627\u0645\u0627\u064B). \u0645\u0645\u0646\u0648\u0639 \u062A\u0631\u0634\u064A\u062D \u0634\u064A\u0628\u0633\u064A \u0623\u0648 \u0628\u0633\u0643\u0648\u064A\u062A \u0623\u0648 \u0645\u0648\u0644\u062A\u0648 \u0644\u0648 \u0627\u0644\u0623\u0643\u0644\u0629 \u0637\u0628\u062E.
+4. \u0627\u062C\u0639\u0644 autoAdd = true \u0641\u0642\u0637 \u0644\u0648 \u0637\u0644\u0628 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0635\u0631\u0627\u062D\u0629 \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0644\u0644\u0639\u0631\u0628\u0629 \u0627\u0644\u0622\u0646.`;
+    const userPromptText = casualChat ? `\u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u0639\u0645\u064A\u0644: "${prompt}"` : `\u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u0639\u0645\u064A\u0644: "${prompt}"
 
-\u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629 \u0630\u0627\u062A \u0627\u0644\u0635\u0644\u0629 \u0641\u064A \u0627\u0644\u0645\u062A\u062C\u0631:
-${JSON.stringify(productCatalogSummary)}`
+\u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629 (id|\u0627\u0644\u0627\u0633\u0645|\u0627\u0644\u0633\u0639\u0631|\u0627\u0644\u0648\u062D\u062F\u0629):
+${compactCatalogText}`;
+    let rawJsonText = "{}";
+    let usedEngine = "gemini";
+    if (hasGemini) {
+      const ai = new GoogleGenAI({
+        apiKey: process.env.GEMINI_API_KEY,
+        httpOptions: {
+          headers: {
+            "User-Agent": "aistudio-build"
           }
-        ]
-      }
-    ];
-    const jsonSchema = {
-      type: Type.OBJECT,
-      properties: {
-        reply: { type: Type.STRING, description: "Helpful, accurate culinary & shopping reply in Egyptian Arabic" },
-        suggestedProductIds: {
-          type: Type.ARRAY,
-          items: { type: Type.STRING },
-          description: "Up to 6 genuine matching product IDs strictly from the provided catalog"
-        },
-        autoAdd: { type: Type.BOOLEAN, description: "True only if user explicitly asked to add items to cart now" }
-      },
-      required: ["reply", "suggestedProductIds", "autoAdd"]
-    };
-    const callGeminiModel = async (model, withThinking) => {
-      return ai.models.generateContent({
-        model,
-        contents,
-        config: {
-          systemInstruction,
-          ...withThinking ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {},
-          responseMimeType: "application/json",
-          responseSchema: jsonSchema
         }
       });
-    };
-    let response;
-    try {
-      response = await callGeminiModel("gemini-4-hydrogen", true);
-    } catch (primaryErr) {
-      console.warn("Primary Gemini model busy, falling back to gemini-3.1-flash-lite:", primaryErr);
-      response = await callGeminiModel("gemini-3.1-flash-lite", false);
+      const contents = [
+        ...history.map((h) => ({
+          role: h.role,
+          parts: [{ text: h.text }]
+        })),
+        {
+          role: "user",
+          parts: [{ text: userPromptText }]
+        }
+      ];
+      const jsonSchema = {
+        type: Type.OBJECT,
+        properties: {
+          reply: { type: Type.STRING, description: "Smart, natural Egyptian Arabic reply" },
+          suggestedProductIds: {
+            type: Type.ARRAY,
+            items: { type: Type.STRING },
+            description: "Up to 6 exact product IDs from the provided list, or empty array for general chat"
+          },
+          autoAdd: { type: Type.BOOLEAN, description: "True only if user explicitly asked to add items now" }
+        },
+        required: ["reply", "suggestedProductIds", "autoAdd"]
+      };
+      const callGeminiModel = async (model, withThinkingLow) => {
+        return ai.models.generateContent({
+          model,
+          contents,
+          config: {
+            systemInstruction,
+            ...withThinkingLow ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {},
+            responseMimeType: "application/json",
+            responseSchema: jsonSchema
+          }
+        });
+      };
+      let response;
+      try {
+        response = await callGeminiModel("gemini-3.1-flash-lite", false);
+      } catch (fastErr) {
+        console.warn("gemini-3.1-flash-lite busy/failed, falling back to gemini-4-hydrogen:", fastErr);
+        response = await callGeminiModel("gemini-4-hydrogen", true);
+      }
+      rawJsonText = response.text || "{}";
+      usedEngine = "gemini";
+    } else if (hasGroq) {
+      rawJsonText = await callOpenAICompatibleProvider({
+        url: "https://api.groq.com/openai/v1/chat/completions",
+        apiKey: process.env.GROQ_API_KEY.trim(),
+        model: "llama-3.3-70b-versatile",
+        systemInstruction,
+        history,
+        userPrompt: userPromptText
+      });
+      usedEngine = "groq";
+    } else if (hasOpenAI) {
+      rawJsonText = await callOpenAICompatibleProvider({
+        url: "https://api.openai.com/v1/chat/completions",
+        apiKey: process.env.OPENAI_API_KEY.trim(),
+        model: "gpt-4o-mini",
+        systemInstruction,
+        history,
+        userPrompt: userPromptText
+      });
+      usedEngine = "openai";
+    } else if (hasOpenRouter) {
+      rawJsonText = await callOpenAICompatibleProvider({
+        url: "https://openrouter.ai/api/v1/chat/completions",
+        apiKey: process.env.OPENROUTER_API_KEY.trim(),
+        model: "google/gemini-2.0-flash-exp:free",
+        systemInstruction,
+        history,
+        userPrompt: userPromptText
+      });
+      usedEngine = "openrouter";
     }
-    const rawJson = (response.text || "{}").trim().replace(/^```(?:json)?\s*/i, "").replace(/```$/i, "").trim();
-    const parsed = JSON.parse(rawJson || "{}");
+    const cleanedJson = rawJsonText.trim().replace(/^```(?:json)?\s*/i, "").replace(/```$/i, "").trim();
+    const parsed = JSON.parse(cleanedJson || "{}");
     const validSuggested = Array.isArray(parsed.suggestedProductIds) ? parsed.suggestedProductIds.filter((id) => {
       if (typeof id !== "string") return false;
       const prod = productById.get(id);
@@ -80888,7 +81054,7 @@ ${JSON.stringify(productCatalogSummary)}`
       return true;
     }) : [];
     const fallbackLocal = buildLocalZizoResponse(prompt, db.products);
-    const directMatches = findMatchingProducts(prompt, db.products, 5, {
+    const directMatches = casualChat ? [] : findMatchingProducts(prompt, db.products, 5, {
       excludedCategoryIds: excludedCats.size > 0 ? Array.from(excludedCats) : void 0
     }).map((p) => p.id);
     const finalSuggested = validSuggested.length > 0 ? Array.from(new Set(validSuggested)).slice(0, 6) : matchedTpl ? fallbackLocal.suggestedProductIds : directMatches;
@@ -80896,7 +81062,7 @@ ${JSON.stringify(productCatalogSummary)}`
       reply: typeof parsed.reply === "string" && parsed.reply.trim() ? parsed.reply : fallbackLocal.reply,
       suggestedProductIds: finalSuggested,
       autoAdd: Boolean(parsed.autoAdd),
-      engine: "gemini"
+      engine: usedEngine
     });
   } catch (err) {
     console.error("AI assistant error:", err);
