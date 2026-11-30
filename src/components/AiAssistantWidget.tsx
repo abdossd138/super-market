@@ -193,7 +193,7 @@ export function AiAssistantWidget({
       <motion.div
         animate={{ y: floatOffset }}
         transition={{ type: 'spring', stiffness: 250, damping: 18 }}
-        className="fixed bottom-6 left-6 z-50 flex items-center gap-3"
+        className="fixed bottom-[74px] left-3 sm:bottom-6 sm:left-6 z-50 flex items-center gap-2.5"
       >
         <AnimatePresence>
           {!isOpen && (
@@ -217,7 +217,7 @@ export function AiAssistantWidget({
               initial={{ opacity: 0, y: 10, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.9 }}
-              className="absolute bottom-16 left-0 bg-emerald-600 text-white text-xs px-3.5 py-2 rounded-2xl shadow-xl border border-emerald-400 whitespace-nowrap font-bold"
+              className="absolute bottom-12 sm:bottom-16 left-0 bg-emerald-600 text-white text-[11px] sm:text-xs px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl shadow-xl border border-emerald-400 whitespace-nowrap font-bold pointer-events-none"
             >
               {recentCartAlert}
             </motion.div>
@@ -225,24 +225,24 @@ export function AiAssistantWidget({
         </AnimatePresence>
 
         <motion.button
-          whileHover={{ scale: 1.15, rotate: 6 }}
+          whileHover={{ scale: 1.12, rotate: 6 }}
           whileTap={{ scale: 0.92 }}
           onClick={() => setIsOpen(!isOpen)}
-          className="relative w-16 h-16 rounded-full bg-gradient-to-tr from-emerald-600 via-teal-500 to-emerald-400 text-white shadow-2xl flex items-center justify-center border-2 border-white/40 focus:outline-none group cursor-pointer"
+          className="relative w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-emerald-600 via-teal-500 to-emerald-400 text-white shadow-xl flex items-center justify-center border sm:border-2 border-white/50 focus:outline-none group cursor-pointer"
           aria-label="مساعد زيزو الذكي"
         >
-          <div className="absolute inset-0 rounded-full bg-emerald-400 opacity-35 animate-ping" />
+          <div className="absolute inset-0 rounded-full bg-emerald-400 opacity-25 animate-ping hidden sm:block" />
 
           {/* Zizo Smiling Face Logo */}
-          <div className="relative z-10 flex flex-col items-center justify-center w-10 h-10 bg-slate-950 rounded-full border border-emerald-400 shadow-inner">
-            <div className="flex gap-2 mb-1">
-              <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full" />
-              <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full" />
+          <div className="relative z-10 flex flex-col items-center justify-center w-6 h-6 sm:w-8 sm:h-8 bg-slate-950 rounded-full border border-emerald-400/80 shadow-inner">
+            <div className="flex gap-1 sm:gap-1.5 mb-0.5">
+              <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-emerald-400 rounded-full" />
+              <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-emerald-400 rounded-full" />
             </div>
-            <div className="w-3 h-1 bg-emerald-400 rounded-full" />
+            <div className="w-2 h-0.5 sm:w-2.5 sm:h-1 bg-emerald-400 rounded-full" />
           </div>
 
-          <span className="absolute bottom-0 right-0 w-4 h-4 bg-emerald-300 border-2 border-slate-900 rounded-full animate-pulse" />
+          <span className="absolute bottom-0 right-0 w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 bg-emerald-300 border border-slate-900 rounded-full animate-pulse" />
         </motion.button>
       </motion.div>
 
@@ -253,7 +253,7 @@ export function AiAssistantWidget({
             initial={{ opacity: 0, y: 30, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 30, scale: 0.95 }}
-            className="fixed bottom-24 left-4 right-4 sm:left-6 sm:right-auto sm:w-[420px] max-h-[640px] h-[82vh] bg-slate-900/98 dark:bg-slate-950/98 text-slate-100 rounded-3xl shadow-2xl border border-emerald-500/40 backdrop-blur-xl z-50 flex flex-col overflow-hidden"
+            className="fixed bottom-[74px] left-3 right-3 sm:bottom-24 sm:left-6 sm:right-auto sm:w-[420px] max-h-[640px] h-[78vh] sm:h-[82vh] bg-slate-900/98 dark:bg-slate-950/98 text-slate-100 rounded-3xl shadow-2xl border border-emerald-500/40 backdrop-blur-xl z-50 flex flex-col overflow-hidden"
           >
             {/* Header */}
             <div className="p-4 bg-gradient-to-r from-emerald-900/85 to-slate-900 border-b border-emerald-500/20 flex items-center justify-between">
@@ -286,16 +286,16 @@ export function AiAssistantWidget({
             {/* Quick Suggestions Chips */}
             <div className="px-4 py-2.5 bg-slate-950/70 border-b border-slate-800 flex gap-2 overflow-x-auto no-scrollbar text-xs">
               <button
+                onClick={() => handleQuickPrompt('عايز أعمل مكرونة بشاميل جامدة أو على قد الإيد')}
+                className="whitespace-nowrap px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+              >
+                💰 بشاميل موفر vs جامد
+              </button>
+              <button
                 onClick={() => handleQuickPrompt('عاوز أعمل محشي مشكل')}
                 className="whitespace-nowrap px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20 transition-colors cursor-pointer"
               >
                 🫓 محشي مشكل
-              </button>
-              <button
-                onClick={() => handleQuickPrompt('عاوز أعمل مكرونة بشاميل')}
-                className="whitespace-nowrap px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20 transition-colors cursor-pointer"
-              >
-                🍝 مكرونة بشاميل
               </button>
               <button
                 onClick={() => handleQuickPrompt('مقاضي الفطار السريع')}
@@ -387,7 +387,7 @@ export function AiAssistantWidget({
               {loading && (
                 <div className="flex items-center gap-2 text-emerald-400 text-xs p-3 bg-slate-800/60 rounded-2xl w-fit animate-pulse">
                   <Sparkles className="w-4 h-4 animate-spin" />
-                  <span>زيزو يجهز الوصفة بدقة...</span>
+                  <span>زيزو بيفكر بسرعة...</span>
                 </div>
               )}
               <div ref={messagesEndRef} />

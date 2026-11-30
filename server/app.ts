@@ -8,6 +8,7 @@ import { DEFAULT_DATABASE } from './defaultData.ts';
 import {
   buildLocalZizoResponse,
   findMatchingProducts,
+  isCasualChatQuery,
   isSavoryCookingQuery,
   matchRecipeTemplate,
   normalizeArabic,
@@ -968,6 +969,50 @@ app.put('/api/admin/security/passcode', requireAdmin, (req, res) => {
 });
 
 // --- AI Assistant Endpoint ---
+async function callOpenAICompatibleProvider(params: {
+  url: string;
+  apiKey: string;
+  model: string;
+  systemInstruction: string;
+  history: Array<{ role: 'user' | 'model'; text: string }>;
+  userPrompt: string;
+}): Promise<string> {
+  const messages = [
+    { role: 'system', content: params.systemInstruction },
+    ...params.history.map((h) => ({
+      role: h.role === 'model' ? 'assistant' : 'user',
+      content: h.text,
+    })),
+    { role: 'user', content: params.userPrompt },
+  ];
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 14000);
+  try {
+    const resp = await fetch(params.url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${params.apiKey}`,
+      },
+      body: JSON.stringify({
+        model: params.model,
+        messages,
+        response_format: { type: 'json_object' },
+      }),
+      signal: controller.signal,
+    });
+    if (!resp.ok) {
+      throw new Error(`Provider HTTP ${resp.status}`);
+    }
+    const json = (await resp.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    return json.choices?.[0]?.message?.content || '{}';
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 app.post('/api/ai/assistant', async (req, res) => {
   const prompt = sanitizeText(req.body?.prompt, 600);
   if (!prompt) {
@@ -979,32 +1024,37 @@ app.post('/api/ai/assistant', async (req, res) => {
   const normalizedHistory: Array<{ role: 'user' | 'model'; text: string }> = [];
   for (const entry of rawHistory.slice(-8)) {
     const role: 'user' | 'model' = entry?.sender === 'user' ? 'user' : 'model';
-    const text = sanitizeText(entry?.text, 400);
+    const text = sanitizeText(entry?.text, 350);
     if (!text) continue;
-    // Gemini requires contents to start with 'user' and strictly alternate user/model
     if (normalizedHistory.length === 0 && role !== 'user') continue;
     const prev = normalizedHistory[normalizedHistory.length - 1];
     if (prev && prev.role === role) {
-      prev.text = `${prev.text}\n${text}`.slice(0, 500);
+      prev.text = `${prev.text}\n${text}`.slice(0, 450);
     } else {
       normalizedHistory.push({ role, text });
     }
   }
-  // Ensure history ends on 'model' before appending the current 'user' prompt
   while (normalizedHistory.length > 0 && normalizedHistory[normalizedHistory.length - 1].role === 'user') {
     normalizedHistory.pop();
   }
   const history = normalizedHistory.slice(-6);
 
   const db = loadDb();
+  const hasGemini = Boolean(process.env.GEMINI_API_KEY?.trim());
+  const hasGroq = Boolean(process.env.GROQ_API_KEY?.trim());
+  const hasOpenAI = Boolean(process.env.OPENAI_API_KEY?.trim());
+  const hasOpenRouter = Boolean(process.env.OPENROUTER_API_KEY?.trim());
 
-  if (!process.env.GEMINI_API_KEY) {
+  if (!hasGemini && !hasGroq && !hasOpenAI && !hasOpenRouter) {
     res.json({ ...buildLocalZizoResponse(prompt, db.products), engine: 'smart-local' });
     return;
   }
 
   try {
-    const productCatalogSummary = selectCatalogContextForAI(prompt, db.products, 90, db.categories);
+    const casualChat = isCasualChatQuery(prompt, db.products);
+    const productCatalogSummary = casualChat
+      ? []
+      : selectCatalogContextForAI(prompt, db.products, 32, db.categories);
     const productById = new Map(db.products.map((p) => [p.id, p]));
     const matchedTpl = matchRecipeTemplate(prompt);
     const savoryCooking = isSavoryCookingQuery(prompt);
@@ -1013,82 +1063,128 @@ app.post('/api/ai/assistant', async (req, res) => {
         (savoryCooking ? ['cat-chips', 'cat-biscuits', 'cat-care', 'cat-drinks', 'cat-bakery'] : [])
     );
 
-    const ai = new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        },
-      },
-    });
+    const compactCatalogText =
+      productCatalogSummary.length > 0
+        ? productCatalogSummary
+            .map((item) => `${item.id}|${item.name}|${item.price} ${db.settings.currency}|${item.unit}`)
+            .join('\n')
+        : 'لا يلزم ترشيح منتجات لهذه الرسالة الدردشية إلا لو طلب العميل منتجاً.';
 
     const systemInstruction =
-      `أنت "زيزو"، المساعد الذكي وخبير الطبخ والتسوق لمتجر "${db.settings.storeName}" (العملة: ${db.settings.currency}).\n` +
-      `قواعد حاسمة يجب الالتزام بها:\n` +
-      `1. تحدث باللهجة المصرية الودودة والذكية (أو الإنجليزية إذا كتب المستخدم بالإنجليزية).\n` +
-      `2. افهم طلب المستخدم بذكاء حقيقي: إذا سأل عن أكلة أو وصفة (مثل محشي، مكرونة بشاميل، كشري، كبسة، ملوخية، فطار، إلخ)، اشرح له المقادير والكميات والخطوات العملية بدقة وبأسلوب شيق.\n` +
-      `3. اختر فقط المنتجات المطابقة تماماً للوصفة أو الطلب من قائمة المنتجات المرفقة في الحقل suggestedProductIds (بحد أقصى 6 منتجات). لا ترشح أبداً شيبسي أو بسكويت أو مولتو أو مكرونة لو الأكلة مش محتاجاهم (مثلاً المحشي مستحيل يحتاج مولتو أو مكرونة أو شيبسي!).\n` +
-      `4. لو هناك مكوّن مهم غير متوفر في القائمة المرفقة، اذكره في الرد النصي بوضوح ولا تضع منتجاً خاطئاً مكانه.\n` +
-      `5. اجعل autoAdd = true فقط لو طلب المستخدم صراحة إضافة المنتجات للسلة أو العربة فوراً.`;
+      `أنت "زيزو"، المساعد الذكي وخفيف الظل وخبير الطبخ والتوفير لمتجر "${db.settings.storeName}" (العملة: ${db.settings.currency}).\n` +
+      `أجب دائماً بصيغة JSON مطابقة للمخطط: { "reply": string, "suggestedProductIds": string[], "autoAdd": boolean }.\n` +
+      `قواعد أساسية:\n` +
+      `1. دردشة طبيعية وذكية باللهجة المصرية الودودة (أو الإنجليزية لو كتب بالإنجليزية): افهم كلام المستخدم وسياق المحادثة ورد بشكل طبيعي وذكي ودمه خفيف لو بيدردش أو بيسأل سؤال عام أو بيهزر (زي "أمك عاملة إيه؟" أو أي كلام عادي) دون إقحام منتجات لا علاقة لها، واجعل suggestedProductIds = [] في الدردشة العادية.\n` +
+      `2. التوفير والبدائل الذكية في الوصفات (مهم جداً!): لما يسأل عن أكلة أو مقاضي (زي مكرونة بشاميل، محشي، كشري، بيتزا، فطار)، ادّيله خيارين واضحين ومختصرين:\n` +
+      `   - 🔥 لو عايزها جامدة جداً ومظبوطة على الآخر: يزود إيه (مثلاً موتزاريلا، كريمة، سمنة بلدي، لحمة زيادة).\n` +
+      `   - 💰 لو عايزها على قد الإيد ويوفر فلوسه: يشيل إيه أو يبدّل إيه بأرخص بديل متاح من الكتالوج مع ذكر السعر والتوفير المتوقع!\n` +
+      `3. رشّح في suggestedProductIds فقط معرفات المنتجات (IDs) الموجودة حرفياً في القائمة المرفقة (حتى 6 منتجات مناسبة تماماً). ممنوع ترشيح شيبسي أو بسكويت أو مولتو لو الأكلة طبخ.\n` +
+      `4. اجعل autoAdd = true فقط لو طلب المستخدم صراحة إضافة المنتجات للعربة الآن.`;
 
-    const contents = [
-      ...history.map((h: { role: string; text: string }) => ({
-        role: h.role as 'user' | 'model',
-        parts: [{ text: h.text }],
-      })),
-      {
-        role: 'user' as const,
-        parts: [
-          {
-            text:
-              `رسالة العميل الحالية: "${prompt}"\n\n` +
-              `المنتجات المتوفرة ذات الصلة في المتجر:\n${JSON.stringify(productCatalogSummary)}`,
+    const userPromptText = casualChat
+      ? `رسالة العميل: "${prompt}"`
+      : `رسالة العميل: "${prompt}"\n\nالمنتجات المتوفرة (id|الاسم|السعر|الوحدة):\n${compactCatalogText}`;
+
+    let rawJsonText = '{}';
+    let usedEngine = 'gemini';
+
+    if (hasGemini) {
+      const ai = new GoogleGenAI({
+        apiKey: process.env.GEMINI_API_KEY,
+        httpOptions: {
+          headers: {
+            'User-Agent': 'aistudio-build',
           },
-        ],
-      },
-    ];
-
-    const jsonSchema = {
-      type: Type.OBJECT,
-      properties: {
-        reply: { type: Type.STRING, description: 'Helpful, accurate culinary & shopping reply in Egyptian Arabic' },
-        suggestedProductIds: {
-          type: Type.ARRAY,
-          items: { type: Type.STRING },
-          description: 'Up to 6 genuine matching product IDs strictly from the provided catalog',
-        },
-        autoAdd: { type: Type.BOOLEAN, description: 'True only if user explicitly asked to add items to cart now' },
-      },
-      required: ['reply', 'suggestedProductIds', 'autoAdd'],
-    };
-
-    const callGeminiModel = async (model: string, withThinking: boolean) => {
-      return ai.models.generateContent({
-        model,
-        contents,
-        config: {
-          systemInstruction,
-          ...(withThinking ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {}),
-          responseMimeType: 'application/json',
-          responseSchema: jsonSchema,
         },
       });
-    };
 
-    let response;
-    try {
-      response = await callGeminiModel('gemini-4-hydrogen', true);
-    } catch (primaryErr) {
-      console.warn('Primary Gemini model busy, falling back to gemini-3.1-flash-lite:', primaryErr);
-      response = await callGeminiModel('gemini-3.1-flash-lite', false);
+      const contents = [
+        ...history.map((h) => ({
+          role: h.role as 'user' | 'model',
+          parts: [{ text: h.text }],
+        })),
+        {
+          role: 'user' as const,
+          parts: [{ text: userPromptText }],
+        },
+      ];
+
+      const jsonSchema = {
+        type: Type.OBJECT,
+        properties: {
+          reply: { type: Type.STRING, description: 'Smart, natural Egyptian Arabic reply' },
+          suggestedProductIds: {
+            type: Type.ARRAY,
+            items: { type: Type.STRING },
+            description: 'Up to 6 exact product IDs from the provided list, or empty array for general chat',
+          },
+          autoAdd: { type: Type.BOOLEAN, description: 'True only if user explicitly asked to add items now' },
+        },
+        required: ['reply', 'suggestedProductIds', 'autoAdd'],
+      };
+
+      const callGeminiModel = async (model: string, withThinkingLow: boolean) => {
+        return ai.models.generateContent({
+          model,
+          contents,
+          config: {
+            systemInstruction,
+            ...(withThinkingLow ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {}),
+            responseMimeType: 'application/json',
+            responseSchema: jsonSchema,
+          },
+        });
+      };
+
+      let response;
+      try {
+        // Use ultra-fast flash-lite first so replies arrive in ~1s instead of 10-15s
+        response = await callGeminiModel('gemini-3.1-flash-lite', false);
+      } catch (fastErr) {
+        console.warn('gemini-3.1-flash-lite busy/failed, falling back to gemini-4-hydrogen:', fastErr);
+        response = await callGeminiModel('gemini-4-hydrogen', true);
+      }
+      rawJsonText = response.text || '{}';
+      usedEngine = 'gemini';
+    } else if (hasGroq) {
+      rawJsonText = await callOpenAICompatibleProvider({
+        url: 'https://api.groq.com/openai/v1/chat/completions',
+        apiKey: process.env.GROQ_API_KEY!.trim(),
+        model: 'llama-3.3-70b-versatile',
+        systemInstruction,
+        history,
+        userPrompt: userPromptText,
+      });
+      usedEngine = 'groq';
+    } else if (hasOpenAI) {
+      rawJsonText = await callOpenAICompatibleProvider({
+        url: 'https://api.openai.com/v1/chat/completions',
+        apiKey: process.env.OPENAI_API_KEY!.trim(),
+        model: 'gpt-4o-mini',
+        systemInstruction,
+        history,
+        userPrompt: userPromptText,
+      });
+      usedEngine = 'openai';
+    } else if (hasOpenRouter) {
+      rawJsonText = await callOpenAICompatibleProvider({
+        url: 'https://openrouter.ai/api/v1/chat/completions',
+        apiKey: process.env.OPENROUTER_API_KEY!.trim(),
+        model: 'google/gemini-2.0-flash-exp:free',
+        systemInstruction,
+        history,
+        userPrompt: userPromptText,
+      });
+      usedEngine = 'openrouter';
     }
 
-    const rawJson = (response.text || '{}')
+    const cleanedJson = rawJsonText
       .trim()
       .replace(/^```(?:json)?\s*/i, '')
       .replace(/```$/i, '')
       .trim();
-    const parsed = JSON.parse(rawJson || '{}');
+    const parsed = JSON.parse(cleanedJson || '{}');
+
     const validSuggested = Array.isArray(parsed.suggestedProductIds)
       ? parsed.suggestedProductIds.filter((id: unknown): id is string => {
           if (typeof id !== 'string') return false;
@@ -1101,9 +1197,11 @@ app.post('/api/ai/assistant', async (req, res) => {
       : [];
 
     const fallbackLocal = buildLocalZizoResponse(prompt, db.products);
-    const directMatches = findMatchingProducts(prompt, db.products, 5, {
-      excludedCategoryIds: excludedCats.size > 0 ? Array.from(excludedCats) : undefined,
-    }).map((p) => p.id);
+    const directMatches = casualChat
+      ? []
+      : findMatchingProducts(prompt, db.products, 5, {
+          excludedCategoryIds: excludedCats.size > 0 ? Array.from(excludedCats) : undefined,
+        }).map((p) => p.id);
 
     const finalSuggested =
       validSuggested.length > 0
@@ -1119,7 +1217,7 @@ app.post('/api/ai/assistant', async (req, res) => {
           : fallbackLocal.reply,
       suggestedProductIds: finalSuggested,
       autoAdd: Boolean(parsed.autoAdd),
-      engine: 'gemini',
+      engine: usedEngine,
     });
   } catch (err) {
     console.error('AI assistant error:', err);

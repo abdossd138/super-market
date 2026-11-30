@@ -107,13 +107,12 @@ export const RECIPE_TEMPLATES: RecipeTemplate[] = [
     keywords: ['بشاميل', 'مكرونه بشاميل', 'نجرسكو', 'لازانيا'],
     excludedCategoryIds: ['cat-chips', 'cat-biscuits', 'cat-care', 'cat-drinks', 'cat-bakery'],
     reply:
-      'صينية المكرونة بالبشاميل الخطيرة 🍝:\n' +
-      'المقادير والخطوات بالتفصيل:\n' +
-      '1. مكرونة فرن/قلم مسلوقة نص سلقة.\n' +
-      '2. لحم مفروم متعصج مع بصل وصلصة وبهارات (أو فراخ للنجرسكو).\n' +
-      '3. للبشاميل: 4 معالق دقيق + 4 معالق سمن/زبدة + لتر حليب كامل الدسم.\n' +
-      '4. على الوش: جبنة موتزاريلا أو شيدر للتحمير.\n' +
-      'تفضل كل مكوناتها الجاهزة للطلب السريع:',
+      'صينية المكرونة بالبشاميل الخطيرة 🍝 (حسب ميزانيتك):\n' +
+      '🔥 لو عايزها **جامدة جداً ومظبوطة على الآخر**:\n' +
+      '• مكرونة فرن + لحمة مفرومة متعصجة بالبصل والتوابل + سمنة بلدي/زبدة + لتر حليب كامل الدسم + 4 معالق دقيق + جبنة موتزاريلا أو شيدر على الوش للتحمير.\n' +
+      '💰 لو عايزها **على قد الإيد وتوفر فلوسك**:\n' +
+      '• شيل الجبنة الموتزاريلا (تقدر تدهن الوش بيضة أو معلقة قشطة/زيت بس وتتحمر تحفة!)، واستخدم نص كمية اللحمة أو بدّلها بفراخ/تونة أو خضار مشكل، واعمل البشاميل بزيت بدل الزبدة أو بنص لبن ونص شوربة!\n' +
+      'تفضل المكونات المتوفرة عندنا (من الأوفر للأفخم):',
     ingredientSpecs: [
       { term: 'مكرونه فرن', allowedCategoryIds: ['cat-pantry'] },
       { term: 'حليب', allowedCategoryIds: ['cat-dairy'] },
@@ -305,6 +304,18 @@ export function isSavoryCookingQuery(query: string): boolean {
   );
 }
 
+export function isCasualChatQuery(query: string, products: Product[]): boolean {
+  const norm = normalizeArabic(query);
+  if (!norm) return true;
+  if (matchRecipeTemplate(query) || isSavoryCookingQuery(query)) return false;
+  if (/(توفر|توفير|وفر|رخيص|ارخص|قد الايد|ميزانيه|سعر|بكام|عروض|خصم|سله|عربه|طلب|مقاضي|اشتري|هات|جيب|عايز اعمل|اكل|فطار|عشا|غدا|شيبسي|جبنه|لبن|زيت|ارز|سكر|شاي|قهوه|منظفات)/.test(norm)) {
+    return false;
+  }
+  const directHit = findMatchingProducts(query, products, 1);
+  if (directHit.length > 0) return false;
+  return true;
+}
+
 export function findMatchingProducts(
   query: string,
   products: Product[],
@@ -390,28 +401,31 @@ export function selectCatalogContextForAI(
       (savoryCooking ? ['cat-chips', 'cat-biscuits', 'cat-care', 'cat-drinks', 'cat-bakery'] : [])
   );
 
-  // 1. Include targeted ingredient matches from matched recipe template
+  // 1. Include targeted ingredient matches (both top relevant AND cheapest budget option)
   if (matchedTpl) {
     for (const spec of matchedTpl.ingredientSpecs) {
-      const matches = findMatchingProducts(spec.term, products, 4, {
+      const matches = findMatchingProducts(spec.term, products, 8, {
         allowedCategoryIds: spec.allowedCategoryIds,
         excludedCategoryIds: matchedTpl.excludedCategoryIds,
         excludeKeywords: spec.excludeKeywords,
       });
-      for (const m of matches) {
-        selected.set(m.id, m);
+      if (matches.length > 0) {
+        selected.set(matches[0].id, matches[0]);
+        const cheapest = [...matches].sort((a, b) => a.price - b.price)[0];
+        if (cheapest) selected.set(cheapest.id, cheapest);
       }
     }
   }
 
-  // 2. Direct keyword matches from query (respecting recipe exclusions if any)
-  for (const match of findMatchingProducts(query, products, 30, {
+  // 2. Direct keyword matches from query (top match + cheapest options for budget saving)
+  const directMatches = findMatchingProducts(query, products, 16, {
     excludedCategoryIds: excludedForFiller.size > 0 ? Array.from(excludedForFiller) : undefined,
-  })) {
+  });
+  for (const match of directMatches) {
     selected.set(match.id, match);
   }
 
-  // 3. Fill remaining slots with relevant staples (never snacks/chips/molto for savory cooking queries!)
+  // 3. Fill remaining slots up to maxItems with compact staples & budget deals
   const preferredCookingCats = ['cat-produce', 'cat-pantry', 'cat-dairy', 'cat-frozen'];
   const seenCats = new Map<string, number>();
 
@@ -422,9 +436,9 @@ export function selectCatalogContextForAI(
     if (savoryCooking && normalizeArabic(p.name).includes('مولتو')) continue;
 
     const isCookingCat = preferredCookingCats.includes(p.categoryId);
-    const catLimit = savoryCooking ? (isCookingCat ? 14 : 2) : 6;
+    const catLimit = savoryCooking ? (isCookingCat ? 6 : 1) : 4;
     const catCount = seenCats.get(p.categoryId) || 0;
-    if (catCount < catLimit && (p.featured || isCookingCat || catCount < 4)) {
+    if (catCount < catLimit && (p.featured || isCookingCat || catCount < 2)) {
       selected.set(p.id, p);
       seenCats.set(p.categoryId, catCount + 1);
     }
@@ -446,17 +460,34 @@ export function buildLocalZizoResponse(query: string, products: Product[]): Zizo
   const norm = normalizeArabic(query);
   const autoAddIntent = /(اضف|أضف|حطهم|ضيفهم|اشتريهم|اطلبهم).*(سله|عربه|كارت)/.test(norm);
 
-  // Greeting check
-  if (
-    /^(اهلا|ازيك|سلام|السلام عليكم|هاي|هلو|صباح الخير|مساء الخير|مرحبا|عامل ايه)/.test(norm) &&
-    norm.length < 28
-  ) {
-    const featured = products.filter((p) => p.inStock && p.featured).slice(0, 4);
+  // Friendly Egyptian conversational banter (family/well-being/greetings/jokes)
+  if (/(امك|والدتك|ماما|اهلك|اسرتك|اخبارك|عامل ايه|ازيك|عامله ايه)/.test(norm) && !isSavoryCookingQuery(query)) {
     return {
       reply:
-        'يا أهلاً بيك في المتجر! أنا زيزو مساعدك الذكي للطبخ والمقاضي 🛒✨\n' +
-        'قول لي عايز تطبخ إيه النهاردة (زي المحشي أو البشاميل أو الكبسة) أو اكتب اسم أي منتج محتاجه وهجيبهولك فوراً!',
-      suggestedProductIds: featured.map((p) => p.id),
+        'الحمد لله بخير يا غالي وتسلم على سؤالك! 😄\n' +
+        'أنا زيزو، دايماً جاهز أدردش معاك أو أظبطلك مقاضي البيت بأحسن سعر — تحب نعمل أكلة جامدة النهاردة ولا نوفر ونمشيها على قد الإيد؟',
+      suggestedProductIds: [],
+      autoAdd: false,
+    };
+  }
+
+  if (
+    /^(اهلا|سلام|السلام عليكم|هاي|هلو|صباح الخير|مساء الخير|مرحبا)/.test(norm) &&
+    norm.length < 28
+  ) {
+    return {
+      reply:
+        'يا أهلاً بيك يا باشا! منور الدنيا كلها 😊\n' +
+        'احكيلي ناوي تطبخ إيه النهاردة، أو لو عايز توفر في الميزانية قولي معاك كام أو عايز أكلة على قد الإيد وهظبطلك كل حاجة!',
+      suggestedProductIds: [],
+      autoAdd: false,
+    };
+  }
+
+  if (/(شكرا|تسلم|حبيبي|ممتاز|جامد|عاش)/.test(norm) && norm.length < 30) {
+    return {
+      reply: 'حبيبي تحت أمرك في أي وقت! 🙌 لو احتجت أي وصفة أو بدائل موفرة قول لي فوراً.',
+      suggestedProductIds: [],
       autoAdd: false,
     };
   }
@@ -517,18 +548,29 @@ export function buildLocalZizoResponse(query: string, products: Product[]): Zizo
     };
   }
 
-  // Helpful fallback if query is unusual
-  const topOffers = products
-    .filter((p) => p.inStock && p.oldPrice && p.oldPrice > p.price)
-    .slice(0, 4);
-  const fallbackItems = topOffers.length > 0 ? topOffers : products.filter((p) => p.inStock).slice(0, 4);
+  // Budget / money-saving general request
+  if (/(توفر|توفير|وفر|قد الايد|رخيص|ارخص|ميزانيه)/.test(norm)) {
+    const budgetOffers = products
+      .filter((p) => p.inStock && ((p.oldPrice && p.oldPrice > p.price) || p.price <= 40))
+      .sort((a, b) => a.price - b.price)
+      .slice(0, 5);
+    return {
+      reply:
+        'أكيد! التوفير لعبتي 💰✨\n' +
+        'لو عايز توفر في مصاريف الأكل:\n' +
+        '• بدّل الجبن المستوردة والموتزاريلا في الصواني ببيضة أو رشة بقسماط للوش.\n' +
+        '• اختار الأحجام الاقتصادية والسلع اللي عليها خصم دلوقتي.\n' +
+        'ودي أرخص العروض والأساسيات المتوفرة حالياً:',
+      suggestedProductIds: budgetOffers.map((p) => p.id),
+      autoAdd: false,
+    };
+  }
 
   return {
     reply:
-      'أنا زيزو معاك في أي وقت! 🤖🛒\n' +
-      'اكتب لي اسم الأكلة اللي ناوي تعملها (زي: محشي، بشاميل، كبسة، كشري، بيتزا) أو اسم أي منتج (زي: أرز، زيت، جبنة، لبن) وهجمعلك طلباتك فوراً.\n' +
-      'ودي شوية عروض حلوة متوفرة دلوقتي:',
-    suggestedProductIds: fallbackItems.map((p) => p.id),
+      `فهمتك يا غالي بخصوص "${query.trim()}"! 😊\n` +
+      'أقدر أساعدك تدبر مقادير أي أكلة (سواء عايزها فخمة وجامدة جداً أو على قد الإيد وبأقل تكلفة) أو أرشحلك أرخص البدائل في السوبر ماركت. قولي تحب نبدأ بإيه؟',
+    suggestedProductIds: [],
     autoAdd: false,
   };
 }
