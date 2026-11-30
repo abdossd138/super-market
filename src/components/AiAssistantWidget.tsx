@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Send, Sparkles, ShoppingBag, Check } from 'lucide-react';
 import type { Product } from '../types/store';
+import { buildLocalZizoResponse } from '../utils/zizoEngine';
 
 interface AiAssistantWidgetProps {
   products: Product[];
@@ -48,12 +49,13 @@ export function AiAssistantWidget({ products, currency, onAddToCart, cartItemCou
 
   // Cart addition reaction
   useEffect(() => {
-    if (cartItemCount > prevCartCountRef.current) {
+    const prev = prevCartCountRef.current;
+    prevCartCountRef.current = cartItemCount;
+    if (cartItemCount > prev) {
       setRecentCartAlert('🛒 تمت إضافة منتج جديد للعربة بنجاح!');
       const timer = setTimeout(() => setRecentCartAlert(null), 4000);
       return () => clearTimeout(timer);
     }
-    prevCartCountRef.current = cartItemCount;
   }, [cartItemCount]);
 
   useEffect(() => {
@@ -80,15 +82,29 @@ export function AiAssistantWidget({ products, currency, onAddToCart, cartItemCou
     setLoading(true);
 
     try {
-      const res = await fetch('/api/ai/assistant', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: query }),
-      });
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
 
-      if (!res.ok) throw new Error('فشل الاتصال');
+      let data: { reply?: string; suggestedProductIds?: string[]; autoAdd?: boolean } | null = null;
+      try {
+        const res = await fetch('/api/ai/assistant', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: query }),
+          signal: controller.signal,
+        });
+        if (res.ok) {
+          data = await res.json();
+        }
+      } finally {
+        clearTimeout(timer);
+      }
 
-      const data = await res.json();
+      // Seamless client-side smart fallback when running on static hosting or if backend is unreachable
+      if (!data || !data.reply) {
+        data = buildLocalZizoResponse(query, products);
+      }
+
       const replyText = data.reply || 'أمرك يا غالي! تفضل المنتجات المطلوبة.';
       const suggestedIds: string[] = Array.isArray(data.suggestedProductIds) ? data.suggestedProductIds : [];
       const matchedProducts = suggestedIds
@@ -115,12 +131,19 @@ export function AiAssistantWidget({ products, currency, onAddToCart, cartItemCou
         });
       }
     } catch {
-      const fallbackMsg: Message = {
-        id: `msg-${Date.now() + 1}`,
-        sender: 'ai',
-        text: 'معلش حصل خطأ بسيط، تقدر تطلب أي منتج مباشر من أقسام السوبر ماركت.',
-      };
-      setMessages((prev) => [...prev, fallbackMsg]);
+      const localData = buildLocalZizoResponse(query, products);
+      const matchedProducts = localData.suggestedProductIds
+        .map((id) => products.find((p) => p.id === id))
+        .filter((p): p is Product => Boolean(p));
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `msg-${Date.now() + 1}`,
+          sender: 'ai',
+          text: localData.reply,
+          products: matchedProducts,
+        },
+      ]);
     } finally {
       setLoading(false);
     }

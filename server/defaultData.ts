@@ -79349,6 +79349,9 @@ export const DEFAULT_DATABASE: DatabaseState = {
       "createdAt": "2026-11-28T09:15:00.000Z"
     }
   ],
-  "adminCredential": null,
+  "adminCredential": {
+    "salt": "876ba3c147282d4c56aa7d38edee6775",
+    "hash": "80dc8b441bc0c902015475b6984fde3f0b9654f094db5ddcb0883944672050e1243abb5aa6b7b7eb8c8729c25b0db9dd136925d57d2ec208164ad93b68790c35"
+  },
   "orderCounter": 1025
 };

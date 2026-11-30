@@ -38,13 +38,12 @@ git push -u origin main
 2. اضغط على **"Add New Project"** ثم اختر مستودعك من GitHub.
 3. في قسم **Environment Variables** (المتغيرات البيئية):
    - `GEMINI_API_KEY`: مفتاح الـ API الخاص بـ Google Gemini.
-   - *(اختياري)* `ADMIN_PASSCODE`: كلمة المرور الخاصة بلوحة التحكم (الافتراضية: `admin1234`).
+   - *(اختياري)* `ADMIN_PASSCODE`: كلمة المرور الخاصة بلوحة التحكم `/admin`.
 4. اضغط على **"Deploy"**.
 5. سيتولى Vercel بناء الموقع وربط الـ API تلقائياً!
 
 🔑 **دخول لوحة التحكم على Vercel**:
-- ادخل على الرابط: `https://your-domain.vercel.app/admin` أو اضغط زر "دخول الإدارة" أسفل الصفحة.
-- اكتب كلمة المرور: **`admin1234`** (أو كلمة المرور التي عينتها في `ADMIN_PASSCODE`).
+- ادخل على الرابط: `https://your-domain.vercel.app/admin` أو اضغط زر "دخول الإدارة" أسفل الصفحة وأدخل كلمة المرور السرية الخاصة بك.
 
 ---
 

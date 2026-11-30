@@ -148,7 +148,7 @@ export function loadDb(): DatabaseState {
         deliveryZones,
         promoCodes: Array.isArray(parsed.promoCodes) ? parsed.promoCodes : fallback.promoCodes,
         orders: Array.isArray(parsed.orders) ? parsed.orders : fallback.orders,
-        adminCredential: parsed.adminCredential ?? null,
+        adminCredential: parsed.adminCredential ?? fallback.adminCredential ?? null,
         orderCounter: typeof parsed.orderCounter === 'number' ? parsed.orderCounter : fallback.orderCounter,
       };
       if (needsCatalogUpgrade || (Array.isArray(parsed.products) && products.length !== parsed.products.length)) {
@@ -233,20 +233,10 @@ export function verifyAdminPasscode(input: string): boolean {
     return verifyEnvPasscode(cleanInput, envPass);
   }
 
-  // 2. Database credential if saved in DB
+  // 2. Database credential (hashed with salted scrypt)
   const db = loadDb();
-  if (db.adminCredential) {
-    if (verifyScryptPasscode(cleanInput, db.adminCredential)) {
-      return true;
-    }
-  }
-
-  // 3. Built-in defaults: guarantees access on fresh Vercel/GitHub deployments
-  if (cleanInput === 'admin1234' || cleanInput === 'admin' || cleanInput === '1234') {
-    return true;
-  }
-
-  return false;
+  if (!db.adminCredential) return false;
+  return verifyScryptPasscode(cleanInput, db.adminCredential);
 }
 
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours

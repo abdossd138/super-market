@@ -6,6 +6,7 @@ interface ProductVisualProps {
   alt: string;
   className?: string;
   fit?: 'cover' | 'contain' | 'auto';
+  eager?: boolean;
 }
 
 const SVG_PRESETS: Record<
@@ -44,7 +45,7 @@ export function isVideoMedia(src: string): boolean {
   );
 }
 
-export function ProductVisual({ src, alt, className = '', fit = 'auto' }: ProductVisualProps) {
+export function ProductVisual({ src, alt, className = '', fit = 'auto', eager = false }: ProductVisualProps) {
   const [failed, setFailed] = useState(false);
 
   const svgConfig = SVG_PRESETS[src];
@@ -149,8 +150,8 @@ export function ProductVisual({ src, alt, className = '', fit = 'auto' }: Produc
     <img
       src={src}
       alt={alt}
-      loading="eager"
-      decoding="sync"
+      loading={eager ? 'eager' : 'lazy'}
+      decoding={eager ? 'sync' : 'async'}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={`${isRetailPackshot ? 'object-contain bg-white p-2' : 'object-cover'} ${className}`}

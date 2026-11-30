@@ -3,8 +3,13 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { GoogleGenAI, Type } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import { DEFAULT_DATABASE } from './defaultData.ts';
+import {
+  buildLocalZizoResponse,
+  findMatchingProducts,
+  selectCatalogContextForAI,
+} from '../src/utils/zizoEngine.ts';
 import {
   createAdminSession,
   getAdminAuthStatus,
@@ -82,14 +87,39 @@ app.use(express.json({ limit: '6mb' }));
 
 // Vercel serverless request path normalizer
 app.use((req, _res, next) => {
-  const forwardedUri = req.headers['x-forwarded-uri'] as string | undefined;
-  const matchedPath = req.headers['x-matched-path'] as string | undefined;
-  const candidate = forwardedUri || matchedPath || req.originalUrl;
+  try {
+    const rawUrl = req.url || '/';
+    const parsedUrl = new URL(rawUrl, 'http://localhost');
+    const qPath = parsedUrl.searchParams.get('__path');
 
-  if (candidate && candidate.startsWith('/api/') && (!req.url || req.url === '/' || req.url === '/api' || req.url === '/index.js' || req.url === '/index')) {
-    req.url = candidate;
-  } else if (req.url && !req.url.startsWith('/api') && req.url !== '/' && !req.url.startsWith('/uploads')) {
-    req.url = '/api' + (req.url.startsWith('/') ? req.url : '/' + req.url);
+    if (qPath && qPath.startsWith('/api')) {
+      parsedUrl.searchParams.delete('__path');
+      const qs = parsedUrl.searchParams.toString();
+      req.url = qs ? `${qPath}?${qs}` : qPath;
+      if (req.query && '__path' in req.query) {
+        delete req.query.__path;
+      }
+    } else {
+      const forwardedUri = req.headers['x-forwarded-uri'] as string | undefined;
+      const candidate = forwardedUri || req.originalUrl;
+
+      if (
+        candidate &&
+        candidate.startsWith('/api/') &&
+        (!req.url ||
+          req.url === '/' ||
+          req.url === '/api' ||
+          req.url === '/api/index.js' ||
+          req.url === '/index.js' ||
+          req.url === '/index')
+      ) {
+        req.url = candidate;
+      } else if (req.url && !req.url.startsWith('/api') && req.url !== '/' && !req.url.startsWith('/uploads')) {
+        req.url = '/api' + (req.url.startsWith('/') ? req.url : '/' + req.url);
+      }
+    }
+  } catch {
+    // Keep original req.url if URL parsing fails
   }
   next();
 });
@@ -278,6 +308,11 @@ app.post('/api/admin/setup', (req, res) => {
     res.status(429).json({ error: 'محاولات كثيرة. يرجى الانتظار قليلاً.' });
     return;
   }
+  const authStatus = getAdminAuthStatus();
+  if (!authStatus.needsSetup) {
+    res.status(409).json({ error: 'تم إعداد كلمة مرور الإدارة بالفعل.' });
+    return;
+  }
   const passcode = typeof req.body?.passcode === 'string' ? req.body.passcode.trim() : '';
   if (passcode.length < 4 || passcode.length > 64) {
     res.status(400).json({ error: 'يجب أن تتكون كلمة المرور من 4 أحرف أو أرقام على الأقل.' });
@@ -297,9 +332,14 @@ app.post('/api/admin/login', (req, res) => {
     res.status(429).json({ error: 'محاولات دخول كثيرة خاطئة. حاول بعد 5 دقائق.' });
     return;
   }
+  const authStatus = getAdminAuthStatus();
+  if (authStatus.needsSetup) {
+    res.status(400).json({ error: 'يرجى إعداد كلمة المرور أولاً.' });
+    return;
+  }
   const passcode = typeof req.body?.passcode === 'string' ? req.body.passcode.trim() : '';
   if (!passcode || !verifyAdminPasscode(passcode)) {
-    res.status(401).json({ error: 'كلمة المرور غير صحيحة. كلمة المرور الافتراضية هي admin1234' });
+    res.status(401).json({ error: 'كلمة المرور غير صحيحة.' });
     return;
   }
   clearRateLimit(ip);
@@ -870,74 +910,22 @@ app.put('/api/admin/security/passcode', requireAdmin, (req, res) => {
 
 // --- AI Assistant Endpoint ---
 app.post('/api/ai/assistant', async (req, res) => {
+  const prompt = sanitizeText(req.body?.prompt, 500);
+  if (!prompt) {
+    res.status(400).json({ error: 'يرجى كتابة رسالة.' });
+    return;
+  }
+
+  const db = loadDb();
+
+  if (!process.env.GEMINI_API_KEY) {
+    res.json(buildLocalZizoResponse(prompt, db.products));
+    return;
+  }
+
   try {
-    const prompt = sanitizeText(req.body?.prompt, 500);
-    if (!prompt) {
-      res.status(400).json({ error: 'يرجى كتابة رسالة.' });
-      return;
-    }
-    const db = loadDb();
-
-    if (!process.env.GEMINI_API_KEY) {
-      const lower = prompt.toLowerCase();
-      let reply = 'أهلاً يا غالي! دي المنتجات المطابقة في السوبر ماركت:';
-      const matched = [];
-
-      if (lower.includes('محشي') || lower.includes('محشى')) {
-        reply = `يا خطير! أحلى حلة محشي مشكل على أصله 🫓🌶️:\n` +
-                `المقادير والخطوات بالتفصيل:\n` +
-                `1. أرز مصري مغسول ومصفى (حوالي 1 كجم أرز الضحى).\n` +
-                `2. صلصة طماطم مركزة (صلصة هارفست أو طماطم فريش).\n` +
-                `3. زيت ذرة أو عباد (زيت عافية أو كريستال) وسمنة.\n` +
-                `4. بهارات محشي، فلفل أسود، وكمون وزرع خضرة.\n` +
-                `كل الطلبات دي متوفرة عندنا في السوبر ماركت تحت، اضغط إضافة لتجهيز أكلتك فوراً!`;
-        for (const p of db.products) {
-          const t = `${p.name} ${p.brand || ''}`.toLowerCase();
-          if (/ارز|أرز/.test(t) || /صلصة/.test(t) || /زيت/.test(t) || /بهارات|فلفل/.test(t)) {
-            matched.push(p);
-            if (matched.length >= 6) break;
-          }
-        }
-      } else if (lower.includes('بشاميل')) {
-        reply = `صينية المكرونة بالبشاميل الخطيرة 🍝:\n` +
-                `المقادير والخطوات بالتفصيل:\n` +
-                `1. مكرونة قلم فرن الملكة أو الضحى.\n` +
-                `2. لحم مفروم عصاج.\n` +
-                `3. حليب كامل الدسم ولبن جهينة.\n` +
-                `4. سمن كريستال ودقيق للبشاميل وجبنة موتزاريلا بريزيدن على الوش.\n` +
-                `اختر المنتجات التالية للإضافة الفورية للعربة:`;
-        for (const p of db.products) {
-          const t = `${p.name} ${p.brand || ''}`.toLowerCase();
-          if (/مكرونة/.test(t) || /لحم/.test(t) || /حليب|لبن/.test(t) || /سمن/.test(t)) {
-            matched.push(p);
-            if (matched.length >= 6) break;
-          }
-        }
-      } else {
-        for (const p of db.products) {
-          const pText = `${p.name} ${p.brand || ''}`.toLowerCase();
-          const words = lower.split(/\s+/).filter((w) => w.length > 2);
-          if (words.some((w) => pText.includes(w))) {
-            matched.push(p);
-            if (matched.length >= 6) break;
-          }
-        }
-      }
-
-      res.json({
-        reply: matched.length > 0 ? reply : 'أهلاً بيك! أنا زيزو. تصفح أقسام السوبر ماركت أو اكتب لي اسم الوصفة أو المنتج اللي تحتاجه.',
-        suggestedProductIds: matched.map((m) => m.id),
-        autoAdd: false,
-      });
-      return;
-    }
-
-    const productCatalogSummary = db.products.slice(0, 1500).map((p) => ({
-      id: p.id,
-      name: p.name,
-      price: p.price,
-      unit: p.unit,
-    }));
+    const productCatalogSummary = selectCatalogContextForAI(prompt, db.products, 75);
+    const validIdSet = new Set(db.products.map((p) => p.id));
 
     const ai = new GoogleGenAI({
       apiKey: process.env.GEMINI_API_KEY,
@@ -950,8 +938,9 @@ app.post('/api/ai/assistant', async (req, res) => {
 
     const response = await ai.models.generateContent({
       model: 'gemini-4-hydrogen',
-      contents: `User message: "${prompt}"\n\nAvailable supermarket product catalog sample:\n${JSON.stringify(productCatalogSummary)}\n\nInstructions: You are Zizo (زيزو), Zest Market's friendly Egyptian AI shopping assistant. Reply in warm, energetic Egyptian Arabic. If the user asks for a recipe, break it down into steps/ingredients and match them with exact product IDs from the provided catalog sample. If the user asks for specific items, find their product IDs. Return JSON matching the schema.`,
+      contents: `User message: "${prompt}"\n\nRelevant supermarket products:\n${JSON.stringify(productCatalogSummary)}\n\nInstructions: You are Zizo (زيزو), Zest Market's friendly Egyptian AI shopping assistant. Reply in warm, energetic Egyptian Arabic. If the user asks for a recipe, break it down into clear steps & ingredients and pick matching product IDs strictly from the list above. If the user asks for specific items, pick their product IDs. Return JSON matching the schema.`,
       config: {
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -969,27 +958,26 @@ app.post('/api/ai/assistant', async (req, res) => {
       },
     });
 
-    const result = JSON.parse(response.text || '{}');
-    res.json(result);
+    const parsed = JSON.parse((response.text || '{}').trim());
+    const validSuggested = Array.isArray(parsed.suggestedProductIds)
+      ? parsed.suggestedProductIds.filter((id: unknown) => typeof id === 'string' && validIdSet.has(id))
+      : [];
+
+    const finalSuggested =
+      validSuggested.length > 0
+        ? validSuggested.slice(0, 6)
+        : findMatchingProducts(prompt, db.products, 5).map((p) => p.id);
+
+    res.json({
+      reply: typeof parsed.reply === 'string' && parsed.reply.trim()
+        ? parsed.reply
+        : buildLocalZizoResponse(prompt, db.products).reply,
+      suggestedProductIds: finalSuggested,
+      autoAdd: Boolean(parsed.autoAdd),
+    });
   } catch (err) {
     console.error('AI assistant error:', err);
-    // Fallback keyword search on error
-    try {
-      const db = loadDb();
-      const prompt = sanitizeText(req.body?.prompt, 500).toLowerCase();
-      const matched = db.products.filter((p) => `${p.name} ${p.brand || ''}`.toLowerCase().includes(prompt.slice(0, 15))).slice(0, 5);
-      res.json({
-        reply: 'يا هلا بيك! دي بعض المنتجات القريبة لطلبك من السوبر ماركت:',
-        suggestedProductIds: matched.map((m) => m.id),
-        autoAdd: false,
-      });
-    } catch {
-      res.status(500).json({
-        reply: 'يا هلا بيك! قول لي تحب أساعدك في إيه تاني من السوبر ماركت؟ 🛒',
-        suggestedProductIds: [],
-        autoAdd: false,
-      });
-    }
+    res.json(buildLocalZizoResponse(prompt, db.products));
   }
 });
 

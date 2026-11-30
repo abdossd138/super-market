@@ -49,7 +49,7 @@ export function AdminAuthGate({
       }
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.token) {
-        setError(data.error || 'تعذر تسجيل الدخول. كلمة المرور الافتراضية هي admin1234');
+        setError(data.error || 'تعذر تسجيل الدخول. تأكد من كلمة المرور.');
       } else {
         setPasscode('');
         onAuthenticated(data.token);
@@ -155,9 +155,6 @@ export function AdminAuthGate({
                   {showPasscode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-              <p className="text-[11px] text-slate-400 leading-normal">
-                كلمة المرور الافتراضية: <span className="font-mono text-[#C8FF00] font-bold">admin1234</span>
-              </p>
             </div>
 
             <motion.button

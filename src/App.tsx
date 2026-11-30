@@ -4,6 +4,7 @@ import { Storefront } from './components/Storefront';
 import { AdminAuthGate } from './components/admin/AdminAuthGate';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { subscribeToPublicStore } from './services/firestoreStore';
+import { BUILTIN_THEMES, DEFAULT_DATABASE } from '../server/defaultData';
 import type { PublicStorePayload } from './types/store';
 
 type RouteView = 'store' | 'admin';
@@ -14,27 +15,38 @@ function readRouteFromPath(): RouteView {
 
 function AppContent() {
   const [route, setRoute] = useState<RouteView>(readRouteFromPath);
-  const [storeData, setStoreData] = useState<PublicStorePayload | null>(null);
-  const [asyncError, setAsyncError] = useState<Error | null>(null);
+  const [storeData, setStoreData] = useState<PublicStorePayload>(() => {
+    const settings = DEFAULT_DATABASE.settings;
+    const themes = BUILTIN_THEMES;
+    const activeTheme = themes.find((t) => t.id === settings.activeThemeId) || themes[0];
+    return {
+      settings,
+      activeTheme,
+      themes,
+      categories: DEFAULT_DATABASE.categories,
+      products: DEFAULT_DATABASE.products,
+      deliveryZones: DEFAULT_DATABASE.deliveryZones,
+    };
+  });
+  const [_asyncError, setAsyncError] = useState<Error | null>(null);
 
   // Admin passcode token held strictly in React memory (never localStorage)
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [needsAdminSetup, setNeedsAdminSetup] = useState(false);
   const [checkingAdmin, setCheckingAdmin] = useState(false);
 
-  if (asyncError) {
-    throw asyncError;
-  }
-
   // Real-time global Firestore subscription across all users & refreshes
   useEffect(() => {
     const unsub = subscribeToPublicStore(
       (payload) => {
-        setStoreData(payload);
-        document.title = `${payload.settings.storeName} — سوبر ماركت دليفري`;
+        if (payload && payload.settings) {
+          setStoreData(payload);
+          document.title = `${payload.settings.storeName} — سوبر ماركت دليفري`;
+        }
       },
       (err) => {
-        setAsyncError(err);
+        // Silently log error without throwing or breaking UI
+        console.warn('Store sync notice:', err);
       }
     );
     return () => unsub();
@@ -108,8 +120,8 @@ function AppContent() {
   }, [refreshLocalFallback]);
 
   useEffect(() => {
-    if (route === 'admin') {
-      checkAdminStatus(adminToken);
+    if (route === 'admin' && !adminToken) {
+      checkAdminStatus(null);
     }
   }, [route, adminToken, checkAdminStatus]);
 
@@ -142,14 +154,6 @@ function AppContent() {
   };
 
   if (route === 'admin') {
-    if (checkingAdmin && !adminToken) {
-      return (
-        <div className="min-h-screen bg-slate-950 text-slate-300 flex items-center justify-center text-sm">
-          جاري التحقق من حالة الإدارة...
-        </div>
-      );
-    }
-
     if (!adminToken) {
       return (
         <AdminAuthGate
@@ -172,14 +176,6 @@ function AppContent() {
         onStoreUpdated={refreshLocalFallback}
         onAsyncError={setAsyncError}
       />
-    );
-  }
-
-  if (!storeData) {
-    return (
-      <div className="min-h-screen bg-slate-950 text-slate-300 flex items-center justify-center text-sm">
-        جاري تجهيز المتجر...
-      </div>
     );
   }
 
