@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 
 export const BUILTIN_LOGOS = [
-  { id: 'logo://bolt', labelAr: 'صاعق نيون', labelEn: 'Neon Bolt' },
-  { id: 'logo://basket', labelAr: 'سلة سريعة', labelEn: 'Express Basket' },
-  { id: 'logo://crate', labelAr: 'صندوق طازج', labelEn: 'Fresh Crate' },
-  { id: 'logo://leaf', labelAr: 'ورقة أورجانيك', labelEn: 'Organic Leaf' },
-  { id: 'logo://star', labelAr: 'نجمة جينزي', labelEn: 'Gen-Z Star' },
+  { id: 'logo://bolt', labelAr: 'أيقونة سريعة', labelEn: 'Fast Bolt' },
+  { id: 'logo://basket', labelAr: 'سلة تسوق', labelEn: 'Shopping Basket' },
+  { id: 'logo://crate', labelAr: 'صندوق طلبات', labelEn: 'Grocery Crate' },
+  { id: 'logo://leaf', labelAr: 'ورقة خضراء', labelEn: 'Fresh Leaf' },
+  { id: 'logo://star', labelAr: 'نجمة مميزة', labelEn: 'Featured Star' },
 ] as const;
 
 interface StoreLogoProps {

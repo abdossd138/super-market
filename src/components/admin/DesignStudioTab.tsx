@@ -34,8 +34,8 @@ const TOKEN_FIELDS: { key: keyof Omit<ThemeTokens, 'isDark'>; label: string }[] 
   { key: 'surfaceAlt', label: 'خلفية ثانوية' },
   { key: 'ink', label: 'النص الأساسي' },
   { key: 'muted', label: 'النص الفرعي' },
-  { key: 'accent', label: 'لون النيون الأساسي' },
-  { key: 'accentSecondary', label: 'لون الإضاءة الثاني' },
+  { key: 'accent', label: 'اللون الأساسي' },
+  { key: 'accentSecondary', label: 'اللون الثانوي' },
   { key: 'accentInk', label: 'نص داخل الزر' },
   { key: 'border', label: 'لون الحدود' },
 ];
@@ -378,7 +378,7 @@ export function DesignStudioTab({
             <div>
               <h3 className="text-base font-bold text-slate-900">تخصيص التصميم: {editingTheme.name}</h3>
               <p className="text-xs text-slate-500">
-                عدّل التخطيط، الإضاءة النيون، والألوان ثم اضغط حفظ لتفعيله على المتجر
+                عدّل التخطيط والألوان ثم اضغط حفظ لتفعيله على المتجر
               </p>
             </div>
           </div>
@@ -438,13 +438,13 @@ export function DesignStudioTab({
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-700 block">إضاءة النيون</label>
+              <label className="text-xs font-bold text-slate-700 block">التأثير الضوئي</label>
               <div className="grid grid-cols-3 gap-1.5">
                 {(
                   [
                     { id: 'none', label: 'بدون' },
                     { id: 'subtle', label: 'هادئة' },
-                    { id: 'neon', label: 'نيون' },
+                    { id: 'neon', label: 'بارزة' },
                   ] as const
                 ).map((item) => (
                   <button

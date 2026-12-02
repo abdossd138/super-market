@@ -50,7 +50,7 @@ export function ProductModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.12 }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
           onClick={onClose}
           role="dialog"
@@ -62,7 +62,7 @@ export function ProductModal({
             initial={{ opacity: 0, x: lang === 'ar' ? -28 : 28, scale: 0.97 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, x: lang === 'ar' ? 28 : -28, scale: 0.97 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
             className="w-full max-w-2xl overflow-hidden shadow-2xl border grid grid-cols-1 md:grid-cols-2"
             style={{
               backgroundColor: 'var(--store-surface)',
@@ -74,19 +74,28 @@ export function ProductModal({
             onClick={(e) => e.stopPropagation()}
           >
             <div
-              className="relative aspect-[4/3] md:aspect-auto md:h-full min-h-[240px]"
+              className="relative aspect-[4/3] md:aspect-auto md:h-full min-h-[240px] overflow-hidden"
               style={{ backgroundColor: 'var(--store-surface-alt)' }}
             >
-              <ProductVisual
-                src={product.image}
-                alt={pickText(lang, product.name, product.nameEn)}
+              <motion.div
+                initial={{ scale: 1.08, opacity: 0.8 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                 className="w-full h-full"
-              />
-              <button
+              >
+                <ProductVisual
+                  src={product.image}
+                  alt={pickText(lang, product.name, product.nameEn)}
+                  className="w-full h-full"
+                />
+              </motion.div>
+              <motion.button
                 type="button"
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.9 }}
                 onClick={onClose}
                 aria-label="Close"
-                className="absolute top-3 start-3 w-10 h-10 flex items-center justify-center border transition-transform hover:scale-105 cursor-pointer"
+                className="absolute top-3 start-3 w-10 h-10 flex items-center justify-center border cursor-pointer"
                 style={{
                   backgroundColor: 'var(--store-surface)',
                   color: 'var(--store-ink)',
@@ -95,7 +104,7 @@ export function ProductModal({
                 }}
               >
                 <X className="w-4 h-4" />
-              </button>
+              </motion.button>
             </div>
 
             <div className="p-6 flex flex-col justify-between gap-6">
@@ -157,35 +166,46 @@ export function ProductModal({
                       borderRadius: 'var(--store-radius)',
                     }}
                   >
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={{ scale: 0.85 }}
                       onClick={() => setQty((q) => Math.max(1, q - 1))}
                       className="w-10 h-10 flex items-center justify-center hover:opacity-75 cursor-pointer"
                       aria-label="-"
                     >
                       <Minus className="w-4 h-4" />
-                    </button>
-                    <span className="w-10 text-center text-sm font-semibold font-mono-num">{qty}</span>
-                    <button
+                    </motion.button>
+                    <motion.span
+                      key={qty}
+                      initial={{ scale: 1.32 }}
+                      animate={{ scale: 1 }}
+                      className="w-10 text-center text-sm font-semibold font-mono-num"
+                    >
+                      {qty}
+                    </motion.span>
+                    <motion.button
                       type="button"
+                      whileTap={{ scale: 0.85 }}
                       onClick={() => setQty((q) => Math.min(99, q + 1))}
                       className="w-10 h-10 flex items-center justify-center hover:opacity-75 cursor-pointer"
                       aria-label="+"
                     >
                       <Plus className="w-4 h-4" />
-                    </button>
+                    </motion.button>
                   </div>
                 </div>
 
-                <button
+                <motion.button
                   type="button"
+                  whileHover={{ y: -2, scale: 1.01 }}
+                  whileTap={{ scale: 0.96 }}
                   disabled={!product.inStock}
                   onClick={() => {
                     onAddToCart(product, qty);
                     setQty(1);
                     onClose();
                   }}
-                  className="w-full py-3.5 px-4 font-bold text-sm flex items-center justify-center gap-2 transition-transform active:scale-95 disabled:opacity-50 cursor-pointer"
+                  className="relative overflow-hidden w-full py-3.5 px-4 font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                   style={{
                     backgroundColor: 'var(--store-accent)',
                     color: 'var(--store-accent-ink)',
@@ -199,7 +219,7 @@ export function ProductModal({
                       ? `${t.addToCart} · ${product.price * qty} ${currency}`
                       : t.outOfStock}
                   </span>
-                </button>
+                </motion.button>
               </div>
             </div>
           </motion.div>

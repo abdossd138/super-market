@@ -59,7 +59,7 @@
 }
 
 .animate-cta-shimmer {
-  animation: cta-shimmer 3.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation: cta-shimmer 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 @keyframes marquee-ltr {
@@ -81,15 +81,55 @@
 }
 
 .animate-marquee-ltr {
-  animation: marquee-ltr 28s linear infinite;
+  animation: marquee-ltr 12s linear infinite;
 }
 
 .animate-marquee-rtl {
-  animation: marquee-rtl 28s linear infinite;
+  animation: marquee-rtl 12s linear infinite;
 }
 
 .marquee-track:hover {
   animation-play-state: paused;
+}
+
+@keyframes kinetic-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes kinetic-orbit {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes kinetic-orbit-reverse {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.animate-kinetic-float {
+  animation: kinetic-float 1.9s ease-in-out infinite;
+}
+
+.animate-kinetic-orbit {
+  animation: kinetic-orbit 8.5s linear infinite;
+}
+
+.animate-kinetic-orbit-reverse {
+  animation: kinetic-orbit-reverse 11s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

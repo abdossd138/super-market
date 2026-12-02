@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { BUILTIN_THEMES, DEFAULT_DATABASE, type DatabaseState } from './defaultData.ts';
-import type { Category, DeliveryZone, Product, ThemePreset } from '../src/types/store.ts';
+import type { Category, DeliveryZone, PickupLocation, Product, ThemePreset } from '../src/types/store.ts';
 
 const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 const DATA_DIR = IS_SERVERLESS ? path.resolve('/tmp', 'data') : path.resolve(process.cwd(), 'data');
@@ -104,7 +104,7 @@ export function loadDb(): DatabaseState {
 
       const fallbackZoneMap = new Map(fallback.deliveryZones.map((z) => [z.id, z]));
       const deliveryZones: DeliveryZone[] = (
-        Array.isArray(parsed.deliveryZones) && parsed.deliveryZones.length > 0
+        Array.isArray(parsed.deliveryZones)
           ? parsed.deliveryZones
           : fallback.deliveryZones
       ).map((z) => {
@@ -113,6 +113,22 @@ export function loadDb(): DatabaseState {
           ...z,
           nameEn: z.nameEn || fb?.nameEn || z.name,
           etaEn: z.etaEn || fb?.etaEn || z.eta,
+        };
+      });
+
+      const fallbackPickupMap = new Map(fallback.pickupLocations.map((p) => [p.id, p]));
+      const pickupLocations: PickupLocation[] = (
+        Array.isArray(parsed.pickupLocations)
+          ? parsed.pickupLocations
+          : fallback.pickupLocations
+      ).map((p) => {
+        const fb = fallbackPickupMap.get(p.id);
+        return {
+          ...p,
+          nameEn: p.nameEn || fb?.nameEn || p.name,
+          addressEn: p.addressEn || fb?.addressEn || p.address,
+          hours: p.hours || fb?.hours || 'يومياً 9 ص - 12 م',
+          hoursEn: p.hoursEn || fb?.hoursEn || p.hours || 'Daily 9 AM - 12 AM',
         };
       });
 
@@ -146,6 +162,7 @@ export function loadDb(): DatabaseState {
         categories,
         products,
         deliveryZones,
+        pickupLocations,
         promoCodes: Array.isArray(parsed.promoCodes) ? parsed.promoCodes : fallback.promoCodes,
         orders: Array.isArray(parsed.orders) ? parsed.orders : fallback.orders,
         adminCredential: parsed.adminCredential ?? fallback.adminCredential ?? null,
@@ -287,10 +304,10 @@ export function revokeAdminSession(_token: string | undefined): void {
 // --- Validation & Sanitization ---
 
 const SAFE_IMAGE_RE =
-  /^(https?:\/\/[^\s"'<>]+|\/src\/assets\/[a-zA-Z0-9_./-]+|\/uploads\/[a-zA-Z0-9_.-]+|(svg|logo):\/\/[a-zA-Z0-9-]+|data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+)$/;
+  /^(https?:\/\/[^\s"'<>]+|\/(?:src\/)?assets\/[a-zA-Z0-9_./-]+|\/uploads\/[a-zA-Z0-9_.-]+|(svg|logo):\/\/[a-zA-Z0-9-]+|data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+)$/;
 
 const SAFE_MEDIA_RE =
-  /^(https?:\/\/[^\s"'<>]+|\/src\/assets\/[a-zA-Z0-9_./-]+|\/uploads\/[a-zA-Z0-9_.-]+|(svg|logo):\/\/[a-zA-Z0-9-]+|data:(image\/(png|jpeg|jpg|webp|gif)|video\/(mp4|webm|quicktime|ogg));base64,[A-Za-z0-9+/=]+)$/;
+  /^(https?:\/\/[^\s"'<>]+|\/(?:src\/)?assets\/[a-zA-Z0-9_./-]+|\/uploads\/[a-zA-Z0-9_.-]+|(svg|logo):\/\/[a-zA-Z0-9-]+|data:(image\/(png|jpeg|jpg|webp|gif)|video\/(mp4|webm|quicktime|ogg));base64,[A-Za-z0-9+/=]+)$/;
 
 export function isValidImageSrc(value: string): boolean {
   if (typeof value !== 'string') return false;

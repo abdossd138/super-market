@@ -19,11 +19,34 @@ function readRouteFromPath(): RouteView {
 function AppContent() {
   const [route, setRoute] = useState<RouteView>(readRouteFromPath);
   const [storeData, setStoreData] = useState<PublicStorePayload>(() => readHydratedInitialStore());
-  const [_asyncError, setAsyncError] = useState<Error | null>(null);
+  const [asyncError, setAsyncError] = useState<Error | null>(null);
 
-  // Admin passcode token held strictly in React memory (never localStorage)
-  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const [adminToken, setAdminToken] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('zest_admin_token_v1');
+    } catch {
+      return null;
+    }
+  });
   const [needsAdminSetup, setNeedsAdminSetup] = useState(false);
+
+  useEffect(() => {
+    if (!asyncError) return;
+    const t = window.setTimeout(() => setAsyncError(null), 6000);
+    return () => window.clearTimeout(t);
+  }, [asyncError]);
+
+  useEffect(() => {
+    try {
+      if (adminToken) {
+        localStorage.setItem('zest_admin_token_v1', adminToken);
+      } else {
+        localStorage.removeItem('zest_admin_token_v1');
+      }
+    } catch {
+      // Ignore storage error
+    }
+  }, [adminToken]);
 
   // Real-time public store hydration
   useEffect(() => {
@@ -31,7 +54,7 @@ function AppContent() {
       (payload) => {
         if (payload && payload.settings) {
           setStoreData(payload);
-          document.title = `${payload.settings.storeName} — سوبر ماركت دليفري`;
+          document.title = payload.settings.storeName;
         }
       },
       (err) => {
@@ -46,6 +69,7 @@ function AppContent() {
       patch: Partial<PublicStorePayload>,
       productAction?: {
         upsert?: Product;
+        bulkUpsert?: Product[];
         deleteId?: string;
         clearAll?: boolean;
         restoreAll?: boolean;
@@ -57,6 +81,9 @@ function AppContent() {
         const nextCategories = patch.categories ?? prev.categories;
         const nextProducts = patch.products ?? prev.products;
         const nextZones = patch.deliveryZones ?? prev.deliveryZones;
+        const nextPickups = patch.pickupLocations ?? prev.pickupLocations;
+        const rawPromoCodes = patch.promoCodes ?? prev.promoCodes ?? [];
+        const nextPromoCodes = rawPromoCodes.filter((p) => p.active && p.publicVisible !== false);
         const nextActiveTheme =
           patch.activeTheme ??
           nextThemes.find((t) => t.id === nextSettings.activeThemeId) ??
@@ -68,8 +95,10 @@ function AppContent() {
           categories: nextCategories,
           products: nextProducts,
           deliveryZones: nextZones,
+          pickupLocations: nextPickups,
+          promoCodes: nextPromoCodes,
         };
-        document.title = `${merged.settings.storeName} — سوبر ماركت دليفري`;
+        document.title = merged.settings.storeName;
         persistLocalStoreDelta(merged, productAction);
         return merged;
       });
@@ -113,17 +142,6 @@ function AppContent() {
   useEffect(() => {
     const onPopState = () => {
       const next = readRouteFromPath();
-      if (next === 'store') {
-        setAdminToken((prev) => {
-          if (prev) {
-            fetch('/api/admin/logout', {
-              method: 'POST',
-              headers: { Authorization: `Bearer ${prev}` },
-            }).catch(() => undefined);
-          }
-          return null;
-        });
-      }
       setRoute(next);
     };
     window.addEventListener('popstate', onPopState);
@@ -162,33 +180,61 @@ function AppContent() {
     void checkAdminStatus(null);
   };
 
+  const errorBanner = asyncError ? (
+    <div
+      role="alert"
+      dir="rtl"
+      className="fixed bottom-4 left-4 z-[90] max-w-sm rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-900 shadow-lg flex items-center justify-between gap-3"
+    >
+      <span>حدث خطأ في الاتصال: {asyncError.message}</span>
+      <button
+        type="button"
+        onClick={() => setAsyncError(null)}
+        className="shrink-0 rounded-lg px-2 py-1 text-[11px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-900"
+      >
+        إغلاق
+      </button>
+    </div>
+  ) : null;
+
   if (route === 'admin') {
     if (!adminToken) {
       return (
-        <AdminAuthGate
-          needsSetup={needsAdminSetup}
-          onAuthenticated={(token) => {
-            setNeedsAdminSetup(false);
-            setAdminToken(token);
-          }}
-          onBackToStore={() => navigate('store')}
-        />
+        <>
+          <AdminAuthGate
+            needsSetup={needsAdminSetup}
+            onAuthenticated={(token) => {
+              setNeedsAdminSetup(false);
+              setAdminToken(token);
+            }}
+            onBackToStore={() => navigate('store')}
+          />
+          {errorBanner}
+        </>
       );
     }
 
     return (
-      <AdminDashboard
-        authToken={adminToken}
-        initialData={storeData}
-        onLogout={handleLogout}
-        onBackToStore={handleExitAdmin}
-        onSyncStoreData={handleSyncStoreData}
-        onAsyncError={setAsyncError}
-      />
+      <>
+        <AdminDashboard
+          authToken={adminToken}
+          initialData={storeData}
+          onLogout={handleLogout}
+          onBackToStore={handleExitAdmin}
+          onSyncStoreData={handleSyncStoreData}
+          onAsyncError={setAsyncError}
+        />
+        {errorBanner}
+      </>
     );
   }
 
-  return <Storefront data={storeData} onNavigateAdmin={() => navigate('admin')} />;
+  return (
+    <>
+      <Storefront data={storeData} onNavigateAdmin={() => navigate('admin')} />
+      {errorBanner}
+    </>
+  );
 }
 
 export default function App() {

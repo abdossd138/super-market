@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="28" fill="url(#g)"/>
+  <circle cx="120" cy="108" r="64" fill="#92400e" opacity="0.14"/>
+  <rect x="46" y="42" width="148" height="148" rx="24" fill="#ffffff" stroke="#92400e" stroke-width="4"/>
+  <rect x="74" y="28" width="92" height="24" rx="12" fill="#92400e"/>
+  <text x="120" y="44" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="11" font-weight="700">SPICES 100G</text>
+  <path d="M84 136 Q120 76 156 136 Z" fill="#b45309"/><circle cx="108" cy="124" r="3" fill="#fef3c7"/><circle cx="122" cy="112" r="3" fill="#fef3c7"/><circle cx="132" cy="126" r="3" fill="#fef3c7"/>
+  <text x="120" y="176" text-anchor="middle" fill="#0f172a" font-family="sans-serif" font-size="15" font-weight="800">كمون ناعم</text>
+</svg>

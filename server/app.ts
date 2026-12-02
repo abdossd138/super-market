@@ -10,9 +10,12 @@ import {
   findMatchingProducts,
   isCasualChatQuery,
   isSavoryCookingQuery,
+  isStoreLogisticsQuery,
   matchRecipeTemplate,
   normalizeArabic,
   selectCatalogContextForAI,
+  type ZizoCartSummaryItem,
+  type ZizoContextOptions,
 } from '../src/utils/zizoEngine.ts';
 import {
   createAdminSession,
@@ -30,12 +33,14 @@ import {
 } from './db.ts';
 import type {
   AppLang,
+  FulfillmentType,
   GlowIntensity,
   LayoutMode,
   Order,
   OrderItem,
   OrderStatus,
   PaymentMethod,
+  PickupLocation,
   Product,
   RadiusStyle,
   ThemePreset,
@@ -47,6 +52,7 @@ const VALID_GLOWS: GlowIntensity[] = ['none', 'subtle', 'neon'];
 const VALID_LANGS: AppLang[] = ['ar', 'en'];
 const VALID_STATUSES: OrderStatus[] = ['pending', 'preparing', 'on_the_way', 'delivered', 'cancelled'];
 const VALID_PAYMENTS: PaymentMethod[] = ['cash', 'instapay', 'wallet'];
+const VALID_FULFILLMENTS: FulfillmentType[] = ['delivery', 'pickup'];
 
 const loginAttempts = new Map<string, { count: number; resetAt: number }>();
 
@@ -162,6 +168,8 @@ app.get('/api/store', (_req, res) => {
     categories: [...db.categories].sort((a, b) => a.sortOrder - b.sortOrder),
     products: db.products,
     deliveryZones: db.deliveryZones,
+    pickupLocations: db.pickupLocations,
+    promoCodes: db.promoCodes.filter((p) => p.active && p.publicVisible !== false),
   });
 });
 
@@ -207,15 +215,20 @@ app.post('/api/orders', (req, res) => {
 
   const customerName = sanitizeText(req.body?.customerName, 80);
   const customerPhone = sanitizeText(req.body?.customerPhone, 30);
+  const fulfillmentRaw = sanitizeText(req.body?.fulfillmentType, 20) as FulfillmentType;
+  const fulfillmentType: FulfillmentType = VALID_FULFILLMENTS.includes(fulfillmentRaw)
+    ? fulfillmentRaw
+    : 'delivery';
+  const pickupLocationId = sanitizeText(req.body?.pickupLocationId, 60);
   const zoneId = sanitizeText(req.body?.zoneId, 60);
-  const address = sanitizeText(req.body?.address, 250);
+  const rawAddress = sanitizeText(req.body?.address, 250);
   const notes = sanitizeText(req.body?.notes, 300);
   const paymentMethodRaw = sanitizeText(req.body?.paymentMethod, 20) as PaymentMethod;
   const promoInput = sanitizeText(req.body?.promoCode, 40).toUpperCase();
   const rawItems = Array.isArray(req.body?.items) ? req.body.items : [];
 
-  if (!customerName || !customerPhone || !address) {
-    res.status(400).json({ error: 'يرجى إدخال الاسم ورقم الهاتف والعنوان بالتفصيل.' });
+  if (!customerName || !customerPhone) {
+    res.status(400).json({ error: 'يرجى إدخال الاسم ورقم الهاتف.' });
     return;
   }
   if (rawItems.length === 0) {
@@ -223,10 +236,39 @@ app.post('/api/orders', (req, res) => {
     return;
   }
 
-  const zone = db.deliveryZones.find((z) => z.id === zoneId) || db.deliveryZones[0];
-  if (!zone) {
-    res.status(400).json({ error: 'منطقة التوصيل غير صالحة.' });
-    return;
+  let selectedZoneId = '';
+  let selectedZoneName = '';
+  let finalAddress = rawAddress;
+  let selectedPickupId: string | undefined;
+  let selectedPickupName: string | undefined;
+  let baseZoneFee = 0;
+
+  if (fulfillmentType === 'pickup') {
+    const pickupLoc =
+      db.pickupLocations.find((p) => p.id === pickupLocationId) || db.pickupLocations[0];
+    if (!pickupLoc) {
+      res.status(400).json({ error: 'لا توجد أماكن استلام متاحة حالياً.' });
+      return;
+    }
+    selectedPickupId = pickupLoc.id;
+    selectedPickupName = pickupLoc.name;
+    selectedZoneId = pickupLoc.id;
+    selectedZoneName = pickupLoc.name;
+    finalAddress = rawAddress || pickupLoc.address;
+    baseZoneFee = 0;
+  } else {
+    if (!rawAddress) {
+      res.status(400).json({ error: 'يرجى إدخال العنوان بالتفصيل.' });
+      return;
+    }
+    const zone = db.deliveryZones.find((z) => z.id === zoneId) || db.deliveryZones[0];
+    if (!zone) {
+      res.status(400).json({ error: 'منطقة التوصيل غير صالحة.' });
+      return;
+    }
+    selectedZoneId = zone.id;
+    selectedZoneName = zone.name;
+    baseZoneFee = zone.fee;
   }
 
   const paymentMethod: PaymentMethod = VALID_PAYMENTS.includes(paymentMethodRaw)
@@ -259,7 +301,12 @@ app.post('/api/orders', (req, res) => {
   }
 
   const freeThreshold = db.settings.freeDeliveryThreshold;
-  const deliveryFee = freeThreshold > 0 && subtotal >= freeThreshold ? 0 : zone.fee;
+  const deliveryFee =
+    fulfillmentType === 'pickup'
+      ? 0
+      : freeThreshold > 0 && subtotal >= freeThreshold
+        ? 0
+        : baseZoneFee;
 
   let discount = 0;
   let appliedPromo: string | undefined;
@@ -281,9 +328,11 @@ app.post('/api/orders', (req, res) => {
     orderNumber: `ORD-${nextCounter}`,
     customerName,
     customerPhone,
-    zoneId: zone.id,
-    zoneName: zone.name,
-    address,
+    fulfillmentType,
+    ...(selectedPickupId ? { pickupLocationId: selectedPickupId, pickupLocationName: selectedPickupName } : {}),
+    zoneId: selectedZoneId,
+    zoneName: selectedZoneName,
+    address: finalAddress,
     notes,
     paymentMethod,
     items: orderItems,
@@ -379,6 +428,7 @@ app.get('/api/admin/dashboard', requireAdmin, (req, res) => {
     categories: [...db.categories].sort((a, b) => a.sortOrder - b.sortOrder),
     ...(compact ? {} : { products: db.products }),
     deliveryZones: db.deliveryZones,
+    pickupLocations: db.pickupLocations,
     promoCodes: db.promoCodes,
     orders: db.orders,
     envPasscodeActive: authStatus.envConfigured,
@@ -501,6 +551,9 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
     updatedAt: Date.now(),
     ...(db.settings.catalogCleared !== undefined ? { catalogCleared: db.settings.catalogCleared } : {}),
     ...(db.settings.deletedProductIds ? { deletedProductIds: db.settings.deletedProductIds } : {}),
+    ...(db.settings.zonesConfigured !== undefined ? { zonesConfigured: db.settings.zonesConfigured } : {}),
+    ...(db.settings.pickupConfigured !== undefined ? { pickupConfigured: db.settings.pickupConfigured } : {}),
+    ...(db.settings.promosConfigured !== undefined ? { promosConfigured: db.settings.promosConfigured } : {}),
     uiTextAr: sanitizeUiTextMap(body.uiTextAr, db.settings.uiTextAr),
     uiTextEn: sanitizeUiTextMap(body.uiTextEn, db.settings.uiTextEn),
   };
@@ -560,7 +613,11 @@ app.post('/api/admin/themes', requireAdmin, (req, res) => {
   const nextDb = {
     ...db,
     themes: [...db.themes, newTheme],
-    settings: activate ? { ...db.settings, activeThemeId: newTheme.id } : db.settings,
+    settings: {
+      ...db.settings,
+      ...(activate ? { activeThemeId: newTheme.id } : {}),
+      updatedAt: Date.now(),
+    },
   };
   saveDb(nextDb);
   res.status(201).json({ theme: newTheme, themes: nextDb.themes, settings: loadDb().settings });
@@ -609,7 +666,11 @@ app.put('/api/admin/themes/:id', requireAdmin, (req, res) => {
 
   const nextThemes = [...db.themes];
   nextThemes[idx] = updated;
-  const nextSettings = body.activate ? { ...db.settings, activeThemeId: updated.id } : db.settings;
+  const nextSettings = {
+    ...db.settings,
+    ...(body.activate ? { activeThemeId: updated.id } : {}),
+    updatedAt: Date.now(),
+  };
 
   saveDb({ ...db, themes: nextThemes, settings: nextSettings });
   res.json({ theme: updated, themes: nextThemes, settings: loadDb().settings });
@@ -628,10 +689,13 @@ app.delete('/api/admin/themes/:id', requireAdmin, (req, res) => {
     return;
   }
   const nextThemes = db.themes.filter((t) => t.id !== id);
-  const nextSettings =
-    db.settings.activeThemeId === id
-      ? { ...db.settings, activeThemeId: nextThemes[0]?.id || 'neon-acid-obsidian' }
-      : db.settings;
+  const nextSettings = {
+    ...db.settings,
+    ...(db.settings.activeThemeId === id
+      ? { activeThemeId: nextThemes[0]?.id || 'neon-acid-obsidian' }
+      : {}),
+    updatedAt: Date.now(),
+  };
 
   saveDb({ ...db, themes: nextThemes, settings: nextSettings });
   res.json({ themes: nextThemes, settings: loadDb().settings });
@@ -696,6 +760,7 @@ app.post('/api/admin/products', requireAdmin, (req, res) => {
       ...db.settings,
       catalogCleared: false,
       deletedProductIds: nextDeletedIds,
+      updatedAt: Date.now(),
     },
   });
   res.status(201).json({ product, settings: loadDb().settings });
@@ -758,7 +823,11 @@ app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
 
   const nextProducts = [...db.products];
   nextProducts[idx] = updated;
-  saveDb({ ...db, products: nextProducts });
+  saveDb({
+    ...db,
+    products: nextProducts,
+    settings: { ...db.settings, updatedAt: Date.now() },
+  });
   res.json({ product: updated, settings: loadDb().settings });
 });
 
@@ -767,7 +836,7 @@ app.delete('/api/admin/products', requireAdmin, (_req, res) => {
   saveDb({
     ...db,
     products: [],
-    settings: { ...db.settings, catalogCleared: true, deletedProductIds: [] },
+    settings: { ...db.settings, catalogCleared: true, deletedProductIds: [], updatedAt: Date.now() },
   });
   res.json({ products: [], settings: loadDb().settings });
 });
@@ -785,9 +854,78 @@ app.post('/api/admin/catalog/restore', requireAdmin, (_req, res) => {
       catalogCleared: false,
       deletedProductIds: [],
       catalogVersion: DEFAULT_DATABASE.settings.catalogVersion,
+      updatedAt: Date.now(),
     },
   });
   res.json({ categories: clonedCategories, products: clonedProducts, settings: loadDb().settings });
+});
+
+app.post('/api/admin/products/bulk-discount', requireAdmin, (req, res) => {
+  const db = loadDb();
+  const categoryId = sanitizeText(req.body?.categoryId || 'all', 60);
+  const clear = Boolean(req.body?.clear);
+  const discountPercent = Number(req.body?.discountPercent);
+  const badge = sanitizeText(req.body?.badge, 30);
+  const badgeEn = sanitizeText(req.body?.badgeEn, 30) || badge;
+
+  if (!clear && (!Number.isFinite(discountPercent) || discountPercent < 1 || discountPercent > 90)) {
+    res.status(400).json({ error: 'يرجى تحديد نسبة خصم صحيحة بين 1% و 90%.' });
+    return;
+  }
+
+  const now = Date.now();
+  const updatedProducts: Product[] = [];
+  const nextProducts = db.products.map((p) => {
+    if (categoryId !== 'all' && p.categoryId !== categoryId) return p;
+
+    if (clear) {
+      if (!p.oldPrice && !p.badge) return p;
+      const restoredPrice = p.oldPrice && p.oldPrice > p.price ? p.oldPrice : p.price;
+      const cleanBadge =
+        p.badge && (p.badge.includes('خصم') || p.badge === 'عرض خاص') ? undefined : p.badge;
+      const cleanBadgeEn =
+        p.badgeEn && (p.badgeEn.toLowerCase().includes('off') || p.badgeEn === 'Special Offer')
+          ? undefined
+          : p.badgeEn;
+      const nextProd: Product = {
+        ...p,
+        price: Math.round(restoredPrice * 100) / 100,
+        oldPrice: undefined,
+        badge: cleanBadge,
+        badgeEn: cleanBadgeEn,
+        updatedAt: now,
+      };
+      updatedProducts.push(nextProd);
+      return nextProd;
+    }
+
+    const basePrice = p.oldPrice && p.oldPrice > p.price ? p.oldPrice : p.price;
+    const rawNewPrice = Math.round(basePrice * (1 - discountPercent / 100) * 100) / 100;
+    const nextPrice = rawNewPrice >= basePrice ? Math.max(1, basePrice - 1) : Math.max(1, rawNewPrice);
+    const nextProd: Product = {
+      ...p,
+      price: nextPrice,
+      oldPrice: Math.round(basePrice * 100) / 100,
+      ...(badge ? { badge, badgeEn } : {}),
+      updatedAt: now,
+    };
+    updatedProducts.push(nextProd);
+    return nextProd;
+  });
+
+  const nextSettings = { ...db.settings, updatedAt: now };
+  saveDb({
+    ...db,
+    products: nextProducts,
+    settings: nextSettings,
+  });
+
+  res.json({
+    updatedCount: updatedProducts.length,
+    updatedProducts,
+    products: nextProducts,
+    settings: nextSettings,
+  });
 });
 
 app.delete('/api/admin/products/:id', requireAdmin, (req, res) => {
@@ -799,7 +937,7 @@ app.delete('/api/admin/products/:id', requireAdmin, (req, res) => {
   saveDb({
     ...db,
     products: nextProducts,
-    settings: { ...db.settings, deletedProductIds: nextDeleted },
+    settings: { ...db.settings, deletedProductIds: nextDeleted, updatedAt: Date.now() },
   });
   res.json({ deletedId: id, settings: loadDb().settings });
 });
@@ -820,7 +958,11 @@ app.post('/api/admin/categories', requireAdmin, (req, res) => {
     sortOrder: db.categories.length + 1,
   };
   const nextCategories = [...db.categories, newCat];
-  saveDb({ ...db, categories: nextCategories });
+  saveDb({
+    ...db,
+    categories: nextCategories,
+    settings: { ...db.settings, updatedAt: Date.now() },
+  });
   res.status(201).json({ category: newCat, categories: nextCategories, settings: loadDb().settings });
 });
 
@@ -847,7 +989,11 @@ app.put('/api/admin/categories/:id', requireAdmin, (req, res) => {
   };
   const nextCategories = [...db.categories];
   nextCategories[idx] = updated;
-  saveDb({ ...db, categories: nextCategories });
+  saveDb({
+    ...db,
+    categories: nextCategories,
+    settings: { ...db.settings, updatedAt: Date.now() },
+  });
   res.json({ category: updated, categories: nextCategories, settings: loadDb().settings });
 });
 
@@ -861,7 +1007,12 @@ app.delete('/api/admin/categories/:id', requireAdmin, (req, res) => {
   const nextCategories = db.categories.filter((c) => c.id !== id);
   const fallbackId = nextCategories[0].id;
   const nextProducts = db.products.map((p) => (p.categoryId === id ? { ...p, categoryId: fallbackId } : p));
-  saveDb({ ...db, categories: nextCategories, products: nextProducts });
+  saveDb({
+    ...db,
+    categories: nextCategories,
+    products: nextProducts,
+    settings: { ...db.settings, updatedAt: Date.now() },
+  });
   res.json({ categories: nextCategories, reassignedFromId: id, fallbackCategoryId: fallbackId, settings: loadDb().settings });
 });
 
@@ -886,7 +1037,11 @@ app.post('/api/admin/zones', requireAdmin, (req, res) => {
     etaEn,
   };
   const nextZones = [...db.deliveryZones, zone];
-  saveDb({ ...db, deliveryZones: nextZones });
+  saveDb({
+    ...db,
+    deliveryZones: nextZones,
+    settings: { ...db.settings, zonesConfigured: true, updatedAt: Date.now() },
+  });
   res.status(201).json({ zone, deliveryZones: nextZones, settings: loadDb().settings });
 });
 
@@ -920,20 +1075,109 @@ app.put('/api/admin/zones/:id', requireAdmin, (req, res) => {
   };
   const nextZones = [...db.deliveryZones];
   nextZones[idx] = updated;
-  saveDb({ ...db, deliveryZones: nextZones });
+  saveDb({
+    ...db,
+    deliveryZones: nextZones,
+    settings: { ...db.settings, zonesConfigured: true, updatedAt: Date.now() },
+  });
   res.json({ zone: updated, deliveryZones: nextZones, settings: loadDb().settings });
 });
 
 app.delete('/api/admin/zones/:id', requireAdmin, (req, res) => {
   const db = loadDb();
   const id = sanitizeText(req.params.id, 60);
-  if (db.deliveryZones.length <= 1) {
-    res.status(400).json({ error: 'يجب الإبقاء على منطقة توصيل واحدة على الأقل.' });
+  const nextZones = db.deliveryZones.filter((z) => z.id !== id);
+  saveDb({
+    ...db,
+    deliveryZones: nextZones,
+    settings: { ...db.settings, zonesConfigured: true, updatedAt: Date.now() },
+  });
+  res.json({ deliveryZones: nextZones, settings: loadDb().settings });
+});
+
+// Pickup Locations CRUD
+app.post('/api/admin/pickup-locations', requireAdmin, (req, res) => {
+  const db = loadDb();
+  const name = sanitizeText(req.body?.name, 80);
+  const nameEn = sanitizeText(req.body?.nameEn, 80) || name;
+  const address = sanitizeText(req.body?.address, 200);
+  const addressEn = sanitizeText(req.body?.addressEn, 200) || address;
+  const hours = sanitizeText(req.body?.hours, 60) || 'يومياً 9 ص - 12 م';
+  const hoursEn = sanitizeText(req.body?.hoursEn, 60) || hours;
+
+  if (!name || !address) {
+    res.status(400).json({ error: 'يرجى إدخال اسم مكان الاستلام وعنوانه.' });
     return;
   }
-  const nextZones = db.deliveryZones.filter((z) => z.id !== id);
-  saveDb({ ...db, deliveryZones: nextZones });
-  res.json({ deliveryZones: nextZones, settings: loadDb().settings });
+
+  const location: PickupLocation = {
+    id: `pickup-${crypto.randomUUID().slice(0, 6)}`,
+    name,
+    nameEn,
+    address,
+    addressEn,
+    hours,
+    hoursEn,
+  };
+  const nextLocations = [...db.pickupLocations, location];
+  saveDb({
+    ...db,
+    pickupLocations: nextLocations,
+    settings: { ...db.settings, pickupConfigured: true, updatedAt: Date.now() },
+  });
+  res.status(201).json({ location, pickupLocations: nextLocations, settings: loadDb().settings });
+});
+
+app.put('/api/admin/pickup-locations/:id', requireAdmin, (req, res) => {
+  const db = loadDb();
+  const id = sanitizeText(req.params.id, 60);
+  const idx = db.pickupLocations.findIndex((p) => p.id === id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'مكان الاستلام غير موجود.' });
+    return;
+  }
+  const existing = db.pickupLocations[idx];
+  const name = req.body?.name !== undefined ? sanitizeText(req.body.name, 80) : existing.name;
+  const nameEn = req.body?.nameEn !== undefined ? sanitizeText(req.body.nameEn, 80) : existing.nameEn;
+  const address = req.body?.address !== undefined ? sanitizeText(req.body.address, 200) : existing.address;
+  const addressEn = req.body?.addressEn !== undefined ? sanitizeText(req.body.addressEn, 200) : existing.addressEn;
+  const hours = req.body?.hours !== undefined ? sanitizeText(req.body.hours, 60) : existing.hours;
+  const hoursEn = req.body?.hoursEn !== undefined ? sanitizeText(req.body.hoursEn, 60) : existing.hoursEn;
+
+  if (!name || !address) {
+    res.status(400).json({ error: 'يرجى إدخال اسم مكان الاستلام وعنوانه.' });
+    return;
+  }
+
+  const updated: PickupLocation = {
+    ...existing,
+    name,
+    nameEn: nameEn || name,
+    address,
+    addressEn: addressEn || address,
+    hours: hours || existing.hours,
+    hoursEn: hoursEn || hours || existing.hoursEn,
+  };
+  const nextLocations = [...db.pickupLocations];
+  nextLocations[idx] = updated;
+  saveDb({
+    ...db,
+    pickupLocations: nextLocations,
+    settings: { ...db.settings, pickupConfigured: true, updatedAt: Date.now() },
+  });
+  res.json({ location: updated, pickupLocations: nextLocations, settings: loadDb().settings });
+});
+
+app.delete('/api/admin/pickup-locations/:id', requireAdmin, (req, res) => {
+  const db = loadDb();
+  const id = sanitizeText(req.params.id, 60);
+  const nextLocations = db.pickupLocations.filter((p) => p.id !== id);
+  saveDb({
+    ...db,
+    pickupLocations: nextLocations,
+    settings: { ...db.settings, pickupConfigured: true, updatedAt: Date.now() },
+  });
+  res.json({ pickupLocations: nextLocations, settings: loadDb().settings });
 });
 
 // Promo Codes CRUD
@@ -964,24 +1208,88 @@ app.post('/api/admin/promos', requireAdmin, (req, res) => {
     type: type as 'fixed' | 'percent',
     value: Math.round(value),
     minOrder: Math.round(minOrder),
-    active: true,
+    active: req.body?.active !== false,
+    publicVisible: req.body?.publicVisible !== false,
   };
   const nextPromos = [...db.promoCodes, promo];
-  saveDb({ ...db, promoCodes: nextPromos });
-  res.status(201).json({ promo, promoCodes: nextPromos });
+  const nextSettings = { ...db.settings, promosConfigured: true, updatedAt: Date.now() };
+  saveDb({ ...db, promoCodes: nextPromos, settings: nextSettings });
+  res.status(201).json({ promo, promoCodes: nextPromos, settings: nextSettings });
+});
+
+app.put('/api/admin/promos/:id', requireAdmin, (req, res) => {
+  const db = loadDb();
+  const id = sanitizeText(req.params.id, 60);
+  const idUpper = id.toUpperCase();
+  const idx = db.promoCodes.findIndex((p) => p.id === id || p.code.toUpperCase() === idUpper);
+  if (idx === -1) {
+    res.status(404).json({ error: 'كود الخصم غير موجود.' });
+    return;
+  }
+  const existing = db.promoCodes[idx];
+  const rawCode =
+    req.body?.code !== undefined
+      ? sanitizeText(req.body.code, 30)
+          .toUpperCase()
+          .replace(/[^A-Z0-9_-]/g, '')
+      : existing.code;
+  const type = req.body?.type === 'fixed' ? 'fixed' : req.body?.type === 'percent' ? 'percent' : existing.type;
+  const value = req.body?.value !== undefined ? Number(req.body.value) : existing.value;
+  const minOrder = req.body?.minOrder !== undefined ? Math.max(0, Number(req.body.minOrder) || 0) : existing.minOrder;
+  const active = typeof req.body?.active === 'boolean' ? req.body.active : existing.active;
+  const publicVisible = typeof req.body?.publicVisible === 'boolean' ? req.body.publicVisible : (existing.publicVisible !== false);
+
+  if (rawCode.length < 2 || !Number.isFinite(value) || value <= 0) {
+    res.status(400).json({ error: 'يرجى إدخال كود خصم صحيح وقيمة أكبر من صفر.' });
+    return;
+  }
+  if (type === 'percent' && value > 90) {
+    res.status(400).json({ error: 'نسبة الخصم لا يمكن أن تتجاوز 90%.' });
+    return;
+  }
+  if (db.promoCodes.some((p, i) => i !== idx && p.code.toUpperCase() === rawCode)) {
+    res.status(409).json({ error: 'هذا الكود مستخدم بالفعل في كوبون آخر.' });
+    return;
+  }
+
+  const updated = {
+    id: rawCode,
+    code: rawCode,
+    type: type as 'fixed' | 'percent',
+    value: Math.round(value),
+    minOrder: Math.round(minOrder),
+    active,
+    publicVisible,
+  };
+  const nextPromos = [...db.promoCodes];
+  nextPromos[idx] = updated;
+  const nextSettings = { ...db.settings, promosConfigured: true, updatedAt: Date.now() };
+  saveDb({ ...db, promoCodes: nextPromos, settings: nextSettings });
+  res.json({ promo: updated, oldId: existing.id, promoCodes: nextPromos, settings: nextSettings });
 });
 
 app.patch('/api/admin/promos/:id', requireAdmin, (req, res) => {
   const db = loadDb();
   const id = sanitizeText(req.params.id, 60);
   const idUpper = id.toUpperCase();
-  const nextPromos = db.promoCodes.map((p) =>
-    p.id === id || p.code.toUpperCase() === idUpper
-      ? { ...p, active: typeof req.body?.active === 'boolean' ? req.body.active : !p.active }
-      : p
-  );
-  saveDb({ ...db, promoCodes: nextPromos });
-  res.json({ promoCodes: nextPromos });
+  const nextPromos = db.promoCodes.map((p) => {
+    if (p.id === id || p.code.toUpperCase() === idUpper) {
+      return {
+        ...p,
+        active: typeof req.body?.active === 'boolean' ? req.body.active : p.active,
+        publicVisible:
+          typeof req.body?.publicVisible === 'boolean'
+            ? req.body.publicVisible
+            : req.body?.toggleVisible
+              ? !(p.publicVisible !== false)
+              : p.publicVisible,
+      };
+    }
+    return p;
+  });
+  const nextSettings = { ...db.settings, promosConfigured: true, updatedAt: Date.now() };
+  saveDb({ ...db, promoCodes: nextPromos, settings: nextSettings });
+  res.json({ promoCodes: nextPromos, settings: nextSettings });
 });
 
 app.delete('/api/admin/promos/:id', requireAdmin, (req, res) => {
@@ -989,8 +1297,9 @@ app.delete('/api/admin/promos/:id', requireAdmin, (req, res) => {
   const id = sanitizeText(req.params.id, 60);
   const idUpper = id.toUpperCase();
   const nextPromos = db.promoCodes.filter((p) => p.id !== id && p.code.toUpperCase() !== idUpper);
-  saveDb({ ...db, promoCodes: nextPromos });
-  res.json({ promoCodes: nextPromos });
+  const nextSettings = { ...db.settings, promosConfigured: true, updatedAt: Date.now() };
+  saveDb({ ...db, promoCodes: nextPromos, settings: nextSettings });
+  res.json({ promoCodes: nextPromos, settings: nextSettings });
 });
 
 // Orders Management
@@ -1086,7 +1395,7 @@ async function callOpenAICompatibleProvider(params: {
 }
 
 app.post('/api/ai/assistant', async (req, res) => {
-  const prompt = sanitizeText(req.body?.prompt, 600);
+  const prompt = sanitizeText(req.body?.prompt ?? req.body?.message, 600);
   if (!prompt) {
     res.status(400).json({ error: 'يرجى كتابة رسالة.' });
     return;
@@ -1112,21 +1421,94 @@ app.post('/api/ai/assistant', async (req, res) => {
   const history = normalizedHistory.slice(-6);
 
   const db = loadDb();
+  const reqLang: AppLang | undefined =
+    req.body?.lang === 'en' ? 'en' : req.body?.lang === 'ar' ? 'ar' : undefined;
+  const promptLooksEnglish = /[a-zA-Z]{2,}/.test(prompt) && !/[\u0600-\u06FF]/.test(prompt);
+  const promptLooksArabic = /[\u0600-\u06FF]/.test(prompt);
+  const effectiveLang: AppLang = promptLooksArabic
+    ? 'ar'
+    : promptLooksEnglish
+      ? 'en'
+      : reqLang || 'ar';
+
+  const rawCart = Array.isArray(req.body?.cart) ? req.body.cart : [];
+  const cleanCart: ZizoCartSummaryItem[] = rawCart
+    .slice(0, 25)
+    .map((item: Record<string, unknown>) => ({
+      productId: sanitizeText(item?.productId, 80),
+      name: sanitizeText(item?.name, 100),
+      price: Math.max(0, Number(item?.price) || 0),
+      quantity: Math.max(1, Math.min(99, Math.floor(Number(item?.quantity) || 1))),
+    }))
+    .filter((item: ZizoCartSummaryItem) => Boolean(item.name));
+
+  const rawStoreCtx =
+    req.body?.storeContext && typeof req.body.storeContext === 'object' ? req.body.storeContext : {};
+  const rawZones = Array.isArray(rawStoreCtx.deliveryZones) ? rawStoreCtx.deliveryZones : null;
+  const zones = rawZones
+    ? rawZones.slice(0, 20).map((z: Record<string, unknown>) => ({
+        id: sanitizeText(z?.id, 60),
+        name: sanitizeText(z?.name, 60),
+        nameEn: sanitizeText(z?.nameEn, 60) || sanitizeText(z?.name, 60),
+        fee: Math.max(0, Number(z?.fee) || 0),
+        eta: sanitizeText(z?.eta, 40) || '30 دقيقة',
+        etaEn: sanitizeText(z?.etaEn, 40) || sanitizeText(z?.eta, 40) || '30 mins',
+      }))
+    : db.deliveryZones;
+
+  const rawPickups = Array.isArray(rawStoreCtx.pickupLocations) ? rawStoreCtx.pickupLocations : null;
+  const pickupLocations: PickupLocation[] = rawPickups
+    ? rawPickups.slice(0, 20).map((p: Record<string, unknown>) => ({
+        id: sanitizeText(p?.id, 60),
+        name: sanitizeText(p?.name, 80),
+        nameEn: sanitizeText(p?.nameEn, 80) || sanitizeText(p?.name, 80),
+        address: sanitizeText(p?.address, 200),
+        addressEn: sanitizeText(p?.addressEn, 200) || sanitizeText(p?.address, 200),
+        hours: sanitizeText(p?.hours, 60) || 'يومياً 9 ص - 12 م',
+        hoursEn: sanitizeText(p?.hoursEn, 60) || sanitizeText(p?.hours, 60) || 'Daily 9 AM - 12 AM',
+      }))
+    : db.pickupLocations;
+
+  const freeThreshold =
+    typeof rawStoreCtx.freeDeliveryThreshold === 'number'
+      ? Math.max(0, rawStoreCtx.freeDeliveryThreshold)
+      : db.settings.freeDeliveryThreshold;
+  const currency =
+    sanitizeText(rawStoreCtx.currency, 16) ||
+    (effectiveLang === 'en' ? db.settings.currencyEn : db.settings.currency);
+  const storeName =
+    sanitizeText(rawStoreCtx.storeName, 60) ||
+    (effectiveLang === 'en' ? db.settings.storeNameEn : db.settings.storeName);
+  const isStoreOpen =
+    typeof rawStoreCtx.isStoreOpen === 'boolean' ? rawStoreCtx.isStoreOpen : db.settings.isStoreOpen;
+
+  const zizoCtx: ZizoContextOptions = {
+    lang: effectiveLang,
+    cart: cleanCart,
+    deliveryZones: zones,
+    pickupLocations,
+    freeDeliveryThreshold: freeThreshold,
+    currency,
+    storeName,
+    isStoreOpen,
+  };
+
   const hasGemini = Boolean(process.env.GEMINI_API_KEY?.trim());
   const hasGroq = Boolean(process.env.GROQ_API_KEY?.trim());
   const hasOpenAI = Boolean(process.env.OPENAI_API_KEY?.trim());
   const hasOpenRouter = Boolean(process.env.OPENROUTER_API_KEY?.trim());
 
   if (!hasGemini && !hasGroq && !hasOpenAI && !hasOpenRouter) {
-    res.json({ ...buildLocalZizoResponse(prompt, db.products), engine: 'smart-local' });
+    res.json({ ...buildLocalZizoResponse(prompt, db.products, zizoCtx), engine: 'smart-local' });
     return;
   }
 
   try {
-    const casualChat = isCasualChatQuery(prompt, db.products);
+    const logisticsQuery = isStoreLogisticsQuery(prompt);
+    const casualChat = isCasualChatQuery(prompt, db.products) && !logisticsQuery;
     const productCatalogSummary = casualChat
       ? []
-      : selectCatalogContextForAI(prompt, db.products, 32, db.categories);
+      : selectCatalogContextForAI(prompt, db.products, 85, db.categories);
     const productById = new Map(db.products.map((p) => [p.id, p]));
     const matchedTpl = matchRecipeTemplate(prompt);
     const savoryCooking = isSavoryCookingQuery(prompt);
@@ -1138,24 +1520,63 @@ app.post('/api/ai/assistant', async (req, res) => {
     const compactCatalogText =
       productCatalogSummary.length > 0
         ? productCatalogSummary
-            .map((item) => `${item.id}|${item.name}|${item.price} ${db.settings.currency}|${item.unit}`)
+            .map((item) => `${item.id}|${item.name}|${item.price} ${currency}|${item.unit}`)
             .join('\n')
-        : 'لا يلزم ترشيح منتجات لهذه الرسالة الدردشية إلا لو طلب العميل منتجاً.';
+        : 'لا يلزم ترشيح منتجات لهذه الرسالة إلا لو طلب العميل منتجاً.';
+
+    const cartSubtotal = cleanCart.reduce((sum, i) => sum + i.price * i.quantity, 0);
+    const remainingFree = freeThreshold > 0 ? Math.max(0, freeThreshold - cartSubtotal) : 0;
+    const cartSummaryText =
+      cleanCart.length > 0
+        ? `محتويات سلة العميل الحالية (${cleanCart.reduce((s, i) => s + i.quantity, 0)} قطعة، الإجمالي الفرعي: ${cartSubtotal} ${currency}، متبقي للشحن المجاني: ${remainingFree} ${currency}):\n` +
+          cleanCart.map((i) => `- ${i.name} ×${i.quantity} (${i.price * i.quantity} ${currency})`).join('\n')
+        : 'السلة الحالية للعميل: فارغة.';
+
+    const zonesText = zones
+      .map((z: { name: string; nameEn: string; fee: number; eta: string; etaEn?: string }) =>
+        effectiveLang === 'en'
+          ? `${z.nameEn || z.name} (${z.fee} ${currency}, ${z.etaEn || z.eta})`
+          : `${z.name} (${z.fee} ${currency}، ${z.eta})`
+      )
+      .join(' | ');
+
+    const pickupsText = pickupLocations
+      .map((p) =>
+        effectiveLang === 'en'
+          ? `${p.nameEn || p.name} (${p.addressEn || p.address}, ${p.hoursEn || p.hours})`
+          : `${p.name} (${p.address}، ${p.hours})`
+      )
+      .join(' | ');
+
+    const languageDirective =
+      effectiveLang === 'en'
+        ? 'STRICT LANGUAGE RULE: The customer is using English. You MUST write "reply" 100% in natural, friendly English. Do NOT reply in Arabic.'
+        : 'STRICT LANGUAGE RULE: اكتب حقل "reply" باللهجة المصرية الودودة وخفيفة الظل.';
 
     const systemInstruction =
-      `أنت "زيزو"، المساعد الذكي وخفيف الظل وخبير الطبخ والتوفير لمتجر "${db.settings.storeName}" (العملة: ${db.settings.currency}).\n` +
-      `أجب دائماً بصيغة JSON مطابقة للمخطط: { "reply": string, "suggestedProductIds": string[], "autoAdd": boolean }.\n` +
-      `قواعد أساسية:\n` +
-      `1. دردشة طبيعية وذكية باللهجة المصرية الودودة (أو الإنجليزية لو كتب بالإنجليزية): افهم كلام المستخدم وسياق المحادثة ورد بشكل طبيعي وذكي ودمه خفيف لو بيدردش أو بيسأل سؤال عام أو بيهزر (زي "أمك عاملة إيه؟" أو أي كلام عادي) دون إقحام منتجات لا علاقة لها، واجعل suggestedProductIds = [] في الدردشة العادية.\n` +
-      `2. التوفير والبدائل الذكية في الوصفات (مهم جداً!): لما يسأل عن أكلة أو مقاضي (زي مكرونة بشاميل، محشي، كشري، بيتزا، فطار)، ادّيله خيارين واضحين ومختصرين:\n` +
-      `   - 🔥 لو عايزها جامدة جداً ومظبوطة على الآخر: يزود إيه (مثلاً موتزاريلا، كريمة، سمنة بلدي، لحمة زيادة).\n` +
-      `   - 💰 لو عايزها على قد الإيد ويوفر فلوسه: يشيل إيه أو يبدّل إيه بأرخص بديل متاح من الكتالوج مع ذكر السعر والتوفير المتوقع!\n` +
-      `3. رشّح في suggestedProductIds فقط معرفات المنتجات (IDs) الموجودة حرفياً في القائمة المرفقة (حتى 6 منتجات مناسبة تماماً). ممنوع ترشيح شيبسي أو بسكويت أو مولتو لو الأكلة طبخ.\n` +
-      `4. اجعل autoAdd = true فقط لو طلب المستخدم صراحة إضافة المنتجات للعربة الآن.`;
+      `You are "Zizo" (زيزو), the smart, accurate Egyptian culinary & grocery assistant for "${storeName}" (currency: ${currency}).\n` +
+      `${languageDirective}\n` +
+      `Store status right now: ${isStoreOpen ? 'Open and taking orders' : 'Temporarily closed'}.\n` +
+      `Delivery zones: ${zonesText || 'None configured'} — Free shipping from ${freeThreshold} ${currency}.\n` +
+      `Free Store Pickup Locations (0 delivery fee): ${pickupsText || 'None configured'}.\n` +
+      `Payment: Cash / InstaPay / Wallet with WhatsApp confirmation.\n` +
+      `${cartSummaryText}\n\n` +
+      `Always respond with JSON matching schema: { "reply": string, "suggestedProductIds": string[], "autoAdd": boolean }.\n` +
+      `Core Rules:\n` +
+      `1. Natural conversation: If chatting or joking, respond warmly without pushing unrelated products, and set suggestedProductIds = []. Also set suggestedProductIds = [] for delivery/payment/cart status questions.\n` +
+      `2. COMPLETE & AUTHENTIC RECIPE INGREDIENTS (CRITICAL): Never forget essential ingredients! For example:\n` +
+      `   - Koshari (كشري): MUST include Egyptian white rice, brown lentils (عدس بجبة), vermicelli (شعرية), spaghetti, small pasta (مرمرية/خواتم), chickpeas (حمص), red/white onions (بصل أحمر/أبيض — NEVER green onions!), fresh garlic (ثوم), fresh tomatoes + tomato paste, white vinegar (خل أبيض), cumin (كمون), chili powder (شطة), cooking oil (NEVER butter/زبدة!), and salt.\n` +
+      `   - Mahshi (محشي): Egyptian rice, fresh herbs (خضرة محشي), stuffed veggies (باذنجان/كوسة/فلفل/كرنب/ورق عنب), onions, garlic, tomatoes + paste, cumin, bouillon, oil/ghee.\n` +
+      `   - Bechamel (بشاميل): Penne pasta, minced beef, full-cream milk, flour or Bechamel mix, onions, tomato paste, ghee/butter, mozzarella, black pepper, eggs.\n` +
+      `3. Budget vs. Deluxe tips: Give both 🔥 Deluxe option and 💰 Budget-saver swaps using real catalog names & prices.\n` +
+      `4. Store logistics: Answer bag, delivery areas/fees, pickup branches, and payment accurately from context above.\n` +
+      `5. Product selection: In "suggestedProductIds", include ALL relevant matching in-stock product IDs from the provided list (up to 15 items for full recipes so nothing is missing!). NEVER recommend chips, biscuits, Molto, butter for Koshari, or instant noodles for regular vermicelli.\n` +
+      `6. NEVER include internal product IDs (like "prod-1374") inside the "reply" text! Put IDs strictly in "suggestedProductIds".\n` +
+      `7. Set autoAdd = true ONLY if the user explicitly asked to add items to the cart right now.`;
 
     const userPromptText = casualChat
-      ? `رسالة العميل: "${prompt}"`
-      : `رسالة العميل: "${prompt}"\n\nالمنتجات المتوفرة (id|الاسم|السعر|الوحدة):\n${compactCatalogText}`;
+      ? `${effectiveLang === 'en' ? '[Reply in English]\n' : ''}Customer message: "${prompt}"`
+      : `${effectiveLang === 'en' ? '[Reply in English]\n' : ''}Customer message: "${prompt}"\n\nAvailable catalog items (id|name|price|unit):\n${compactCatalogText}`;
 
     let rawJsonText = '{}';
     let usedEngine = 'gemini';
@@ -1184,37 +1605,55 @@ app.post('/api/ai/assistant', async (req, res) => {
       const jsonSchema = {
         type: Type.OBJECT,
         properties: {
-          reply: { type: Type.STRING, description: 'Smart, natural Egyptian Arabic reply' },
+          reply: { type: Type.STRING, description: 'Complete, natural reply strictly matching user language, with NO raw prod-xxxx IDs' },
           suggestedProductIds: {
             type: Type.ARRAY,
             items: { type: Type.STRING },
-            description: 'Up to 6 exact product IDs from the provided list, or empty array for general chat',
+            description: 'Up to 15 exact product IDs from the provided catalog list covering all recipe ingredients, or empty array for casual/logistics chat',
           },
           autoAdd: { type: Type.BOOLEAN, description: 'True only if user explicitly asked to add items now' },
         },
         required: ['reply', 'suggestedProductIds', 'autoAdd'],
       };
 
-      const callGeminiModel = async (model: string, withThinkingLow: boolean) => {
-        return ai.models.generateContent({
-          model,
-          contents,
-          config: {
-            systemInstruction,
-            ...(withThinkingLow ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {}),
-            responseMimeType: 'application/json',
-            responseSchema: jsonSchema,
-          },
+      const withTimeout = <T,>(promise: Promise<T>, ms: number, label: string): Promise<T> =>
+        new Promise<T>((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+          promise.then(
+            (val) => {
+              clearTimeout(timer);
+              resolve(val);
+            },
+            (err) => {
+              clearTimeout(timer);
+              reject(err);
+            }
+          );
         });
+
+      const callGeminiModel = async (model: string, withThinkingLow: boolean, timeoutMs: number) => {
+        return withTimeout(
+          ai.models.generateContent({
+            model,
+            contents,
+            config: {
+              systemInstruction,
+              ...(withThinkingLow ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {}),
+              responseMimeType: 'application/json',
+              responseSchema: jsonSchema,
+            },
+          }),
+          timeoutMs,
+          model
+        );
       };
 
       let response;
       try {
-        // Use ultra-fast flash-lite first so replies arrive in ~1s instead of 10-15s
-        response = await callGeminiModel('gemini-3.1-flash-lite', false);
-      } catch (fastErr) {
-        console.warn('gemini-3.1-flash-lite busy/failed, falling back to gemini-4-hydrogen:', fastErr);
-        response = await callGeminiModel('gemini-4-hydrogen', true);
+        response = await callGeminiModel('gemini-4-hydrogen', true, 9500);
+      } catch (primaryErr) {
+        console.warn('gemini-4-hydrogen busy/failed, falling back to gemini-3.1-flash-lite:', primaryErr);
+        response = await callGeminiModel('gemini-3.1-flash-lite', false, 6000);
       }
       rawJsonText = response.text || '{}';
       usedEngine = 'gemini';
@@ -1257,43 +1696,60 @@ app.post('/api/ai/assistant', async (req, res) => {
       .trim();
     const parsed = JSON.parse(cleanedJson || '{}');
 
-    const validSuggested = Array.isArray(parsed.suggestedProductIds)
+    const validSuggested: string[] = Array.isArray(parsed.suggestedProductIds)
       ? parsed.suggestedProductIds.filter((id: unknown): id is string => {
           if (typeof id !== 'string') return false;
           const prod = productById.get(id);
           if (!prod || !prod.inStock) return false;
           if (excludedCats.has(prod.categoryId)) return false;
           if (savoryCooking && normalizeArabic(prod.name).includes('مولتو')) return false;
+          if (matchedTpl?.id === 'koshari') {
+            const normName = normalizeArabic(prod.name);
+            if (normName.includes('زبده') || normName.includes('بصل اخضر') || normName.includes('اندومي')) {
+              return false;
+            }
+          }
           return true;
         })
       : [];
 
-    const fallbackLocal = buildLocalZizoResponse(prompt, db.products);
-    const directMatches = casualChat
-      ? []
-      : findMatchingProducts(prompt, db.products, 5, {
-          excludedCategoryIds: excludedCats.size > 0 ? Array.from(excludedCats) : undefined,
-        }).map((p) => p.id);
+    const fallbackLocal = buildLocalZizoResponse(prompt, db.products, zizoCtx);
+    const directMatches =
+      casualChat || logisticsQuery
+        ? []
+        : findMatchingProducts(prompt, db.products, 8, {
+            excludedCategoryIds: excludedCats.size > 0 ? Array.from(excludedCats) : undefined,
+          }).map((p) => p.id);
 
-    const finalSuggested =
-      validSuggested.length > 0
-        ? Array.from(new Set(validSuggested)).slice(0, 6)
-        : matchedTpl
-          ? fallbackLocal.suggestedProductIds
-          : directMatches;
+    let finalSuggested: string[];
+    if (matchedTpl) {
+      // Combine AI suggestions with any essential recipe ingredients from the curated dish list so zero staples are missed
+      finalSuggested = Array.from(new Set([...validSuggested, ...fallbackLocal.suggestedProductIds])).slice(0, 15);
+    } else if (validSuggested.length > 0) {
+      finalSuggested = Array.from(new Set(validSuggested)).slice(0, 12);
+    } else {
+      finalSuggested = directMatches;
+    }
+
+    const cleanReplyText =
+      typeof parsed.reply === 'string' && parsed.reply.trim()
+        ? parsed.reply
+            .replace(/\s*\(\s*prod-[a-z0-9_-]+\s*\)/gi, '')
+            .replace(/\s*\[\s*prod-[a-z0-9_-]+\s*\]/gi, '')
+            .replace(/\bprod-[a-z0-9_-]+\b/gi, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim()
+        : fallbackLocal.reply;
 
     res.json({
-      reply:
-        typeof parsed.reply === 'string' && parsed.reply.trim()
-          ? parsed.reply
-          : fallbackLocal.reply,
+      reply: cleanReplyText || fallbackLocal.reply,
       suggestedProductIds: finalSuggested,
       autoAdd: Boolean(parsed.autoAdd),
       engine: usedEngine,
     });
   } catch (err) {
     console.error('AI assistant error:', err);
-    res.json({ ...buildLocalZizoResponse(prompt, db.products), engine: 'smart-local' });
+    res.json({ ...buildLocalZizoResponse(prompt, db.products, zizoCtx), engine: 'smart-local' });
   }
 });
 

@@ -4,6 +4,7 @@ export type GlowIntensity = 'none' | 'subtle' | 'neon';
 export type AppLang = 'ar' | 'en';
 export type OrderStatus = 'pending' | 'preparing' | 'on_the_way' | 'delivered' | 'cancelled';
 export type PaymentMethod = 'cash' | 'instapay' | 'wallet';
+export type FulfillmentType = 'delivery' | 'pickup';
 
 export interface ThemeTokens {
   bg: string;
@@ -63,6 +64,9 @@ export interface StoreSettings {
   updatedAt?: number;
   catalogCleared?: boolean;
   deletedProductIds?: string[];
+  zonesConfigured?: boolean;
+  pickupConfigured?: boolean;
+  promosConfigured?: boolean;
   uiTextAr?: Record<string, string>;
   uiTextEn?: Record<string, string>;
 }
@@ -106,6 +110,16 @@ export interface DeliveryZone {
   etaEn: string;
 }
 
+export interface PickupLocation {
+  id: string;
+  name: string;
+  nameEn: string;
+  address: string;
+  addressEn: string;
+  hours: string;
+  hoursEn: string;
+}
+
 export interface PromoCode {
   id: string;
   code: string;
@@ -113,6 +127,7 @@ export interface PromoCode {
   value: number;
   minOrder: number;
   active: boolean;
+  publicVisible?: boolean;
 }
 
 export interface OrderItem {
@@ -128,6 +143,9 @@ export interface Order {
   orderNumber: string;
   customerName: string;
   customerPhone: string;
+  fulfillmentType?: FulfillmentType;
+  pickupLocationId?: string;
+  pickupLocationName?: string;
   zoneId: string;
   zoneName: string;
   address: string;
@@ -150,6 +168,8 @@ export interface PublicStorePayload {
   categories: Category[];
   products: Product[];
   deliveryZones: DeliveryZone[];
+  pickupLocations: PickupLocation[];
+  promoCodes?: PromoCode[];
 }
 
 export interface AdminDashboardPayload {
@@ -158,6 +178,7 @@ export interface AdminDashboardPayload {
   categories: Category[];
   products: Product[];
   deliveryZones: DeliveryZone[];
+  pickupLocations: PickupLocation[];
   promoCodes: PromoCode[];
   orders: Order[];
   envPasscodeActive: boolean;

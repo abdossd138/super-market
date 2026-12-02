@@ -63,6 +63,7 @@ export function buildOrderWhatsAppText(
   currency: string,
   lang: AppLang = 'ar'
 ): string {
+  const isPickup = order.fulfillmentType === 'pickup';
   if (lang === 'en') {
     const lines = [
       `New Order from *${storeName}*`,
@@ -70,8 +71,9 @@ export function buildOrderWhatsAppText(
       `----------------`,
       `Customer: ${order.customerName}`,
       `Phone: ${order.customerPhone}`,
-      `Zone: ${order.zoneName}`,
-      `Address: ${order.address}`,
+      `Method: ${isPickup ? 'Store Pickup (Free)' : 'Home Delivery'}`,
+      isPickup ? `Pickup Branch: ${order.pickupLocationName || order.zoneName}` : `Zone: ${order.zoneName}`,
+      `${isPickup ? 'Branch Address' : 'Address'}: ${order.address}`,
       `Payment: ${getPaymentLabel(order.paymentMethod, 'en')}`,
       order.notes ? `Notes: ${order.notes}` : '',
       `----------------`,
@@ -82,7 +84,9 @@ export function buildOrderWhatsAppText(
       ),
       `----------------`,
       `Subtotal: ${order.subtotal} ${currency}`,
-      `Delivery: ${order.deliveryFee === 0 ? 'Free' : `${order.deliveryFee} ${currency}`}`,
+      isPickup
+        ? `Pickup Fee: Free`
+        : `Delivery: ${order.deliveryFee === 0 ? 'Free' : `${order.deliveryFee} ${currency}`}`,
       order.discount > 0 ? `Discount (${order.promoCode || ''}): -${order.discount} ${currency}` : '',
       `*Total: ${order.total} ${currency}*`,
     ].filter(Boolean);
@@ -95,8 +99,9 @@ export function buildOrderWhatsAppText(
     `----------------`,
     `الاسم: ${order.customerName}`,
     `الموبايل: ${order.customerPhone}`,
-    `المنطقة: ${order.zoneName}`,
-    `العنوان: ${order.address}`,
+    `طريقة الاستلام: ${isPickup ? 'استلام من المكان / الفرع (مجاني)' : 'توصيل للعنوان'}`,
+    isPickup ? `مكان الاستلام: ${order.pickupLocationName || order.zoneName}` : `المنطقة: ${order.zoneName}`,
+    `${isPickup ? 'عنوان المكان' : 'العنوان'}: ${order.address}`,
     `طريقة الدفع: ${getPaymentLabel(order.paymentMethod, 'ar')}`,
     order.notes ? `ملاحظات: ${order.notes}` : '',
     `----------------`,
@@ -107,7 +112,9 @@ export function buildOrderWhatsAppText(
     ),
     `----------------`,
     `المجموع الفرعي: ${order.subtotal} ${currency}`,
-    `التوصيل: ${order.deliveryFee === 0 ? 'مجاني' : `${order.deliveryFee} ${currency}`}`,
+    isPickup
+      ? `رسوم الاستلام: مجاني`
+      : `التوصيل: ${order.deliveryFee === 0 ? 'مجاني' : `${order.deliveryFee} ${currency}`}`,
     order.discount > 0 ? `الخصم (${order.promoCode || ''}): -${order.discount} ${currency}` : '',
     `*الإجمالي النهائي: ${order.total} ${currency}*`,
   ].filter(Boolean);

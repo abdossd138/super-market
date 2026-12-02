@@ -46,7 +46,7 @@ service cloud.firestore {
           'deliveryTimeEstimate', 'deliveryTimeEstimateEn', 'freeDeliveryThreshold',
           'isStoreOpen', 'instagramHandle', 'tiktokHandle', 'footerNote', 'footerNoteEn',
           'activeThemeId', 'catalogVersion', 'updatedAt', 'catalogCleared', 'deletedProductIds',
-          'uiTextAr', 'uiTextEn'
+          'zonesConfigured', 'pickupConfigured', 'promosConfigured', 'uiTextAr', 'uiTextEn'
         ]) &&
         data.storeName is string && data.storeName.size() >= 1 && data.storeName.size() <= 60 &&
         data.whatsappNumber is string && data.whatsappNumber.size() >= 6 && data.whatsappNumber.size() <= 25 &&
@@ -80,6 +80,9 @@ service cloud.firestore {
         (!('updatedAt' in data) || (data.updatedAt is number && data.updatedAt >= 0)) &&
         (!('catalogCleared' in data) || data.catalogCleared is bool) &&
         (!('deletedProductIds' in data) || (data.deletedProductIds is list && data.deletedProductIds.size() <= 500)) &&
+        (!('zonesConfigured' in data) || data.zonesConfigured is bool) &&
+        (!('pickupConfigured' in data) || data.pickupConfigured is bool) &&
+        (!('promosConfigured' in data) || data.promosConfigured is bool) &&
         (!('uiTextAr' in data) || data.uiTextAr is map) &&
         (!('uiTextEn' in data) || data.uiTextEn is map);
     }
@@ -147,15 +150,28 @@ service cloud.firestore {
         (!('etaEn' in data) || (data.etaEn is string && data.etaEn.size() <= 40));
     }
 
+    function isValidPickupLocation(data) {
+      return data.keys().hasAll(['id', 'name', 'address']) &&
+        data.keys().hasOnly(['id', 'name', 'nameEn', 'address', 'addressEn', 'hours', 'hoursEn']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 60 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        (!('nameEn' in data) || (data.nameEn is string && data.nameEn.size() <= 80)) &&
+        data.address is string && data.address.size() >= 1 && data.address.size() <= 200 &&
+        (!('addressEn' in data) || (data.addressEn is string && data.addressEn.size() <= 200)) &&
+        (!('hours' in data) || (data.hours is string && data.hours.size() <= 60)) &&
+        (!('hoursEn' in data) || (data.hoursEn is string && data.hoursEn.size() <= 60));
+    }
+
     function isValidPromo(data) {
       return data.keys().hasAll(['id', 'code', 'type', 'value', 'minOrder', 'active']) &&
-        data.keys().hasOnly(['id', 'code', 'type', 'value', 'minOrder', 'active']) &&
+        data.keys().hasOnly(['id', 'code', 'type', 'value', 'minOrder', 'active', 'publicVisible']) &&
         data.id is string && data.id.size() >= 1 && data.id.size() <= 60 &&
         data.code is string && data.code.size() >= 2 && data.code.size() <= 30 &&
         data.type in ['percent', 'fixed'] &&
         data.value is number && data.value > 0 &&
         data.minOrder is number && data.minOrder >= 0 &&
-        data.active is bool;
+        data.active is bool &&
+        (!('publicVisible' in data) || data.publicVisible is bool);
     }
 
     function isValidOrderCreate(data) {
@@ -165,16 +181,20 @@ service cloud.firestore {
           'total', 'status', 'createdAt'
         ]) &&
         data.keys().hasOnly([
-          'id', 'orderNumber', 'customerName', 'customerPhone', 'zoneId', 'zoneName',
-          'address', 'notes', 'paymentMethod', 'items', 'subtotal', 'deliveryFee',
-          'discount', 'promoCode', 'total', 'status', 'createdAt'
+          'id', 'orderNumber', 'customerName', 'customerPhone',
+          'fulfillmentType', 'pickupLocationId', 'pickupLocationName',
+          'zoneId', 'zoneName', 'address', 'notes', 'paymentMethod', 'items',
+          'subtotal', 'deliveryFee', 'discount', 'promoCode', 'total', 'status', 'createdAt'
         ]) &&
         data.id is string && data.id.size() >= 1 && data.id.size() <= 60 &&
         data.orderNumber is string && data.orderNumber.size() >= 3 && data.orderNumber.size() <= 30 &&
         data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
         data.customerPhone is string && data.customerPhone.size() >= 6 && data.customerPhone.size() <= 30 &&
+        (!('fulfillmentType' in data) || data.fulfillmentType in ['delivery', 'pickup']) &&
+        (!('pickupLocationId' in data) || (data.pickupLocationId is string && isValidId(data.pickupLocationId))) &&
+        (!('pickupLocationName' in data) || (data.pickupLocationName is string && data.pickupLocationName.size() <= 80)) &&
         data.zoneId is string && isValidId(data.zoneId) &&
-        data.zoneName is string && data.zoneName.size() >= 1 && data.zoneName.size() <= 60 &&
+        data.zoneName is string && data.zoneName.size() >= 1 && data.zoneName.size() <= 80 &&
         data.address is string && data.address.size() >= 3 && data.address.size() <= 250 &&
         (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
         (!('promoCode' in data) || (data.promoCode is string && data.promoCode.size() <= 30)) &&
@@ -243,9 +263,16 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(zoneId);
     }
 
+    match /pickupLocations/{locationId} {
+      allow get: if isValidId(locationId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(locationId) && isValidPickupLocation(incoming());
+      allow delete: if isAdmin() && isValidId(locationId);
+    }
+
     match /promoCodes/{promoId} {
       allow get: if isValidId(promoId);
-      allow list: if isAdmin();
+      allow list: if isAdmin() || resource.data.active == true;
       allow create, update: if isAdmin() && isValidId(promoId) && isValidPromo(incoming());
       allow delete: if isAdmin() && isValidId(promoId);
     }
@@ -253,8 +280,17 @@ service cloud.firestore {
     match /orders/{orderId} {
       allow get: if isAdmin() && isValidId(orderId);
       allow list: if isAdmin();
-      allow create: if isValidId(orderId) && isValidOrderCreate(incoming()) &&
-        exists(/databases/$(database)/documents/deliveryZones/$(incoming().zoneId));
+      allow create: if isValidId(orderId) && isValidOrderCreate(incoming()) && (
+        (
+          (!('fulfillmentType' in incoming()) || incoming().fulfillmentType == 'delivery') &&
+          exists(/databases/$(database)/documents/deliveryZones/$(incoming().zoneId))
+        ) || (
+          incoming().fulfillmentType == 'pickup' &&
+          'pickupLocationId' in incoming() &&
+          incoming().deliveryFee == 0 &&
+          exists(/databases/$(database)/documents/pickupLocations/$(incoming().pickupLocationId))
+        )
+      );
       allow update: if isAdmin() && isValidId(orderId) && isValidOrderUpdate(incoming()) &&
         incoming().diff(existing()).affectedKeys().hasOnly(['status']);
       allow delete: if isAdmin() && isValidId(orderId);

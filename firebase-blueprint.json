@@ -37,6 +37,9 @@
         "updatedAt": { "type": "number" },
         "catalogCleared": { "type": "boolean" },
         "deletedProductIds": { "type": "array" },
+        "zonesConfigured": { "type": "boolean" },
+        "pickupConfigured": { "type": "boolean" },
+        "promosConfigured": { "type": "boolean" },
         "uiTextAr": { "type": "object" },
         "uiTextEn": { "type": "object" }
       },
@@ -113,6 +116,21 @@
       },
       "required": ["id", "name", "fee", "eta"]
     },
+    "PickupLocation": {
+      "title": "PickupLocation",
+      "description": "Store pickup branch or collection point.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 60 },
+        "name": { "type": "string", "maxLength": 80 },
+        "nameEn": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 200 },
+        "addressEn": { "type": "string", "maxLength": 200 },
+        "hours": { "type": "string", "maxLength": 60 },
+        "hoursEn": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["id", "name", "address"]
+    },
     "PromoCode": {
       "title": "PromoCode",
       "description": "Discount promo code keyed by uppercase code.",
@@ -123,21 +141,25 @@
         "type": { "type": "string", "enum": ["percent", "fixed"] },
         "value": { "type": "number" },
         "minOrder": { "type": "number" },
-        "active": { "type": "boolean" }
+        "active": { "type": "boolean" },
+        "publicVisible": { "type": "boolean" }
       },
       "required": ["id", "code", "type", "value", "minOrder", "active"]
     },
     "Order": {
       "title": "Order",
-      "description": "Customer supermarket delivery order with PII restricted to admins.",
+      "description": "Customer supermarket delivery or pickup order with PII restricted to admins.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 60 },
         "orderNumber": { "type": "string", "maxLength": 30 },
         "customerName": { "type": "string", "maxLength": 80 },
         "customerPhone": { "type": "string", "maxLength": 30 },
+        "fulfillmentType": { "type": "string", "enum": ["delivery", "pickup"] },
+        "pickupLocationId": { "type": "string", "maxLength": 60 },
+        "pickupLocationName": { "type": "string", "maxLength": 80 },
         "zoneId": { "type": "string", "maxLength": 60 },
-        "zoneName": { "type": "string", "maxLength": 60 },
+        "zoneName": { "type": "string", "maxLength": 80 },
         "address": { "type": "string", "maxLength": 250 },
         "notes": { "type": "string", "maxLength": 300 },
         "paymentMethod": { "type": "string", "enum": ["cash", "instapay", "wallet"] },
@@ -173,6 +195,10 @@
     "/deliveryZones/{zoneId}": {
       "schema": { "$ref": "#/entities/DeliveryZone" },
       "description": "Delivery neighborhoods and fees"
+    },
+    "/pickupLocations/{locationId}": {
+      "schema": { "$ref": "#/entities/PickupLocation" },
+      "description": "Store pickup branches and hours"
     },
     "/promoCodes/{promoId}": {
       "schema": { "$ref": "#/entities/PromoCode" },

@@ -10,9 +10,9 @@ import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
 var BUILTIN_THEMES = [
   {
     "id": "neon-acid-obsidian",
-    "name": "\u0646\u064A\u0648\u0646 \u0644\u0627\u064A\u0645 \u0623\u0648\u0628\u0633\u064A\u062F\u064A\u0627\u0646",
-    "nameEn": "Neon Acid Obsidian",
-    "subtitle": "\u0633\u062A\u0627\u064A\u0644 \u062C\u064A\u0646\u0632\u064A \u0646\u064A\u0648\u0646 \u062F\u0627\u0643\u0646 \u0645\u0639 \u0625\u0636\u0627\u0621\u0629 \u0644\u0627\u064A\u0645 \u0648\u0633\u064A\u0627\u0646",
+    "name": "\u062F\u0627\u0643\u0646 \u0645\u0639 \u0644\u0627\u064A\u0645",
+    "nameEn": "Dark Lime Accent",
+    "subtitle": "\u0648\u0627\u062C\u0647\u0629 \u062F\u0627\u0643\u0646\u0629 \u0645\u0631\u064A\u062D\u0629 \u0628\u0623\u0644\u0648\u0627\u0646 \u062E\u0636\u0631\u0627\u0621 \u0648\u0627\u0636\u062D\u0629",
     "isBuiltIn": true,
     "layoutMode": "bento",
     "radiusStyle": "modern",
@@ -32,9 +32,9 @@ var BUILTIN_THEMES = [
   },
   {
     "id": "cyber-cyan-night",
-    "name": "\u0633\u0627\u064A\u0628\u0631 \u0633\u064A\u0627\u0646 \u0646\u0627\u064A\u062A",
-    "nameEn": "Cyber Cyan Night",
-    "subtitle": "\u0646\u064A\u0648\u0646 \u0623\u0632\u0631\u0642 \u0643\u0647\u0631\u0628\u0627\u0626\u064A \u0648\u0625\u0636\u0627\u0621\u0629 \u0628\u0646\u0641\u0633\u062C\u064A\u0629 \u0639\u0644\u0649 \u062E\u0644\u0641\u064A\u0629 \u0644\u064A\u0644\u064A\u0629",
+    "name": "\u0623\u0632\u0631\u0642 \u0644\u064A\u0644\u064A",
+    "nameEn": "Night Cyan",
+    "subtitle": "\u062E\u0644\u0641\u064A\u0629 \u0644\u064A\u0644\u064A\u0629 \u0647\u0627\u062F\u0626\u0629 \u0645\u0639 \u0644\u0645\u0633\u0629 \u0632\u0631\u0642\u0627\u0621",
     "isBuiltIn": true,
     "layoutMode": "grid",
     "radiusStyle": "modern",
@@ -54,9 +54,9 @@ var BUILTIN_THEMES = [
   },
   {
     "id": "hyper-violet-pop",
-    "name": "\u0647\u0627\u064A\u0628\u0631 \u0641\u0627\u064A\u0648\u0644\u064A\u062A \u0628\u0648\u0628",
-    "nameEn": "Hyper Violet Pop",
-    "subtitle": "\u062A\u0648\u0647\u062C \u0628\u0646\u0641\u0633\u062C\u064A \u0639\u0635\u0631\u064A \u0645\u0639 \u0644\u0645\u0633\u0629 \u0646\u064A\u0648\u0646 \u0648\u0631\u062F\u064A",
+    "name": "\u0628\u0646\u0641\u0633\u062C\u064A \u062F\u0627\u0643\u0646",
+    "nameEn": "Deep Violet",
+    "subtitle": "\u062A\u0635\u0645\u064A\u0645 \u0639\u0635\u0631\u064A \u0628\u0644\u0645\u0633\u0629 \u0628\u0646\u0641\u0633\u062C\u064A\u0629 \u0647\u0627\u062F\u0626\u0629",
     "isBuiltIn": true,
     "layoutMode": "bento",
     "radiusStyle": "soft",
@@ -76,9 +76,9 @@ var BUILTIN_THEMES = [
   },
   {
     "id": "neon-mint-light",
-    "name": "\u0646\u064A\u0648\u0646 \u0645\u064A\u0646\u062A \u0644\u0627\u064A\u062A",
-    "nameEn": "Neon Mint Light",
-    "subtitle": "\u0648\u0636\u0639 \u0646\u0647\u0627\u0631\u064A \u0645\u0634\u0631\u0642 \u0645\u0639 \u0625\u0636\u0627\u0621\u0629 \u062E\u0636\u0631\u0627\u0621 \u0646\u064A\u0648\u0646 \u0648\u0627\u0636\u062D\u0629",
+    "name": "\u0623\u062E\u0636\u0631 \u0646\u0647\u0627\u0631\u064A",
+    "nameEn": "Mint Light",
+    "subtitle": "\u0648\u0636\u0639 \u0646\u0647\u0627\u0631\u064A \u0623\u0628\u064A\u0636 \u0645\u0639 \u0644\u0648\u0646 \u0623\u062E\u0636\u0631 \u0648\u0627\u0636\u062D",
     "isBuiltIn": true,
     "layoutMode": "grid",
     "radiusStyle": "modern",
@@ -98,9 +98,9 @@ var BUILTIN_THEMES = [
   },
   {
     "id": "electric-coral-light",
-    "name": "\u0643\u0648\u0631\u0627\u0644 \u0625\u0644\u0643\u062A\u0631\u064A\u0643 \u0644\u0627\u064A\u062A",
-    "nameEn": "Electric Coral Light",
-    "subtitle": "\u0644\u0627\u064A\u062A \u0645\u0648\u062F \u062C\u064A\u0646\u0632\u064A \u062D\u064A\u0648\u064A \u0628\u0644\u0645\u0633\u0629 \u0643\u0648\u0631\u0627\u0644 \u0648\u0628\u0631\u062A\u0642\u0627\u0644\u064A",
+    "name": "\u0646\u0647\u0627\u0631\u064A \u062F\u0627\u0641\u0626",
+    "nameEn": "Warm Coral Light",
+    "subtitle": "\u0648\u0636\u0639 \u0646\u0647\u0627\u0631\u064A \u0628\u0633\u064A\u0637 \u0628\u0644\u0645\u0633\u0629 \u0628\u0631\u062A\u0642\u0627\u0644\u064A\u0629 \u062F\u0627\u0641\u0626\u0629",
     "isBuiltIn": true,
     "layoutMode": "bento",
     "radiusStyle": "soft",
@@ -120,9 +120,9 @@ var BUILTIN_THEMES = [
   },
   {
     "id": "arctic-cobalt-express",
-    "name": "\u0623\u0631\u0643\u062A\u064A\u0643 \u0643\u0648\u0628\u0627\u0644\u062A \u0633\u0631\u064A\u0639",
-    "nameEn": "Arctic Cobalt Express",
-    "subtitle": "\u062A\u062E\u0637\u064A\u0637 \u0633\u0631\u064A\u0639 \u0648\u0646\u0638\u064A\u0641 \u0628\u0627\u0644\u0644\u0648\u0646 \u0627\u0644\u0623\u0628\u064A\u0636 \u0648\u0627\u0644\u0623\u0632\u0631\u0642 \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064A",
+    "name": "\u0623\u0628\u064A\u0636 \u0648\u0623\u0632\u0631\u0642 \u0633\u0631\u064A\u0639",
+    "nameEn": "Cobalt Express",
+    "subtitle": "\u062A\u062E\u0637\u064A\u0637 \u0633\u0631\u064A\u0639 \u0648\u0646\u0638\u064A\u0641 \u0628\u0627\u0644\u0644\u0648\u0646 \u0627\u0644\u0623\u0628\u064A\u0636 \u0648\u0627\u0644\u0623\u0632\u0631\u0642",
     "isBuiltIn": true,
     "layoutMode": "express",
     "radiusStyle": "sharp",
@@ -142,9 +142,9 @@ var BUILTIN_THEMES = [
   },
   {
     "id": "crimson-velvet-noir",
-    "name": "\u0643\u0631\u064A\u0645\u0633\u0648\u0646 \u0631\u0648\u0628\u064A \u0644\u064A\u0644\u064A",
-    "nameEn": "Crimson Velvet Noir",
-    "subtitle": "\u0646\u064A\u0648\u0646 \u0623\u062D\u0645\u0631 \u064A\u0627\u0642\u0648\u062A\u064A \u062C\u0631\u064A\u0621 \u0639\u0644\u0649 \u062E\u0644\u0641\u064A\u0629 \u062F\u0627\u0643\u0646\u0629 \u0641\u0627\u062E\u0631\u0629",
+    "name": "\u064A\u0627\u0642\u0648\u062A\u064A \u0644\u064A\u0644\u064A",
+    "nameEn": "Crimson Noir",
+    "subtitle": "\u0644\u0645\u0633\u0629 \u062D\u0645\u0631\u0627\u0621 \u0648\u0627\u0636\u062D\u0629 \u0639\u0644\u0649 \u062E\u0644\u0641\u064A\u0629 \u062F\u0627\u0643\u0646\u0629",
     "isBuiltIn": true,
     "layoutMode": "bento",
     "radiusStyle": "modern",
@@ -164,9 +164,9 @@ var BUILTIN_THEMES = [
   },
   {
     "id": "solar-gold-luxury",
-    "name": "\u062C\u0648\u0644\u062F \u0631\u0648\u064A\u0627\u0644 \u0625\u064A\u062F\u064A\u0634\u0646",
-    "nameEn": "Solar Gold Luxury",
-    "subtitle": "\u062A\u0635\u0645\u064A\u0645 \u0630\u0647\u0628\u064A \u0641\u0627\u062E\u0631 \u0639\u0644\u0649 \u062E\u0644\u0641\u064A\u0629 \u0641\u062D\u0645\u064A\u0629 \u0628\u062A\u0641\u0627\u0635\u064A\u0644 \u062D\u0627\u062F\u0629",
+    "name": "\u0630\u0647\u0628\u064A \u0641\u062D\u0645\u064A",
+    "nameEn": "Solar Gold",
+    "subtitle": "\u062A\u0635\u0645\u064A\u0645 \u0630\u0647\u0628\u064A \u0628\u0633\u064A\u0637 \u0639\u0644\u0649 \u062E\u0644\u0641\u064A\u0629 \u062F\u0627\u0643\u0646\u0629",
     "isBuiltIn": true,
     "layoutMode": "grid",
     "radiusStyle": "sharp",
@@ -186,9 +186,9 @@ var BUILTIN_THEMES = [
   },
   {
     "id": "emerald-matrix-night",
-    "name": "\u0632\u0645\u0631\u062F \u0645\u0627\u062A\u0631\u064A\u0643\u0633 \u0644\u064A\u0644\u064A",
-    "nameEn": "Emerald Matrix Night",
-    "subtitle": "\u0625\u0636\u0627\u0621\u0629 \u0632\u0645\u0631\u062F\u064A\u0629 \u0646\u064A\u0648\u0646 \u0645\u0639 \u062A\u062E\u0637\u064A\u0637 \u0633\u0631\u064A\u0639 \u0645\u0631\u064A\u062D \u0644\u0644\u0639\u064A\u0646",
+    "name": "\u0632\u0645\u0631\u062F\u064A \u0644\u064A\u0644\u064A",
+    "nameEn": "Emerald Night",
+    "subtitle": "\u062A\u062E\u0637\u064A\u0637 \u0633\u0631\u064A\u0639 \u0648\u0645\u0631\u064A\u062D \u0628\u0627\u0644\u0644\u0648\u0646 \u0627\u0644\u0623\u062E\u0636\u0631 \u0627\u0644\u0632\u0645\u0631\u062F\u064A",
     "isBuiltIn": true,
     "layoutMode": "express",
     "radiusStyle": "soft",
@@ -275,21 +275,21 @@ var BUILTIN_THEMES = [
 ];
 var DEFAULT_DATABASE = {
   "settings": {
-    "storeName": "ZEST MARKET",
-    "storeNameEn": "ZEST MARKET",
+    "storeName": "\u062A\u064A\u0635\u0645\u0627 \u0639\u0628\u062F\u0647",
+    "storeNameEn": "TeSma Abdo",
     "storeLogo": "logo://bolt",
     "defaultLang": "ar",
-    "announcementText": "\u062A\u0648\u0635\u064A\u0644 \u0641\u0648\u0631\u064A \u062E\u0644\u0627\u0644 \u0662\u0665 \u062F\u0642\u064A\u0642\u0629 \xB7 \u0623\u0643\u062B\u0631 \u0645\u0646 4305 \u0645\u0646\u062A\u062C \u062D\u0642\u064A\u0642\u064A \xB7 \u0634\u062D\u0646 \u0645\u062C\u0627\u0646\u064A \u0644\u0644\u0637\u0644\u0628\u0627\u062A \u0641\u0648\u0642 \u0664\u0660\u0660 \u062C.\u0645",
-    "announcementTextEn": "25-min Express Delivery \xB7 4305+ Real Items \xB7 Free shipping over 400 EGP",
-    "showAnnouncement": true,
-    "heroKicker": "\u0633\u0648\u0628\u0631 \u0645\u0627\u0631\u0643\u062A \u0645\u0635\u0631\u064A \u0645\u062A\u0643\u0627\u0645\u0644 \xB7 \u062A\u0648\u0635\u064A\u0644 \u0646\u064A\u0648\u0646 \u0633\u0631\u064A\u0639",
-    "heroKickerEn": "FULL EGYPTIAN SUPERMARKET \xB7 EXPRESS NEON DELIVERY",
-    "heroHeadline": "\u0643\u0644 \u0645\u0642\u0627\u0636\u064A \u0627\u0644\u0633\u0648\u0628\u0631 \u0645\u0627\u0631\u0643\u062A \u0627\u0644\u0645\u0635\u0631\u064A: \u0634\u064A\u0628\u0633\u064A\u060C \u0623\u0644\u0628\u0627\u0646\u060C \u062E\u0636\u0627\u0631\u060C \u0645\u062E\u0628\u0648\u0632\u0627\u062A\u060C \u0645\u0643\u0631\u0648\u0646\u0629\u060C \u0648\u0645\u0634\u0631\u0648\u0628\u0627\u062A \u0644\u0628\u0627\u0628 \u0628\u064A\u062A\u0643",
-    "heroHeadlineEn": "Full Egyptian supermarket aisles: chips, dairy, fresh produce, bakery, pantry & cold drinks",
-    "heroSubheadline": "\u0623\u0643\u062A\u0631 \u0645\u0646 4305 \u0645\u0646\u062A\u062C \u062D\u0642\u064A\u0642\u064A \u0645\u0646 \u0627\u0644\u0633\u0648\u0628\u0631 \u0645\u0627\u0631\u0643\u062A \u0648\u0627\u0644\u0647\u0627\u064A\u0628\u0631 \u0645\u0627\u0631\u0643\u062A \u0627\u0644\u0645\u0635\u0631\u064A \u0628\u0623\u0633\u0639\u0627\u0631 \u0645\u062D\u062F\u062B\u0629 \u0648\u0635\u0648\u0631 \u062D\u0642\u064A\u0642\u064A\u0629 \u0644\u0643\u0644 \u0639\u0628\u0648\u0629 \u0639\u0628\u0631 \u0669 \u0623\u0642\u0633\u0627\u0645 \u064A\u0648\u0645\u064A\u0629.",
-    "heroSubheadlineEn": "Over 4305 real Egyptian supermarket essentials with verified packshots & prices across 9 everyday aisles.",
-    "heroCtaLabel": "\u062A\u0635\u0641\u062D \u0627\u0644\u0623\u0642\u0633\u0627\u0645",
-    "heroCtaLabelEn": "Browse Aisles",
+    "announcementText": "\u062A\u0648\u0635\u064A\u0644 \u0633\u0631\u064A\u0639 \u0641\u064A \u0645\u0631\u0633\u0649 \u0645\u0637\u0631\u0648\u062D",
+    "announcementTextEn": "Fast Delivery in Marsa Matrouh",
+    "showAnnouncement": false,
+    "heroKicker": "\u0645\u0631\u0633\u0649 \u0645\u0637\u0631\u0648\u062D",
+    "heroKickerEn": "MARSA MATROUH",
+    "heroHeadline": "\u0645\u0642\u0627\u0636\u064A \u0628\u064A\u062A\u0643 \u0641\u064A \u0645\u0637\u0631\u0648\u062D \u0644\u0628\u0627\u0628 \u0628\u064A\u062A\u0643",
+    "heroHeadlineEn": "Your Marsa Matrouh supermarket groceries",
+    "heroSubheadline": "\u0627\u0637\u0644\u0628 \u0623\u0648\u0646\u0644\u0627\u064A\u0646 \u0645\u0639 \u062A\u0648\u0635\u064A\u0644 \u0633\u0631\u064A\u0639 \u0623\u0648 \u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u062C\u0627\u0646\u064A \u0645\u0646 \u0627\u0644\u0641\u0631\u0639.",
+    "heroSubheadlineEn": "Order online for fast delivery or free store pickup.",
+    "heroCtaLabel": "\u062A\u0635\u0641\u062D \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A",
+    "heroCtaLabelEn": "Browse Products",
     "heroImage": "",
     "whatsappNumber": "201000000000",
     "currency": "\u062C.\u0645",
@@ -298,19 +298,19 @@ var DEFAULT_DATABASE = {
     "deliveryTimeEstimateEn": "25 - 35 mins",
     "freeDeliveryThreshold": 400,
     "isStoreOpen": true,
-    "instagramHandle": "@zestmarket.eg",
-    "tiktokHandle": "@zestmarket",
-    "footerNote": "\u062A\u062C\u0631\u0628\u0629 \u0633\u0648\u0628\u0631 \u0645\u0627\u0631\u0643\u062A \u0645\u0635\u0631\u064A \u0645\u062A\u0643\u0627\u0645\u0644\u0629 \u0648\u0633\u0631\u064A\u0639\u0629 \u0644\u0643\u0644 \u0627\u062D\u062A\u064A\u0627\u062C\u0627\u062A \u0628\u064A\u062A\u0643 \u0627\u0644\u064A\u0648\u0645\u064A\u0629.",
-    "footerNoteEn": "A fast, modern Egyptian supermarket delivery experience for all your daily essentials.",
+    "instagramHandle": "",
+    "tiktokHandle": "",
+    "footerNote": "\u0633\u0648\u0628\u0631 \u0645\u0627\u0631\u0643\u062A \u062A\u064A\u0635\u0645\u0627 \u0639\u0628\u062F\u0647 \u2014 \u0645\u0631\u0633\u0649 \u0645\u0637\u0631\u0648\u062D",
+    "footerNoteEn": "TeSma Abdo Supermarket \u2014 Marsa Matrouh",
     "activeThemeId": "neon-acid-obsidian",
     "catalogVersion": 8
   },
   "themes": [
     {
       "id": "neon-acid-obsidian",
-      "name": "\u0646\u064A\u0648\u0646 \u0644\u0627\u064A\u0645 \u0623\u0648\u0628\u0633\u064A\u062F\u064A\u0627\u0646",
-      "nameEn": "Neon Acid Obsidian",
-      "subtitle": "\u0633\u062A\u0627\u064A\u0644 \u062C\u064A\u0646\u0632\u064A \u0646\u064A\u0648\u0646 \u062F\u0627\u0643\u0646 \u0645\u0639 \u0625\u0636\u0627\u0621\u0629 \u0644\u0627\u064A\u0645 \u0648\u0633\u064A\u0627\u0646",
+      "name": "\u062F\u0627\u0643\u0646 \u0645\u0639 \u0644\u0627\u064A\u0645",
+      "nameEn": "Dark Lime Accent",
+      "subtitle": "\u0648\u0627\u062C\u0647\u0629 \u062F\u0627\u0643\u0646\u0629 \u0645\u0631\u064A\u062D\u0629 \u0628\u0623\u0644\u0648\u0627\u0646 \u062E\u0636\u0631\u0627\u0621 \u0648\u0627\u0636\u062D\u0629",
       "isBuiltIn": true,
       "layoutMode": "bento",
       "radiusStyle": "modern",
@@ -330,9 +330,9 @@ var DEFAULT_DATABASE = {
     },
     {
       "id": "cyber-cyan-night",
-      "name": "\u0633\u0627\u064A\u0628\u0631 \u0633\u064A\u0627\u0646 \u0646\u0627\u064A\u062A",
-      "nameEn": "Cyber Cyan Night",
-      "subtitle": "\u0646\u064A\u0648\u0646 \u0623\u0632\u0631\u0642 \u0643\u0647\u0631\u0628\u0627\u0626\u064A \u0648\u0625\u0636\u0627\u0621\u0629 \u0628\u0646\u0641\u0633\u062C\u064A\u0629 \u0639\u0644\u0649 \u062E\u0644\u0641\u064A\u0629 \u0644\u064A\u0644\u064A\u0629",
+      "name": "\u0623\u0632\u0631\u0642 \u0644\u064A\u0644\u064A",
+      "nameEn": "Night Cyan",
+      "subtitle": "\u062E\u0644\u0641\u064A\u0629 \u0644\u064A\u0644\u064A\u0629 \u0647\u0627\u062F\u0626\u0629 \u0645\u0639 \u0644\u0645\u0633\u0629 \u0632\u0631\u0642\u0627\u0621",
       "isBuiltIn": true,
       "layoutMode": "grid",
       "radiusStyle": "modern",
@@ -352,9 +352,9 @@ var DEFAULT_DATABASE = {
     },
     {
       "id": "hyper-violet-pop",
-      "name": "\u0647\u0627\u064A\u0628\u0631 \u0641\u0627\u064A\u0648\u0644\u064A\u062A \u0628\u0648\u0628",
-      "nameEn": "Hyper Violet Pop",
-      "subtitle": "\u062A\u0648\u0647\u062C \u0628\u0646\u0641\u0633\u062C\u064A \u0639\u0635\u0631\u064A \u0645\u0639 \u0644\u0645\u0633\u0629 \u0646\u064A\u0648\u0646 \u0648\u0631\u062F\u064A",
+      "name": "\u0628\u0646\u0641\u0633\u062C\u064A \u062F\u0627\u0643\u0646",
+      "nameEn": "Deep Violet",
+      "subtitle": "\u062A\u0635\u0645\u064A\u0645 \u0639\u0635\u0631\u064A \u0628\u0644\u0645\u0633\u0629 \u0628\u0646\u0641\u0633\u062C\u064A\u0629 \u0647\u0627\u062F\u0626\u0629",
       "isBuiltIn": true,
       "layoutMode": "bento",
       "radiusStyle": "soft",
@@ -374,9 +374,9 @@ var DEFAULT_DATABASE = {
     },
     {
       "id": "neon-mint-light",
-      "name": "\u0646\u064A\u0648\u0646 \u0645\u064A\u0646\u062A \u0644\u0627\u064A\u062A",
-      "nameEn": "Neon Mint Light",
-      "subtitle": "\u0648\u0636\u0639 \u0646\u0647\u0627\u0631\u064A \u0645\u0634\u0631\u0642 \u0645\u0639 \u0625\u0636\u0627\u0621\u0629 \u062E\u0636\u0631\u0627\u0621 \u0646\u064A\u0648\u0646 \u0648\u0627\u0636\u062D\u0629",
+      "name": "\u0623\u062E\u0636\u0631 \u0646\u0647\u0627\u0631\u064A",
+      "nameEn": "Mint Light",
+      "subtitle": "\u0648\u0636\u0639 \u0646\u0647\u0627\u0631\u064A \u0623\u0628\u064A\u0636 \u0645\u0639 \u0644\u0648\u0646 \u0623\u062E\u0636\u0631 \u0648\u0627\u0636\u062D",
       "isBuiltIn": true,
       "layoutMode": "grid",
       "radiusStyle": "modern",
@@ -396,9 +396,9 @@ var DEFAULT_DATABASE = {
     },
     {
       "id": "electric-coral-light",
-      "name": "\u0643\u0648\u0631\u0627\u0644 \u0625\u0644\u0643\u062A\u0631\u064A\u0643 \u0644\u0627\u064A\u062A",
-      "nameEn": "Electric Coral Light",
-      "subtitle": "\u0644\u0627\u064A\u062A \u0645\u0648\u062F \u062C\u064A\u0646\u0632\u064A \u062D\u064A\u0648\u064A \u0628\u0644\u0645\u0633\u0629 \u0643\u0648\u0631\u0627\u0644 \u0648\u0628\u0631\u062A\u0642\u0627\u0644\u064A",
+      "name": "\u0646\u0647\u0627\u0631\u064A \u062F\u0627\u0641\u0626",
+      "nameEn": "Warm Coral Light",
+      "subtitle": "\u0648\u0636\u0639 \u0646\u0647\u0627\u0631\u064A \u0628\u0633\u064A\u0637 \u0628\u0644\u0645\u0633\u0629 \u0628\u0631\u062A\u0642\u0627\u0644\u064A\u0629 \u062F\u0627\u0641\u0626\u0629",
       "isBuiltIn": true,
       "layoutMode": "bento",
       "radiusStyle": "soft",
@@ -442,7 +442,7 @@ var DEFAULT_DATABASE = {
       "id": "crimson-velvet-noir",
       "name": "\u0643\u0631\u064A\u0645\u0633\u0648\u0646 \u0631\u0648\u0628\u064A \u0644\u064A\u0644\u064A",
       "nameEn": "Crimson Velvet Noir",
-      "subtitle": "\u0646\u064A\u0648\u0646 \u0623\u062D\u0645\u0631 \u064A\u0627\u0642\u0648\u062A\u064A \u062C\u0631\u064A\u0621 \u0639\u0644\u0649 \u062E\u0644\u0641\u064A\u0629 \u062F\u0627\u0643\u0646\u0629 \u0641\u0627\u062E\u0631\u0629",
+      "subtitle": "\u0623\u062D\u0645\u0631 \u064A\u0627\u0642\u0648\u062A\u064A \u062C\u0631\u064A\u0621 \u0639\u0644\u0649 \u062E\u0644\u0641\u064A\u0629 \u062F\u0627\u0643\u0646\u0629 \u0641\u0627\u062E\u0631\u0629",
       "isBuiltIn": true,
       "layoutMode": "bento",
       "radiusStyle": "modern",
@@ -486,7 +486,7 @@ var DEFAULT_DATABASE = {
       "id": "emerald-matrix-night",
       "name": "\u0632\u0645\u0631\u062F \u0645\u0627\u062A\u0631\u064A\u0643\u0633 \u0644\u064A\u0644\u064A",
       "nameEn": "Emerald Matrix Night",
-      "subtitle": "\u0625\u0636\u0627\u0621\u0629 \u0632\u0645\u0631\u062F\u064A\u0629 \u0646\u064A\u0648\u0646 \u0645\u0639 \u062A\u062E\u0637\u064A\u0637 \u0633\u0631\u064A\u0639 \u0645\u0631\u064A\u062D \u0644\u0644\u0639\u064A\u0646",
+      "subtitle": "\u0625\u0636\u0627\u0621\u0629 \u0632\u0645\u0631\u062F\u064A\u0629 \u0645\u0639 \u062A\u062E\u0637\u064A\u0637 \u0633\u0631\u064A\u0639 \u0645\u0631\u064A\u062D \u0644\u0644\u0639\u064A\u0646",
       "isBuiltIn": true,
       "layoutMode": "express",
       "radiusStyle": "soft",
@@ -79235,6 +79235,190 @@ var DEFAULT_DATABASE = {
       "featured": false,
       "inStock": true,
       "createdAt": "2026-11-29T02:17:40.000Z"
+    },
+    {
+      "id": "prod-4315",
+      "name": "\u0639\u062F\u0633 \u0628\u062C\u0628\u0629 \u0628\u0644\u062F\u064A \u0646\u0642\u064A 500 \u062C\u0631\u0627\u0645",
+      "nameEn": "Egyptian Brown Lentils 500g",
+      "brand": "\u0623\u0628\u0648 \u0639\u0648\u0641 / \u0633\u0627\u064A\u0628 \u0641\u0627\u062E\u0631",
+      "brandEn": "Local Pantry",
+      "categoryId": "cat-pantry",
+      "price": 45,
+      "unit": "500 \u062C\u0631\u0627\u0645",
+      "unitEn": "500 g",
+      "stock": 90,
+      "badge": "\u0623\u0633\u0627\u0633\u064A \u0644\u0644\u0643\u0634\u0631\u064A",
+      "badgeEn": "Koshari Staple",
+      "description": "\u0639\u062F\u0633 \u0628\u062C\u0628\u0629 \u0628\u0644\u062F\u064A \u0646\u0642\u064A \u0633\u0631\u064A\u0639 \u0627\u0644\u062A\u0633\u0648\u064A\u0629 \u2014 \u0623\u0633\u0627\u0633\u064A \u0644\u0644\u0643\u0634\u0631\u064A \u0627\u0644\u0645\u0635\u0631\u064A \u0648\u0627\u0644\u0623\u0643\u0644\u0627\u062A \u0627\u0644\u0634\u0639\u0628\u064A\u0629.",
+      "descriptionEn": "Clean Egyptian brown lentils (500 g) \u2014 essential staple for authentic Koshari.",
+      "image": "/assets/staples/lentils-brown.svg",
+      "featured": true,
+      "inStock": true,
+      "createdAt": "2026-12-01T10:00:00.000Z"
+    },
+    {
+      "id": "prod-4316",
+      "name": "\u0639\u062F\u0633 \u0623\u0635\u0641\u0631 \u0641\u0627\u062E\u0631 \u0645\u062C\u0631\u0648\u0634 500 \u062C\u0631\u0627\u0645",
+      "nameEn": "Yellow Split Lentils 500g",
+      "brand": "\u0645\u0643\u0631\u0648\u0646\u0629 \u0648\u0623\u0631\u0632 \u0648\u0632\u064A\u062A \u0648\u0633\u0644\u0639 \u0623\u0633\u0627\u0633\u064A\u0629",
+      "brandEn": "Pasta, Rice & Pantry",
+      "categoryId": "cat-pantry",
+      "price": 48,
+      "unit": "500 \u062C\u0631\u0627\u0645",
+      "unitEn": "500 g",
+      "stock": 85,
+      "description": "\u0639\u062F\u0633 \u0623\u0635\u0641\u0631 \u0641\u0627\u062E\u0631 \u0645\u062C\u0631\u0648\u0634 \u0644\u0644\u0634\u0648\u0631\u0628\u0629 \u0648\u0627\u0644\u0643\u0634\u0631\u064A \u0627\u0644\u0625\u0633\u0643\u0646\u062F\u0631\u0627\u0646\u064A \u2014 500 \u062C\u0631\u0627\u0645.",
+      "descriptionEn": "Premium yellow split lentils (500 g) for soup and Alexandrian Koshari.",
+      "image": "/assets/staples/lentils-yellow.svg",
+      "featured": false,
+      "inStock": true,
+      "createdAt": "2026-12-01T10:01:00.000Z"
+    },
+    {
+      "id": "prod-4317",
+      "name": "\u062D\u0645\u0635 \u0627\u0644\u0634\u0627\u0645 \u0648\u062D\u0645\u0635 \u0637\u0628\u062E \u0641\u0627\u062E\u0631 500 \u062C\u0631\u0627\u0645",
+      "nameEn": "Dry Chickpeas (Hummus El Sham) 500g",
+      "brand": "\u0645\u0643\u0631\u0648\u0646\u0629 \u0648\u0623\u0631\u0632 \u0648\u0632\u064A\u062A \u0648\u0633\u0644\u0639 \u0623\u0633\u0627\u0633\u064A\u0629",
+      "brandEn": "Pasta, Rice & Pantry",
+      "categoryId": "cat-pantry",
+      "price": 52,
+      "unit": "500 \u062C\u0631\u0627\u0645",
+      "unitEn": "500 g",
+      "stock": 75,
+      "description": "\u062D\u0645\u0635 \u0634\u0627\u0645 \u0643\u0628\u064A\u0631 \u0627\u0644\u062D\u0628\u0629 \u0641\u0627\u062E\u0631 \u0644\u0644\u0643\u0634\u0631\u064A \u0627\u0644\u0645\u0635\u0631\u064A \u0648\u062D\u0645\u0635 \u0627\u0644\u0634\u0627\u0645 \u0648\u0627\u0644\u0633\u0644\u0637\u0627\u062A.",
+      "descriptionEn": "Large dry chickpeas (500 g) for Koshari, Hummus El Sham and cooking.",
+      "image": "/assets/staples/chickpeas.svg",
+      "featured": true,
+      "inStock": true,
+      "createdAt": "2026-12-01T10:02:00.000Z"
+    },
+    {
+      "id": "prod-4318",
+      "name": "\u0628\u0635\u0644 \u0623\u062D\u0645\u0631 \u0628\u0644\u062F\u064A \u0637\u0627\u0632\u062C \u0648\u0632\u0646 1 \u0643\u062C\u0645",
+      "nameEn": "Fresh Red Onions (1 kg)",
+      "brand": "\u062E\u0636\u0627\u0631 \u0648\u0641\u0627\u0643\u0647\u0629 \u0637\u0627\u0632\u062C\u0629",
+      "brandEn": "Fresh Produce",
+      "categoryId": "cat-produce",
+      "price": 26,
+      "unit": "1 \u0643\u062C\u0645",
+      "unitEn": "1 kg",
+      "stock": 110,
+      "badge": "\u0637\u0627\u0632\u062C \u064A\u0648\u0645\u064A\u0627\u064B",
+      "badgeEn": "Daily Fresh",
+      "description": "\u0628\u0635\u0644 \u0623\u062D\u0645\u0631 \u0628\u0644\u062F\u064A \u0637\u0627\u0632\u062C \u0645\u0642\u0631\u0645\u0634 \u2014 \u0645\u0645\u062A\u0627\u0632 \u0644\u062A\u0642\u0644\u064A\u0629 \u0627\u0644\u0643\u0634\u0631\u064A \u0648\u0627\u0644\u0645\u062D\u0634\u064A \u0648\u0627\u0644\u0637\u0628\u064A\u062E.",
+      "descriptionEn": "Crisp Egyptian red onions (1 kg) \u2014 ideal for crispy Koshari onions, Mahshi & cooking.",
+      "image": "/assets/staples/red-onion.svg",
+      "featured": true,
+      "inStock": true,
+      "createdAt": "2026-12-01T10:03:00.000Z"
+    },
+    {
+      "id": "prod-4319",
+      "name": "\u0643\u0645\u0648\u0646 \u0646\u0627\u0639\u0645 \u0645\u0637\u062D\u0648\u0646 \u0641\u0627\u062E\u0631 100 \u062C\u0631\u0627\u0645",
+      "nameEn": "Ground Cumin Spice 100g",
+      "brand": "\u0628\u0647\u0627\u0631\u0627\u062A \u0648\u062A\u0648\u0627\u0628\u0644",
+      "brandEn": "Spices & Herbs",
+      "categoryId": "cat-pantry",
+      "price": 34,
+      "unit": "100 \u062C\u0631\u0627\u0645",
+      "unitEn": "100 g",
+      "stock": 95,
+      "description": "\u0643\u0645\u0648\u0646 \u0628\u0644\u062F\u064A \u0646\u0627\u0639\u0645 \u0628\u0631\u064A\u062D\u0629 \u0642\u0648\u064A\u0629 \u2014 \u0623\u0633\u0627\u0633\u064A \u0644\u062F\u0642\u0629 \u0627\u0644\u0643\u0634\u0631\u064A \u0648\u0627\u0644\u0641\u0648\u0644 \u0648\u0627\u0644\u0645\u062D\u0634\u064A \u0648\u0627\u0644\u0633\u0645\u0643.",
+      "descriptionEn": "Aromatic ground cumin (100 g) \u2014 essential for Koshari Daqqa, Foul & Mahshi.",
+      "image": "/assets/staples/cumin.svg",
+      "featured": false,
+      "inStock": true,
+      "createdAt": "2026-12-01T10:04:00.000Z"
+    },
+    {
+      "id": "prod-4320",
+      "name": "\u0643\u0632\u0628\u0631\u0629 \u062C\u0627\u0641\u0629 \u0645\u0637\u062D\u0648\u0646\u0629 100 \u062C\u0631\u0627\u0645",
+      "nameEn": "Ground Coriander Spice 100g",
+      "brand": "\u0628\u0647\u0627\u0631\u0627\u062A \u0648\u062A\u0648\u0627\u0628\u0644",
+      "brandEn": "Spices & Herbs",
+      "categoryId": "cat-pantry",
+      "price": 24,
+      "unit": "100 \u062C\u0631\u0627\u0645",
+      "unitEn": "100 g",
+      "stock": 95,
+      "description": "\u0643\u0632\u0628\u0631\u0629 \u062C\u0627\u0641\u0629 \u0646\u0627\u0639\u0645\u0629 \u0644\u0637\u0634\u0629 \u0627\u0644\u0645\u0644\u0648\u062E\u064A\u0629 \u0648\u062F\u0642\u0629 \u0627\u0644\u0643\u0634\u0631\u064A \u0648\u062A\u062A\u0628\u064A\u0644 \u0627\u0644\u0644\u062D\u0648\u0645.",
+      "descriptionEn": "Ground dry coriander (100 g) \u2014 essential for Molokhia Tasha and Egyptian dishes.",
+      "image": "/assets/staples/coriander.svg",
+      "featured": false,
+      "inStock": true,
+      "createdAt": "2026-12-01T10:05:00.000Z"
+    },
+    {
+      "id": "prod-4321",
+      "name": "\u0634\u0637\u0629 \u062D\u0645\u0631\u0627\u0621 \u062D\u0627\u0631\u0629 \u0645\u0637\u062D\u0648\u0646\u0629 100 \u062C\u0631\u0627\u0645",
+      "nameEn": "Ground Red Chili Powder 100g",
+      "brand": "\u0628\u0647\u0627\u0631\u0627\u062A \u0648\u062A\u0648\u0627\u0628\u0644",
+      "brandEn": "Spices & Herbs",
+      "categoryId": "cat-pantry",
+      "price": 22,
+      "unit": "100 \u062C\u0631\u0627\u0645",
+      "unitEn": "100 g",
+      "stock": 90,
+      "description": "\u0634\u0637\u0629 \u062D\u0645\u0631\u0627\u0621 \u062D\u0627\u0631\u0629 \u0644\u0635\u0644\u0635\u0629 \u0627\u0644\u0643\u0634\u0631\u064A \u0648\u0627\u0644\u0645\u0634\u0648\u064A\u0627\u062A \u0648\u0627\u0644\u062A\u062A\u0628\u064A\u0644\u0627\u062A.",
+      "descriptionEn": "Hot red chili powder (100 g) for Koshari hot sauce and marinades.",
+      "image": "/assets/staples/chili.svg",
+      "featured": false,
+      "inStock": true,
+      "createdAt": "2026-12-01T10:06:00.000Z"
+    },
+    {
+      "id": "prod-4322",
+      "name": "\u0645\u0631\u0642\u0629 \u062F\u062C\u0627\u062C \u0641\u0627\u064A\u0646 \u0641\u0648\u062F\u0632 8 \u0645\u0643\u0639\u0628\u0627\u062A",
+      "nameEn": "Fine Foods Chicken Bouillon (8 Cubes)",
+      "brand": "\u0641\u0627\u064A\u0646 \u0641\u0648\u062F\u0632",
+      "brandEn": "Fine Foods",
+      "categoryId": "cat-pantry",
+      "price": 18,
+      "unit": "8 \u0645\u0643\u0639\u0628\u0627\u062A",
+      "unitEn": "8 Cubes",
+      "stock": 120,
+      "description": "\u0645\u0643\u0639\u0628\u0627\u062A \u0645\u0631\u0642\u0629 \u062F\u062C\u0627\u062C \u063A\u0646\u064A\u0629 \u0644\u0644\u0645\u062D\u0634\u064A \u0648\u0627\u0644\u0645\u0644\u0648\u062E\u064A\u0629 \u0648\u0627\u0644\u0634\u0648\u0631\u0628\u0629 \u0648\u0627\u0644\u0628\u0634\u0627\u0645\u064A\u0644 \u0627\u0644\u0627\u0642\u062A\u0635\u0627\u062F\u064A.",
+      "descriptionEn": "Chicken stock bouillon cubes (8 pcs) for Mahshi, Molokhia, soup and Bechamel.",
+      "image": "/assets/staples/bouillon.svg",
+      "featured": false,
+      "inStock": true,
+      "createdAt": "2026-12-01T10:07:00.000Z"
+    },
+    {
+      "id": "prod-4323",
+      "name": "\u062E\u0636\u0631\u0629 \u0645\u062D\u0634\u064A \u0645\u0634\u0643\u0644\u0629 \u0637\u0627\u0632\u062C\u0629 (\u0634\u0628\u062A \u0648\u0628\u0642\u062F\u0648\u0646\u0633 \u0648\u0643\u0632\u0628\u0631\u0629)",
+      "nameEn": "Fresh Mahshi Herbs Bundle (Dill, Parsley, Coriander)",
+      "brand": "\u062E\u0636\u0627\u0631 \u0648\u0641\u0627\u0643\u0647\u0629 \u0637\u0627\u0632\u062C\u0629",
+      "brandEn": "Fresh Produce",
+      "categoryId": "cat-produce",
+      "price": 12,
+      "unit": "\u0631\u0628\u0637\u0629 \u0645\u0634\u0643\u0644\u0629",
+      "unitEn": "1 Bundle",
+      "stock": 100,
+      "description": "\u0631\u0628\u0637\u0629 \u062E\u0636\u0631\u0629 \u0645\u062D\u0634\u064A \u0637\u0627\u0632\u062C\u0629 (\u0634\u0628\u062A + \u0628\u0642\u062F\u0648\u0646\u0633 + \u0643\u0632\u0628\u0631\u0629 \u062E\u0636\u0631\u0627\u0621) \u062C\u0627\u0647\u0632\u0629 \u0644\u0644\u063A\u0633\u064A\u0644 \u0648\u0627\u0644\u0641\u0631\u0645.",
+      "descriptionEn": "Fresh dill, parsley & coriander bundle (1 pack) for Mahshi & salads.",
+      "image": "/assets/staples/mahshi-herbs.svg",
+      "featured": false,
+      "inStock": true,
+      "createdAt": "2026-12-01T10:08:00.000Z"
+    },
+    {
+      "id": "prod-4324",
+      "name": "\u0643\u0646\u0648\u0631 \u062E\u0644\u0637\u0629 \u0627\u0644\u0628\u0634\u0627\u0645\u064A\u0644 \u0627\u0644\u0623\u0635\u0644\u064A\u0629 70 \u062C\u0631\u0627\u0645",
+      "nameEn": "Knorr Bechamel Sauce Mix 70g",
+      "brand": "\u0643\u0646\u0648\u0631",
+      "brandEn": "Knorr",
+      "categoryId": "cat-pantry",
+      "price": 22,
+      "unit": "70 \u062C\u0631\u0627\u0645",
+      "unitEn": "70 g",
+      "stock": 80,
+      "description": "\u062E\u0644\u0637\u0629 \u0627\u0644\u0628\u0634\u0627\u0645\u064A\u0644 \u0627\u0644\u062C\u0627\u0647\u0632\u0629 \u0627\u0644\u0633\u0631\u064A\u0639\u0629 \u0644\u0635\u064A\u0646\u064A\u0629 \u0645\u0643\u0631\u0648\u0646\u0629 \u0628\u0634\u0627\u0645\u064A\u0644 \u0643\u0631\u064A\u0645\u064A \u0648\u0645\u0638\u0628\u0648\u0637\u0629.",
+      "descriptionEn": "Instant creamy Bechamel sauce mix (70 g) for quick baked pasta.",
+      "image": "/assets/staples/bechamel-mix.svg",
+      "featured": false,
+      "inStock": true,
+      "createdAt": "2026-12-01T10:09:00.000Z"
     }
   ],
   "deliveryZones": [
@@ -79271,22 +79455,44 @@ var DEFAULT_DATABASE = {
       "etaEn": "30 mins"
     }
   ],
+  "pickupLocations": [
+    {
+      "id": "pickup-alex-st",
+      "name": "\u0641\u0631\u0639 \u0634\u0627\u0631\u0639 \u0625\u0633\u0643\u0646\u062F\u0631\u064A\u0629 \u0627\u0644\u0631\u0626\u064A\u0633\u064A",
+      "nameEn": "Alexandria St. Main Branch",
+      "address": "\u0645\u0631\u0633\u0649 \u0645\u0637\u0631\u0648\u062D \u2014 \u0634\u0627\u0631\u0639 \u0625\u0633\u0643\u0646\u062F\u0631\u064A\u0629 \u0627\u0644\u0631\u0626\u064A\u0633\u064A",
+      "addressEn": "Marsa Matrouh \u2014 Main Alexandria St.",
+      "hours": "\u064A\u0648\u0645\u064A\u0627\u064B 9 \u0635\u0628\u0627\u062D\u0627\u064B - 12 \u0645\u0646\u062A\u0635\u0641 \u0627\u0644\u0644\u064A\u0644",
+      "hoursEn": "Daily 9 AM - 12 AM"
+    },
+    {
+      "id": "pickup-alam-roum",
+      "name": "\u0641\u0631\u0639 \u0639\u0644\u0645 \u0627\u0644\u0631\u0648\u0645",
+      "nameEn": "Alam El Roum Branch",
+      "address": "\u0645\u0631\u0633\u0649 \u0645\u0637\u0631\u0648\u062D \u2014 \u0637\u0631\u064A\u0642 \u0639\u0644\u0645 \u0627\u0644\u0631\u0648\u0645",
+      "addressEn": "Marsa Matrouh \u2014 Alam El Roum Rd.",
+      "hours": "\u064A\u0648\u0645\u064A\u0627\u064B 10 \u0635\u0628\u0627\u062D\u0627\u064B - 12 \u0645\u0646\u062A\u0635\u0641 \u0627\u0644\u0644\u064A\u0644",
+      "hoursEn": "Daily 10 AM - 12 AM"
+    }
+  ],
   "promoCodes": [
     {
-      "id": "ZEST10",
-      "code": "ZEST10",
+      "id": "SAVE10",
+      "code": "SAVE10",
       "type": "percent",
       "value": 10,
       "minOrder": 200,
-      "active": true
+      "active": true,
+      "publicVisible": false
     },
     {
-      "id": "NEON50",
-      "code": "NEON50",
+      "id": "OFF50",
+      "code": "OFF50",
       "type": "fixed",
       "value": 50,
       "minOrder": 350,
-      "active": true
+      "active": true,
+      "publicVisible": false
     }
   ],
   "orders": [
@@ -79338,9 +79544,27 @@ function normalizeArabic(text) {
 function stripDescriptionBoilerplate(desc) {
   return (desc || "").replace(/—\s*متوفر طازج وبأفضل سعر في قسم[^.]*\.?/g, "").replace(/—\s*Fresh Egyptian supermarket staple in[^.]*\.?/gi, "").trim();
 }
+var TOKEN_SYNONYMS = {
+  \u062A\u0648\u0645: ["\u062B\u0648\u0645"],
+  \u062B\u0648\u0645: ["\u062A\u0648\u0645"],
+  \u0644\u0628\u0646: ["\u062D\u0644\u064A\u0628"],
+  \u062D\u0644\u064A\u0628: ["\u0644\u0628\u0646"],
+  \u0631\u0632: ["\u0627\u0631\u0632"],
+  \u0627\u0631\u0632: ["\u0631\u0632"],
+  \u0641\u0631\u0627\u062E: ["\u062F\u062C\u0627\u062C"],
+  \u062F\u062C\u0627\u062C: ["\u0641\u0631\u0627\u062E"],
+  \u0633\u0645\u0646\u0647: ["\u0633\u0645\u0646"],
+  \u0632\u0628\u062F\u0647: ["\u0632\u0628\u062F", "\u0633\u0645\u0646"],
+  \u0645\u0642\u0635\u0648\u0635\u0647: ["\u0645\u0631\u0645\u0631\u064A\u0647", "\u0647\u0644\u0627\u0644\u064A\u0647", "\u062E\u0648\u0627\u062A\u0645"],
+  \u0645\u0627\u062C\u064A: ["\u0645\u0631\u0642\u0647"],
+  \u0645\u0631\u0642: ["\u0645\u0631\u0642\u0647"],
+  \u0628\u0642\u062F\u0648\u0646\u0633: ["\u062E\u0636\u0631\u0647", "\u0645\u062D\u0634\u064A"],
+  \u0634\u0628\u062A: ["\u062E\u0636\u0631\u0647", "\u0645\u062D\u0634\u064A"]
+};
 function tokenizeQuery(query) {
   const norm = normalizeArabic(query);
   const stopWords = /* @__PURE__ */ new Set([
+    // Arabic stopwords
     "\u0639\u0627\u064A\u0632",
     "\u0639\u0627\u0648\u0632",
     "\u0627\u0628\u063A\u064A",
@@ -79384,14 +79608,51 @@ function tokenizeQuery(query) {
     "\u0627\u0643\u0644\u0647",
     "\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647",
     "\u062F\u0644\u0648\u0642\u062A\u064A",
-    "\u0628\u0633\u0631\u0639\u0647"
+    "\u0628\u0633\u0631\u0639\u0647",
+    "\u0645\u0635\u0631\u064A",
+    "\u0645\u0635\u0631\u0649",
+    // English stopwords
+    "want",
+    "need",
+    "make",
+    "cook",
+    "recipe",
+    "ingredients",
+    "for",
+    "with",
+    "and",
+    "the",
+    "please",
+    "how",
+    "price",
+    "buy",
+    "get",
+    "add",
+    "cart",
+    "bag",
+    "show",
+    "me",
+    "some",
+    "find",
+    "have",
+    "you",
+    "what",
+    "can",
+    "zizo"
   ]);
   const tokens = [];
   for (const raw of norm.split(" ")) {
     if (raw.length < 2 || stopWords.has(raw)) continue;
     tokens.push(raw);
     if (raw.startsWith("\u0627\u0644") && raw.length > 3) {
-      tokens.push(raw.slice(2));
+      const stripped = raw.slice(2);
+      tokens.push(stripped);
+      if (TOKEN_SYNONYMS[stripped]) {
+        tokens.push(...TOKEN_SYNONYMS[stripped]);
+      }
+    }
+    if (TOKEN_SYNONYMS[raw]) {
+      tokens.push(...TOKEN_SYNONYMS[raw]);
     }
   }
   return Array.from(new Set(tokens));
@@ -79399,90 +79660,177 @@ function tokenizeQuery(query) {
 function matchesToken(words, fullText, token) {
   if (!token) return false;
   if (token.length <= 3) {
-    return words.includes(token);
+    return words.some((w) => w === token || w === `\u0627\u0644${token}`);
   }
   return words.some((w) => w === token || w.startsWith(token) || w.includes(token)) || fullText.includes(token);
 }
 var RECIPE_TEMPLATES = [
   {
-    id: "mahshi",
-    keywords: ["\u0645\u062D\u0634\u064A", "\u0643\u0631\u0646\u0628", "\u0648\u0631\u0642 \u0639\u0646\u0628", "\u0628\u0627\u0630\u0646\u062C\u0627\u0646", "\u0643\u0648\u0633\u0647", "\u0645\u0645\u0628\u0627\u0631"],
+    id: "koshari",
+    keywords: ["\u0643\u0634\u0631\u064A", "\u0643\u0634\u0631\u0649", "koshari", "koshary"],
     excludedCategoryIds: ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks", "cat-bakery"],
-    reply: "\u064A\u0627 \u062E\u0637\u064A\u0631! \u0623\u062D\u0644\u0649 \u062D\u0644\u0629 \u0645\u062D\u0634\u064A \u0645\u0634\u0643\u0644 \u0639\u0644\u0649 \u0623\u0635\u0644\u0647 \u{1FAD3}\u{1F336}\uFE0F:\n\u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631 \u0648\u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644:\n1. \u0623\u0631\u0632 \u0645\u0635\u0631\u064A \u0645\u063A\u0633\u0648\u0644 \u0648\u0645\u0635\u0641\u0649 (1 \u0643\u064A\u0644\u0648) \u2014 \u0648\u064A\u0641\u0636\u0644 \u0628\u062F\u0648\u0646 \u0646\u0642\u0639 \u0643\u062A\u064A\u0631.\n2. \u0639\u0635\u064A\u0631 \u0637\u0645\u0627\u0637\u0645 \u0641\u0631\u064A\u0634 + \u0635\u0644\u0635\u0629 \u0637\u0645\u0627\u0637\u0645 \u0645\u0631\u0643\u0632\u0629 + \u0628\u0635\u0644 \u0645\u0641\u0631\u0648\u0645 \u0648\u062A\u0648\u0645.\n3. \u0632\u064A\u062A \u0630\u0631\u0629 \u0623\u0648 \u0639\u0628\u0627\u062F \u0634\u0645\u0633 + \u0645\u0639\u0644\u0642\u0629 \u0633\u0645\u0646\u0629 \u0628\u0644\u062F\u064A \u0644\u062A\u0644\u0645\u064A\u0639 \u0627\u0644\u062E\u0644\u0637\u0629.\n4. \u062E\u0636\u0627\u0631 \u0627\u0644\u0645\u062D\u0634\u064A (\u0628\u0627\u0630\u0646\u062C\u0627\u0646 \u0645\u0642\u0648\u0631\u060C \u0643\u0648\u0633\u0629 \u0645\u0642\u0648\u0631\u0629\u060C \u0641\u0644\u0641\u0644 \u0631\u0648\u0645\u064A\u060C \u0623\u0648 \u0643\u0631\u0646\u0628 / \u0648\u0631\u0642 \u0639\u0646\u0628) + \u0641\u0644\u0641\u0644 \u0623\u0633\u0648\u062F \u0648\u0643\u0645\u0648\u0646 \u0648\u0645\u0644\u062D.\n\u062F\u064A \u0627\u0644\u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629 \u0639\u0646\u062F\u0646\u0627 \u0641\u064A \u0627\u0644\u0633\u0648\u0628\u0631 \u0645\u0627\u0631\u0643\u062A \u2014 \u062A\u0642\u062F\u0631 \u062A\u0636\u064A\u0641\u0647\u0627 \u0628\u0636\u063A\u0637\u0629 \u0648\u0627\u062D\u062F\u0629 \u0644\u0644\u0639\u0631\u0628\u0629:",
+    reply: "\u0623\u062D\u0644\u0649 \u062D\u0644\u0629 \u0643\u0634\u0631\u064A \u0645\u0635\u0631\u064A \u0645\u062A\u0643\u0627\u0645\u0644\u0629 \u0632\u064A \u0628\u062A\u0627\u0639 \u0627\u0644\u0645\u062D\u0644\u0627\u062A \u{1F525}\u{1F372}:\n\u0643\u0644 \u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629 \u0628\u062F\u0648\u0646 \u0623\u064A \u0646\u0642\u0635:\n1. \u0627\u0644\u0623\u0631\u0632 \u0648\u0627\u0644\u0639\u062F\u0633: \u0623\u0631\u0632 \u0623\u0628\u064A\u0636 \u0645\u0635\u0631\u064A + \u0639\u062F\u0633 \u0628\u062C\u0628\u0629 \u0645\u0633\u0644\u0648\u0642 + \u0634\u0639\u0631\u064A\u0629 \u0645\u062D\u0645\u0631\u0629 \u0641\u064A \u0627\u0644\u0632\u064A\u062A.\n2. \u0627\u0644\u0645\u0643\u0631\u0648\u0646\u0629: \u0645\u0643\u0631\u0648\u0646\u0629 \u0627\u0633\u0628\u0627\u062C\u062A\u064A + \u0645\u0643\u0631\u0648\u0646\u0629 \u0635\u063A\u064A\u0631\u0629 (\u0645\u0631\u0645\u0631\u064A\u0629 \u0623\u0648 \u062E\u0648\u0627\u062A\u0645) + \u062D\u0645\u0635 \u0627\u0644\u0634\u0627\u0645 \u0645\u0633\u0644\u0648\u0642.\n3. \u0627\u0644\u062A\u0642\u0644\u064A\u0629 (\u0627\u0644\u0628\u0635\u0644): \u0628\u0635\u0644 \u0623\u062D\u0645\u0631 \u0623\u0648 \u0623\u0628\u064A\u0636 \u0645\u062A\u0642\u0637\u0639 \u0634\u0631\u0627\u0626\u062D \u0631\u0641\u064A\u0639\u0629 \u0648\u0645\u062A\u062D\u0645\u0631 \u0641\u064A \u0632\u064A\u062A \u063A\u0632\u064A\u0631 \u0645\u0642\u0631\u0645\u0634.\n4. \u0627\u0644\u0635\u0644\u0635\u0629 \u0648\u0627\u0644\u062F\u0642\u0629 \u0648\u0627\u0644\u0634\u0637\u0629: \u0637\u0645\u0627\u0637\u0645 \u0637\u0627\u0632\u0629 + \u0635\u0644\u0635\u0629 \u0637\u0645\u0627\u0637\u0645 + \u062B\u0648\u0645 \u0645\u0641\u0631\u0648\u0645 + \u062E\u0644 \u0623\u0628\u064A\u0636 + \u0643\u0645\u0648\u0646 \u0646\u0627\u0639\u0645 + \u0634\u0637\u0629 \u062D\u0627\u0631\u0629 + \u0645\u0644\u062D.\n\u{1F4A1} \u0644\u0644\u062A\u0648\u0641\u064A\u0631: \u0627\u0644\u0643\u0634\u0631\u064A \u0623\u0648\u0641\u0631 \u0623\u0643\u0644\u0629 \u0645\u062A\u0643\u0627\u0645\u0644\u0629 \u2014 \u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0639\u0628\u0648\u0627\u062A \u0627\u0644\u0627\u0642\u062A\u0635\u0627\u062F\u064A\u0629 \u0627\u0644\u0633\u0627\u064A\u0628\u0629 \u0648\u062A\u0642\u062F\u0631 \u062A\u0634\u064A\u0644 \u0627\u0644\u062D\u0645\u0635 \u0623\u0648 \u0627\u0644\u0634\u0637\u0629 \u0644\u0648 \u0645\u0634 \u0645\u062A\u0627\u062D\u064A\u0646 \u0641\u064A \u0627\u0644\u0645\u064A\u0632\u0627\u0646\u064A\u0629.\n\u062C\u0645\u0639\u0646\u0627\u0644\u0643 \u0643\u0644 \u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0643\u0634\u0631\u064A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629 \u0639\u0646\u062F\u0646\u0627 \u0641\u064A \u0627\u0644\u0633\u0648\u0628\u0631 \u0645\u0627\u0631\u0643\u062A \u2014 \u0636\u064A\u0641\u0647\u0627 \u0641\u0648\u0631\u0627\u064B:",
+    replyEn: "Complete Authentic Egyptian Koshari \u{1F525}\u{1F372} \u2014 every core ingredient included:\n1. Base: Egyptian white rice + brown lentils + fried vermicelli.\n2. Pasta & Chickpeas: Spaghetti + small elbow/rings pasta + boiled chickpeas.\n3. Crispy Onions: Thinly sliced onions fried golden in oil.\n4. Sauce & Daqqa: Fresh tomatoes + tomato paste + garlic + white vinegar + cumin + chili + salt.\nAll available ingredients ready to add:",
     ingredientSpecs: [
-      { term: "\u0627\u0631\u0632", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0643\u0641\u062A\u0647", "\u062E\u0644\u0637\u0647", "\u062A\u0648\u0627\u0628\u0644", "\u0628\u0633\u0645\u062A\u064A", "\u0645\u0643\u0631\u0648\u0646", "\u0628\u0627\u0644\u0644\u0628\u0646"], preferredKeywords: ["\u0645\u0635\u0631\u064A", "\u0627\u0628\u064A\u0636"] },
-      { term: "\u0628\u0627\u0630\u0646\u062C\u0627\u0646 \u0645\u0642\u0648\u0631", allowedCategoryIds: ["cat-produce"], preferredKeywords: ["\u0645\u0642\u0648\u0631"] },
-      { term: "\u0643\u0648\u0633\u0647 \u0645\u0642\u0648\u0631\u0647", allowedCategoryIds: ["cat-produce"], preferredKeywords: ["\u0645\u0642\u0648\u0631"] },
+      { term: "\u0627\u0631\u0632 \u0627\u0628\u064A\u0636", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0643\u0641\u062A\u0647", "\u062E\u0644\u0637\u0647", "\u062A\u0648\u0627\u0628\u0644", "\u0628\u0633\u0645\u062A\u064A", "\u0628\u0627\u0644\u0644\u0628\u0646", "\u062A\u0648\u0633\u062A", "\u0645\u0643\u0631\u0648\u0646"], preferredKeywords: ["\u0627\u0628\u064A\u0636", "\u0639\u0631\u064A\u0636"] },
+      { term: "\u0639\u062F\u0633 \u0628\u062C\u0628\u0647", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0645\u0643\u0631\u0648\u0646\u0647", "\u0627\u0633\u0628\u0627\u062C\u062A\u064A", "\u062F\u0627\u064A\u062A", "\u0627\u0635\u0641\u0631"], preferredKeywords: ["\u0628\u062C\u0628\u0647"] },
+      { term: "\u0634\u0639\u0631\u064A\u0647", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0627\u0646\u062F\u0648\u0645\u064A", "\u0646\u0648\u062F\u0644\u0632", "\u0633\u0631\u064A\u0639\u0647", "\u0643\u064A\u0644\u0648\u062C\u0632", "\u0645\u0642\u0644\u064A\u0647"], preferredKeywords: ["\u062D\u0648\u0627\u0621", "\u0627\u0644\u0645\u0644\u0643\u0647", "\u0628\u0627\u0631\u064A"] },
+      { term: "\u0645\u0643\u0631\u0648\u0646\u0647 \u0627\u0633\u0628\u0627\u062C\u062A\u064A", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0639\u062F\u0633", "\u062F\u0627\u064A\u062A", "\u0634\u0648\u0641\u0627\u0646"] },
+      { term: "\u0645\u0643\u0631\u0648\u0646\u0647 \u0645\u0631\u0645\u0631\u064A\u0647", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u062F\u0627\u064A\u062A", "\u0634\u0648\u0641\u0627\u0646", "\u062D\u0628\u0647 \u0643\u0627\u0645\u0644\u0647"], preferredKeywords: ["\u0645\u0631\u0645\u0631\u064A\u0647", "\u062E\u0648\u0627\u062A\u0645", "\u0647\u0644\u0627\u0644\u064A\u0647"] },
+      { term: "\u062D\u0645\u0635 \u0627\u0644\u0634\u0627\u0645", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0645\u0643\u0631\u0648\u0646\u0647", "\u0645\u062D\u0645\u0635"] },
+      { term: "\u0628\u0635\u0644", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u0627\u062E\u0636\u0631", "\u0634\u064A\u0628\u0633\u064A", "\u0633\u0646\u0627\u0643\u0633"], preferredKeywords: ["\u0627\u062D\u0645\u0631", "\u0627\u0628\u064A\u0636"] },
+      { term: "\u062B\u0648\u0645", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u062C\u0628\u0646", "\u062C\u0628\u0646\u0647"] },
+      { term: "\u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u0634\u064A\u0631\u0649", "\u062F\u0631\u062C\u0647 \u062B\u0627\u0646\u064A\u0647", "\u0635\u0644\u0635\u0647"] },
       { term: "\u0635\u0644\u0635\u0647 \u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0641\u0648\u0644", "\u0641\u0627\u0635\u0648\u0644\u064A\u0627\u0621", "\u0634\u064A\u0628\u0633\u064A"] },
-      { term: "\u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u0634\u064A\u0628\u0633\u064A", "\u0635\u0644\u0635\u0647"] },
-      { term: "\u0628\u0635\u0644", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u0634\u064A\u0628\u0633\u064A", "\u0633\u0646\u0627\u0643\u0633"] },
+      { term: "\u062E\u0644 \u0627\u0628\u064A\u0636", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u062E\u0644\u064A\u0637", "\u0645\u062E\u0644\u0644", "\u062A\u0641\u0627\u062D", "\u0632\u064A\u062A", "\u0647\u062F\u064A\u0647"], preferredKeywords: ["\u062E\u0644 \u0627\u0628\u064A\u0636"] },
+      { term: "\u0643\u0645\u0648\u0646 \u0646\u0627\u0639\u0645", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u062C\u0628\u0646", "\u062C\u0648\u062F\u0647", "\u0628\u0633\u0643\u0648\u064A\u062A"] },
+      { term: "\u0634\u0637\u0647 \u062D\u0645\u0631\u0627\u0621 \u0645\u0637\u062D\u0648\u0646\u0647", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0646\u0648\u062F\u0644\u0632", "\u0627\u0646\u062F\u0648\u0645\u064A", "\u0641\u0648\u0644", "\u0635\u0644\u0635\u0647"] },
+      { term: "\u0632\u064A\u062A \u0630\u0631\u0647 \u0639\u0628\u0627\u062F \u0627\u0644\u0634\u0645\u0633", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0632\u064A\u062A\u0648\u0646", "\u0634\u064A\u0628\u0633\u064A", "\u0628\u062E\u0627\u062E"], preferredKeywords: ["\u0643\u0631\u064A\u0633\u062A\u0627\u0644", "\u0633\u0644\u0627\u064A\u062A", "\u0639\u0627\u0641\u064A\u0647", "\u0647\u062F\u064A\u0647"] },
+      { term: "\u0645\u0644\u062D \u0637\u0639\u0627\u0645", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u062C\u0628\u0646", "\u062B\u0644\u0627\u062C\u0647", "\u0628\u062D\u0631\u064A"] }
+    ]
+  },
+  {
+    id: "mahshi",
+    keywords: ["\u0645\u062D\u0634\u064A", "\u0643\u0631\u0646\u0628", "\u0648\u0631\u0642 \u0639\u0646\u0628", "\u0628\u0627\u0630\u0646\u062C\u0627\u0646 \u0645\u0642\u0648\u0631", "\u0643\u0648\u0633\u0647 \u0645\u0642\u0648\u0631\u0647", "\u0645\u0645\u0628\u0627\u0631", "mahshi", "grape leaves", "stuffed"],
+    excludedCategoryIds: ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks", "cat-bakery"],
+    reply: "\u064A\u0627 \u062E\u0637\u064A\u0631! \u0623\u062D\u0644\u0649 \u062D\u0644\u0629 \u0645\u062D\u0634\u064A \u0645\u0634\u0643\u0644 \u0639\u0644\u0649 \u0623\u0635\u0644\u0647 \u{1FAD3}\u{1F336}\uFE0F:\n\u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631 \u0648\u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0643\u0627\u0645\u0644\u0629:\n1. \u0627\u0644\u062E\u0644\u0637\u0629: \u0623\u0631\u0632 \u0645\u0635\u0631\u064A \u0645\u063A\u0633\u0648\u0644 \u0648\u0645\u0635\u0641\u0649 + \u0639\u0635\u064A\u0631 \u0637\u0645\u0627\u0637\u0645 \u0641\u0631\u064A\u0634 + \u0635\u0644\u0635\u0629 \u0637\u0645\u0627\u0637\u0645 + \u0628\u0635\u0644 \u0645\u0641\u0631\u0648\u0645 + \u062B\u0648\u0645 + \u062E\u0636\u0631\u0629 \u0645\u062D\u0634\u064A (\u0634\u0628\u062A \u0648\u0628\u0642\u062F\u0648\u0646\u0633 \u0648\u0643\u0632\u0628\u0631\u0629).\n2. \u0627\u0644\u062F\u0647\u0648\u0646 \u0648\u0627\u0644\u0628\u0647\u0627\u0631\u0627\u062A: \u0632\u064A\u062A + \u0645\u0639\u0644\u0642\u0629 \u0633\u0645\u0646\u0629 \u0628\u0644\u062F\u064A + \u0643\u0645\u0648\u0646 + \u0643\u0632\u0628\u0631\u0629 \u062C\u0627\u0641\u0629 + \u0641\u0644\u0641\u0644 \u0623\u0633\u0648\u062F + \u0645\u0643\u0639\u0628 \u0645\u0631\u0642\u0629 \u062F\u062C\u0627\u062C.\n3. \u0627\u0644\u062E\u0636\u0627\u0631: \u0628\u0627\u0630\u0646\u062C\u0627\u0646 \u0645\u0642\u0648\u0631 + \u0643\u0648\u0633\u0629 \u0645\u0642\u0648\u0631\u0629 + \u0641\u0644\u0641\u0644 \u0631\u0648\u0645\u064A \u062D\u0634\u0648 + \u0643\u0631\u0646\u0628 \u0628\u0644\u062F\u064A \u0623\u0648 \u0648\u0631\u0642 \u0639\u0646\u0628.\n\u062F\u064A \u0643\u0644 \u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0645\u062D\u0634\u064A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629 \u0639\u0646\u062F\u0646\u0627 \u2014 \u0636\u064A\u0641 \u0627\u0644\u0644\u064A \u064A\u0646\u0627\u0633\u0628\u0643 \u0628\u0636\u063A\u0637\u0629 \u0648\u0627\u062D\u062F\u0629:",
+    replyEn: "Complete Egyptian Mahshi Feast! \u{1FAD3}\u{1F336}\uFE0F\n\u2022 Filling: Egyptian rice + fresh tomatoes + tomato paste + onions + garlic + fresh dill/parsley/coriander herbs + cumin & coriander.\n\u2022 Veggies: Stuffed eggplant, zucchini, bell peppers, cabbage or grape leaves + oil/ghee & bouillon.\nAll matching items ready to add:",
+    ingredientSpecs: [
+      { term: "\u0627\u0631\u0632 \u0627\u0628\u064A\u0636", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0643\u0641\u062A\u0647", "\u062E\u0644\u0637\u0647", "\u062A\u0648\u0627\u0628\u0644", "\u0628\u0633\u0645\u062A\u064A", "\u0645\u0643\u0631\u0648\u0646", "\u0628\u0627\u0644\u0644\u0628\u0646"], preferredKeywords: ["\u0627\u0628\u064A\u0636", "\u0639\u0631\u064A\u0636"] },
+      { term: "\u062E\u0636\u0631\u0647 \u0645\u062D\u0634\u064A", allowedCategoryIds: ["cat-produce"] },
+      { term: "\u0628\u0627\u0630\u0646\u062C\u0627\u0646 \u0645\u0642\u0648\u0631", allowedCategoryIds: ["cat-produce"], preferredKeywords: ["\u0645\u0642\u0648\u0631"] },
+      { term: "\u0643\u0648\u0633\u0647 \u0645\u0642\u0648\u0631\u0647", allowedCategoryIds: ["cat-produce"], preferredKeywords: ["\u0645\u0642\u0648\u0631\u0647"] },
+      { term: "\u0641\u0644\u0641\u0644 \u0631\u0648\u0645\u064A \u062D\u0634\u0648", allowedCategoryIds: ["cat-produce"], preferredKeywords: ["\u062D\u0634\u0648"] },
       { term: "\u0643\u0631\u0646\u0628 \u0628\u0644\u062F\u064A \u062D\u0634\u0648", allowedCategoryIds: ["cat-produce"], preferredKeywords: ["\u062D\u0634\u0648"] },
       { term: "\u0648\u0631\u0642 \u0639\u0646\u0628", allowedCategoryIds: ["cat-frozen", "cat-produce", "cat-pantry"] },
-      { term: "\u0632\u064A\u062A", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0632\u064A\u062A\u0648\u0646", "\u0634\u064A\u0628\u0633\u064A"] },
+      { term: "\u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u0634\u064A\u0631\u0649", "\u0635\u0644\u0635\u0647"] },
+      { term: "\u0635\u0644\u0635\u0647 \u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0641\u0648\u0644", "\u0641\u0627\u0635\u0648\u0644\u064A\u0627\u0621", "\u0634\u064A\u0628\u0633\u064A"] },
+      { term: "\u0628\u0635\u0644", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u0627\u062E\u0636\u0631", "\u0634\u064A\u0628\u0633\u064A", "\u0633\u0646\u0627\u0643\u0633"], preferredKeywords: ["\u0627\u062D\u0645\u0631", "\u0627\u0628\u064A\u0636"] },
+      { term: "\u062B\u0648\u0645", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u062C\u0628\u0646", "\u062C\u0628\u0646\u0647"] },
+      { term: "\u0643\u0645\u0648\u0646 \u0646\u0627\u0639\u0645", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u062C\u0628\u0646", "\u062C\u0648\u062F\u0647", "\u0628\u0633\u0643\u0648\u064A\u062A"] },
+      { term: "\u0645\u0631\u0642\u0647 \u062F\u062C\u0627\u062C", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0632\u064A\u062A \u0639\u0628\u0627\u062F \u0627\u0644\u0634\u0645\u0633", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0632\u064A\u062A\u0648\u0646", "\u0634\u064A\u0628\u0633\u064A"] },
       { term: "\u0633\u0645\u0646", allowedCategoryIds: ["cat-pantry"] }
     ]
   },
   {
     id: "bechamel",
-    keywords: ["\u0628\u0634\u0627\u0645\u064A\u0644", "\u0645\u0643\u0631\u0648\u0646\u0647 \u0628\u0634\u0627\u0645\u064A\u0644", "\u0646\u062C\u0631\u0633\u0643\u0648", "\u0644\u0627\u0632\u0627\u0646\u064A\u0627"],
+    keywords: ["\u0628\u0634\u0627\u0645\u064A\u0644", "\u0645\u0643\u0631\u0648\u0646\u0647 \u0628\u0634\u0627\u0645\u064A\u0644", "\u0646\u062C\u0631\u0633\u0643\u0648", "\u0644\u0627\u0632\u0627\u0646\u064A\u0627", "bechamel", "lasagna", "pasta bake"],
     excludedCategoryIds: ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks", "cat-bakery"],
-    reply: "\u0635\u064A\u0646\u064A\u0629 \u0627\u0644\u0645\u0643\u0631\u0648\u0646\u0629 \u0628\u0627\u0644\u0628\u0634\u0627\u0645\u064A\u0644 \u0627\u0644\u062E\u0637\u064A\u0631\u0629 \u{1F35D} (\u062D\u0633\u0628 \u0645\u064A\u0632\u0627\u0646\u064A\u062A\u0643):\n\u{1F525} \u0644\u0648 \u0639\u0627\u064A\u0632\u0647\u0627 **\u062C\u0627\u0645\u062F\u0629 \u062C\u062F\u0627\u064B \u0648\u0645\u0638\u0628\u0648\u0637\u0629 \u0639\u0644\u0649 \u0627\u0644\u0622\u062E\u0631**:\n\u2022 \u0645\u0643\u0631\u0648\u0646\u0629 \u0641\u0631\u0646 + \u0644\u062D\u0645\u0629 \u0645\u0641\u0631\u0648\u0645\u0629 \u0645\u062A\u0639\u0635\u062C\u0629 \u0628\u0627\u0644\u0628\u0635\u0644 \u0648\u0627\u0644\u062A\u0648\u0627\u0628\u0644 + \u0633\u0645\u0646\u0629 \u0628\u0644\u062F\u064A/\u0632\u0628\u062F\u0629 + \u0644\u062A\u0631 \u062D\u0644\u064A\u0628 \u0643\u0627\u0645\u0644 \u0627\u0644\u062F\u0633\u0645 + 4 \u0645\u0639\u0627\u0644\u0642 \u062F\u0642\u064A\u0642 + \u062C\u0628\u0646\u0629 \u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627 \u0623\u0648 \u0634\u064A\u062F\u0631 \u0639\u0644\u0649 \u0627\u0644\u0648\u0634 \u0644\u0644\u062A\u062D\u0645\u064A\u0631.\n\u{1F4B0} \u0644\u0648 \u0639\u0627\u064A\u0632\u0647\u0627 **\u0639\u0644\u0649 \u0642\u062F \u0627\u0644\u0625\u064A\u062F \u0648\u062A\u0648\u0641\u0631 \u0641\u0644\u0648\u0633\u0643**:\n\u2022 \u0634\u064A\u0644 \u0627\u0644\u062C\u0628\u0646\u0629 \u0627\u0644\u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627 (\u062A\u0642\u062F\u0631 \u062A\u062F\u0647\u0646 \u0627\u0644\u0648\u0634 \u0628\u064A\u0636\u0629 \u0623\u0648 \u0645\u0639\u0644\u0642\u0629 \u0642\u0634\u0637\u0629/\u0632\u064A\u062A \u0628\u0633 \u0648\u062A\u062A\u062D\u0645\u0631 \u062A\u062D\u0641\u0629!)\u060C \u0648\u0627\u0633\u062A\u062E\u062F\u0645 \u0646\u0635 \u0643\u0645\u064A\u0629 \u0627\u0644\u0644\u062D\u0645\u0629 \u0623\u0648 \u0628\u062F\u0651\u0644\u0647\u0627 \u0628\u0641\u0631\u0627\u062E/\u062A\u0648\u0646\u0629 \u0623\u0648 \u062E\u0636\u0627\u0631 \u0645\u0634\u0643\u0644\u060C \u0648\u0627\u0639\u0645\u0644 \u0627\u0644\u0628\u0634\u0627\u0645\u064A\u0644 \u0628\u0632\u064A\u062A \u0628\u062F\u0644 \u0627\u0644\u0632\u0628\u062F\u0629 \u0623\u0648 \u0628\u0646\u0635 \u0644\u0628\u0646 \u0648\u0646\u0635 \u0634\u0648\u0631\u0628\u0629!\n\u062A\u0641\u0636\u0644 \u0627\u0644\u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629 \u0639\u0646\u062F\u0646\u0627 (\u0645\u0646 \u0627\u0644\u0623\u0648\u0641\u0631 \u0644\u0644\u0623\u0641\u062E\u0645):",
+    reply: "\u0635\u064A\u0646\u064A\u0629 \u0627\u0644\u0645\u0643\u0631\u0648\u0646\u0629 \u0628\u0627\u0644\u0628\u0634\u0627\u0645\u064A\u0644 \u0627\u0644\u062E\u0637\u064A\u0631\u0629 \u{1F35D} (\u0643\u0644 \u0627\u0644\u0645\u0643\u0648\u0646\u0627\u062A + \u062E\u064A\u0627\u0631 \u0627\u0644\u062A\u0648\u0641\u064A\u0631):\n\u{1F525} **\u0639\u0634\u0627\u0646 \u062A\u0637\u0644\u0639 \u0641\u062E\u0645\u0629 \u0648\u062C\u0648\u0633\u064A**:\n\u2022 \u0645\u0643\u0631\u0648\u0646\u0629 \u0641\u0631\u0646 + \u0644\u062D\u0645\u0629 \u0645\u0641\u0631\u0648\u0645\u0629 + \u0628\u0635\u0644 + \u0635\u0644\u0635\u0629 \u0637\u0645\u0627\u0637\u0645 + \u0641\u0644\u0641\u0644 \u0623\u0633\u0648\u062F \u0648\u0633\u0628\u0639 \u0628\u0647\u0627\u0631\u0627\u062A + \u062D\u0644\u064A\u0628 \u0643\u0627\u0645\u0644 \u0627\u0644\u062F\u0633\u0645 + \u062F\u0642\u064A\u0642 \u0623\u0648 \u062E\u0644\u0637\u0629 \u0628\u0634\u0627\u0645\u064A\u0644 + \u0633\u0645\u0646\u0629 \u0628\u0644\u062F\u064A/\u0632\u0628\u062F\u0629 + \u062C\u0628\u0646\u0629 \u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627 \u0639\u0644\u0649 \u0627\u0644\u0648\u0634.\n\u{1F4B0} **\u0644\u0648 \u0639\u0627\u064A\u0632 \u062A\u0648\u0641\u0631 \u0641\u064A \u0627\u0644\u0645\u064A\u0632\u0627\u0646\u064A\u0629**:\n\u2022 \u0634\u064A\u0644 \u0627\u0644\u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627 \u0648\u0627\u062F\u0647\u0646 \u0627\u0644\u0648\u0634 \u0628\u0628\u064A\u0636\u0629 \u0645\u062E\u0641\u0648\u0642\u0629 \u0645\u0639 \u0631\u0634\u0629 \u0641\u0644\u0641\u0644 \u0623\u0633\u0648\u062F\u060C \u0648\u0627\u0633\u062A\u0628\u062F\u0644 \u0646\u0635 \u0627\u0644\u062D\u0644\u064A\u0628 \u0628\u0645\u0631\u0642\u0629 \u062F\u062C\u0627\u062C \u0648\u0632\u064A\u062A \u0628\u062F\u0644 \u0627\u0644\u0632\u0628\u062F\u0629!\n\u062A\u0641\u0636\u0644 \u0643\u0644 \u0627\u0644\u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0645\u062A\u0627\u062D\u0629 \u0641\u064A \u0627\u0644\u0645\u062A\u062C\u0631:",
+    replyEn: "Complete Baked Pasta Bechamel \u{1F35D}:\n\u{1F525} Deluxe: Penne pasta + minced beef + onions + tomato paste + milk + flour/Bechamel mix + butter/ghee + mozzarella.\n\u{1F4B0} Budget-Saver: Swap mozzarella for a beaten egg crust and mix half milk + half chicken bouillon broth!\nAvailable ingredients right here:",
     ingredientSpecs: [
-      { term: "\u0645\u0643\u0631\u0648\u0646\u0647 \u0641\u0631\u0646", allowedCategoryIds: ["cat-pantry"] },
-      { term: "\u062D\u0644\u064A\u0628", allowedCategoryIds: ["cat-dairy"] },
-      { term: "\u062F\u0642\u064A\u0642", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0645\u0643\u0631\u0648\u0646\u0647 \u0641\u0631\u0646", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u062F\u0627\u064A\u062A", "\u0634\u0648\u0641\u0627\u0646"] },
+      { term: "\u0644\u062D\u0645 \u0645\u0641\u0631\u0648\u0645", allowedCategoryIds: ["cat-frozen"] },
+      { term: "\u062D\u0644\u064A\u0628 \u0643\u0627\u0645\u0644 \u0627\u0644\u062F\u0633\u0645", allowedCategoryIds: ["cat-dairy"], excludeKeywords: ["\u0631\u0627\u064A\u0628", "\u0634\u0648\u0643\u0648\u0644\u0627\u062A\u0647", "\u0641\u0631\u0627\u0648\u0644\u0647", "\u0645\u0648\u0632", "\u062A\u0645\u0631", "\u0645\u0643\u062B\u0641", "\u0628\u0633\u0643\u0648\u064A\u062A"] },
+      { term: "\u062E\u0644\u0637\u0647 \u0627\u0644\u0628\u0634\u0627\u0645\u064A\u0644", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u062F\u0642\u064A\u0642", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0628\u062E\u0627\u062E"] },
       { term: "\u0633\u0645\u0646", allowedCategoryIds: ["cat-pantry", "cat-dairy"] },
+      { term: "\u0628\u0635\u0644", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u0627\u062E\u0636\u0631"], preferredKeywords: ["\u0627\u062D\u0645\u0631", "\u0627\u0628\u064A\u0636"] },
+      { term: "\u0635\u0644\u0635\u0647 \u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0641\u0648\u0644", "\u0641\u0627\u0635\u0648\u0644\u064A\u0627\u0621"] },
       { term: "\u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627", allowedCategoryIds: ["cat-dairy"] },
-      { term: "\u0644\u062D\u0645", allowedCategoryIds: ["cat-frozen"] }
+      { term: "\u0645\u0631\u0642\u0647 \u062F\u062C\u0627\u062C", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0641\u0644\u0641\u0644 \u0627\u0633\u0648\u062F \u0645\u0637\u062D\u0648\u0646", allowedCategoryIds: ["cat-produce", "cat-pantry"], excludeKeywords: ["\u0634\u064A\u0628\u0633\u064A", "\u062C\u0628\u0646", "\u0646\u0648\u062F\u0644\u0632", "\u0641\u0648\u0644"] },
+      { term: "\u0628\u064A\u0636", allowedCategoryIds: ["cat-dairy"], excludeKeywords: ["\u062C\u0628\u0646", "\u062C\u0628\u0646\u0647", "\u0634\u0648\u0643\u0648\u0644\u0627\u062A\u0647", "\u0628\u0633\u0643\u0648\u064A\u062A"] }
     ]
   },
   {
-    id: "koshari",
-    keywords: ["\u0643\u0634\u0631\u064A"],
+    id: "moussaka",
+    keywords: ["\u0645\u0633\u0642\u0639\u0647", "\u0645\u0633\u0642\u0639\u0629", "moussaka", "musaka"],
     excludedCategoryIds: ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks", "cat-bakery"],
-    reply: "\u0623\u062D\u0644\u0649 \u0637\u0628\u0642 \u0643\u0634\u0631\u064A \u0645\u0635\u0631\u064A \u0632\u064A \u0628\u062A\u0627\u0639 \u0627\u0644\u0645\u062D\u0644\u0627\u062A \u{1F525}\u{1F372}:\n\u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631 \u0648\u0627\u0644\u062E\u0637\u0648\u0627\u062A:\n1. \u0623\u0631\u0632 \u0645\u0635\u0631\u064A + \u0639\u062F\u0633 \u0628\u062C\u0628\u0629 \u0645\u0633\u0644\u0648\u0642 + \u0645\u0643\u0631\u0648\u0646\u0629 (\u0627\u0633\u0628\u0627\u062C\u062A\u064A \u0648\u0635\u063A\u064A\u0631\u0629).\n2. \u0628\u0635\u0644 \u0645\u0642\u0631\u0645\u0634 \u0645\u062D\u0645\u0631 \u0641\u064A \u0632\u064A\u062A \u063A\u0632\u064A\u0631.\n3. \u0627\u0644\u0635\u0644\u0635\u0629 \u0648\u0627\u0644\u062F\u0642\u0629: \u0637\u0645\u0627\u0637\u0645 \u0648\u0635\u0644\u0635\u0629 \u0648\u062E\u0644 \u0648\u062B\u0648\u0645 \u0648\u0643\u0645\u0648\u0646.\n\u062C\u0645\u0639\u0646\u0627 \u0644\u0643 \u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0643\u0634\u0631\u064A \u0627\u0644\u0645\u0648\u062C\u0648\u062F\u0629 \u0641\u064A \u0627\u0644\u0645\u062A\u062C\u0631:",
+    reply: "\u0623\u062D\u0644\u0649 \u0635\u064A\u0646\u064A\u0629 \u0645\u0633\u0642\u0639\u0629 \u0628\u0644\u062F\u064A \u062A\u0641\u062A\u062D \u0627\u0644\u0646\u0641\u0633 \u{1F346}\u{1F345}:\n\u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631 \u0643\u0627\u0645\u0644\u0629:\n1. \u0628\u0627\u0630\u0646\u062C\u0627\u0646 \u0631\u0648\u0645\u064A \u0645\u062A\u0642\u0637\u0639 \u0648\u0645\u0642\u0644\u064A + \u0641\u0644\u0641\u0644 \u0623\u062E\u0636\u0631 + \u0628\u0637\u0627\u0637\u0633 (\u0627\u062E\u062A\u064A\u0627\u0631\u064A).\n2. \u0627\u0644\u0635\u0644\u0635\u0629: \u0637\u0645\u0627\u0637\u0645 + \u0635\u0644\u0635\u0629 + \u0628\u0635\u0644 + \u062B\u0648\u0645 + \u062E\u0644 \u0623\u0628\u064A\u0636 + \u0643\u0645\u0648\u0646 + \u0645\u0644\u062D.\n3. \u{1F525} \u0644\u0644\u0641\u062E\u0627\u0645\u0629: \u0636\u064A\u0641 \u0644\u062D\u0645\u0629 \u0645\u0641\u0631\u0648\u0645\u0629 \u0645\u062A\u0639\u0635\u062C\u0629 \u0645\u0639 \u0637\u0628\u0642\u0627\u062A \u0627\u0644\u0628\u0627\u0630\u0646\u062C\u0627\u0646.\n\u{1F4B0} \u0644\u0644\u062A\u0648\u0641\u064A\u0631: \u0627\u0639\u0645\u0644\u0647\u0627 \u0628\u0627\u0644\u062E\u0644 \u0648\u0627\u0644\u062B\u0648\u0645 \u0648\u0627\u0644\u0643\u0645\u0648\u0646 \u0628\u0633 \u0628\u062F\u0648\u0646 \u0644\u062D\u0645\u0629 \u0648\u0647\u062A\u0637\u0644\u0639 \u062A\u062D\u0641\u0629!\n\u0643\u0644 \u0627\u0644\u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629 \u0623\u0647\u064A:",
+    replyEn: "Classic Egyptian Moussaka \u{1F346}\u{1F345}:\n\u2022 Eggplant + green peppers + tomatoes + tomato paste + onions + garlic + white vinegar + cumin + oil (+ minced beef optional).\nAvailable ingredients:",
     ingredientSpecs: [
-      { term: "\u0627\u0631\u0632", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0643\u0641\u062A\u0647", "\u062E\u0644\u0637\u0647", "\u062A\u0648\u0627\u0628\u0644", "\u0628\u0633\u0645\u062A\u064A"] },
-      { term: "\u0639\u062F\u0633", allowedCategoryIds: ["cat-pantry"] },
-      { term: "\u0645\u0643\u0631\u0648\u0646\u0647", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0628\u0627\u0630\u0646\u062C\u0627\u0646 \u0631\u0648\u0645\u064A", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u0645\u0642\u0648\u0631"] },
+      { term: "\u0641\u0644\u0641\u0644 \u0627\u062E\u0636\u0631", allowedCategoryIds: ["cat-produce"] },
+      { term: "\u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u0634\u064A\u0631\u0649"] },
       { term: "\u0635\u0644\u0635\u0647 \u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0641\u0648\u0644", "\u0641\u0627\u0635\u0648\u0644\u064A\u0627\u0621"] },
-      { term: "\u0632\u064A\u062A", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0632\u064A\u062A\u0648\u0646"] },
-      { term: "\u0628\u0635\u0644", allowedCategoryIds: ["cat-produce"] }
+      { term: "\u062B\u0648\u0645", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u062C\u0628\u0646", "\u062C\u0628\u0646\u0647"] },
+      { term: "\u0628\u0635\u0644", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u0627\u062E\u0636\u0631"], preferredKeywords: ["\u0627\u062D\u0645\u0631", "\u0627\u0628\u064A\u0636"] },
+      { term: "\u062E\u0644 \u0627\u0628\u064A\u0636", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u062E\u0644\u064A\u0637", "\u0645\u062E\u0644\u0644", "\u062A\u0641\u0627\u062D", "\u0632\u064A\u062A"] },
+      { term: "\u0643\u0645\u0648\u0646 \u0646\u0627\u0639\u0645", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u062C\u0628\u0646", "\u062C\u0648\u062F\u0647"] },
+      { term: "\u0632\u064A\u062A \u0639\u0628\u0627\u062F \u0627\u0644\u0634\u0645\u0633", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0632\u064A\u062A\u0648\u0646"] },
+      { term: "\u0644\u062D\u0645 \u0645\u0641\u0631\u0648\u0645", allowedCategoryIds: ["cat-frozen"] }
+    ]
+  },
+  {
+    id: "fatta",
+    keywords: ["\u0641\u062A\u0647", "\u0641\u062A\u0629", "fatta", "fatteh"],
+    excludedCategoryIds: ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks"],
+    reply: "\u0627\u0644\u0641\u062A\u0629 \u0627\u0644\u0645\u0635\u0631\u064A\u0629 \u0628\u0627\u0644\u062E\u0644 \u0648\u0627\u0644\u062B\u0648\u0645 \u0639\u0644\u0649 \u0623\u0635\u0648\u0644\u0647\u0627 \u{1F969}\u{1F35A}\u{1F9C4}:\n\u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631 \u0643\u0627\u0645\u0644\u0629:\n1. \u0623\u0631\u0632 \u0623\u0628\u064A\u0636 \u0645\u0635\u0631\u064A \u0628\u0627\u0644\u0633\u0645\u0646 \u0648\u0645\u0631\u0642\u0629 \u0627\u0644\u0644\u062D\u0645.\n2. \u0639\u064A\u0634 \u0645\u062D\u0645\u0635 \u0645\u062A\u0642\u0637\u0639 \u0648\u0645\u062A\u062D\u0645\u0631 \u0641\u064A \u0633\u0645\u0646\u0629.\n3. \u0627\u0644\u0635\u0644\u0635\u0629 \u0648\u0627\u0644\u062F\u0642\u0629: \u062B\u0648\u0645 \u0645\u0641\u0631\u0648\u0645 + \u062E\u0644 \u0623\u0628\u064A\u0636 + \u0639\u0635\u064A\u0631 \u0637\u0645\u0627\u0637\u0645 \u0648\u0635\u0644\u0635\u0629 + \u0641\u0644\u0641\u0644 \u0623\u0633\u0648\u062F \u0648\u0645\u0644\u062D + \u0644\u062D\u0645.\n\u062A\u0641\u0636\u0644 \u0643\u0644 \u0627\u0644\u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629 \u0639\u0646\u062F\u0646\u0627:",
+    replyEn: "Authentic Egyptian Garlic & Vinegar Fatteh \u{1F969}\u{1F35A}\u{1F9C4}:\n\u2022 White rice + toasted bread + tomatoes + tomato paste + garlic + white vinegar + ghee + bouillon & black pepper.\nIn stock right now:",
+    ingredientSpecs: [
+      { term: "\u0627\u0631\u0632 \u0627\u0628\u064A\u0636", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0628\u0633\u0645\u062A\u064A", "\u0643\u0641\u062A\u0647", "\u062E\u0644\u0637\u0647", "\u062A\u0648\u0627\u0628\u0644"] },
+      { term: "\u0644\u062D\u0645 \u0645\u0641\u0631\u0648\u0645", allowedCategoryIds: ["cat-frozen"] },
+      { term: "\u0639\u064A\u0634 \u0645\u062D\u0645\u0635", allowedCategoryIds: ["cat-bakery"] },
+      { term: "\u062B\u0648\u0645", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u062C\u0628\u0646"] },
+      { term: "\u062E\u0644 \u0627\u0628\u064A\u0636", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u062E\u0644\u064A\u0637", "\u0645\u062E\u0644\u0644", "\u062A\u0641\u0627\u062D", "\u0632\u064A\u062A"] },
+      { term: "\u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u0634\u064A\u0631\u0649"] },
+      { term: "\u0635\u0644\u0635\u0647 \u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0641\u0648\u0644", "\u0641\u0627\u0635\u0648\u0644\u064A\u0627\u0621"] },
+      { term: "\u0633\u0645\u0646", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0645\u0631\u0642\u0647 \u062F\u062C\u0627\u062C", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0641\u0644\u0641\u0644 \u0627\u0633\u0648\u062F \u0645\u0637\u062D\u0648\u0646", allowedCategoryIds: ["cat-produce", "cat-pantry"], excludeKeywords: ["\u0634\u064A\u0628\u0633\u064A", "\u062C\u0628\u0646"] }
     ]
   },
   {
     id: "kabsa",
-    keywords: ["\u0643\u0628\u0633\u0647", "\u0628\u0631\u064A\u0627\u0646\u064A", "\u0645\u0646\u062F\u064A"],
+    keywords: ["\u0643\u0628\u0633\u0647", "\u0628\u0631\u064A\u0627\u0646\u064A", "\u0645\u0646\u062F\u064A", "kabsa", "biryani", "mandi"],
     excludedCategoryIds: ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks", "cat-bakery"],
-    reply: "\u0627\u0644\u0643\u0628\u0633\u0629 \u0627\u0644\u0633\u0639\u0648\u062F\u064A \u0639\u0644\u0649 \u0623\u0635\u0648\u0644\u0647\u0627 \u{1F357}\u{1F35A}:\n\u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631 \u0648\u0627\u0644\u062E\u0637\u0648\u0627\u062A:\n1. \u0623\u0631\u0632 \u0628\u0633\u0645\u062A\u064A \u0647\u0646\u062F\u064A \u0637\u0648\u064A\u0644 \u0627\u0644\u062D\u0628\u0629 (\u0645\u063A\u0633\u0648\u0644 \u0648\u0645\u0646\u0642\u0648\u0639 20 \u062F\u0642\u064A\u0642\u0629).\n2. \u0641\u0631\u0627\u062E \u0623\u0648 \u0644\u062D\u0645 + \u0628\u0635\u0644 + \u0635\u0644\u0635\u0629 \u0637\u0645\u0627\u0637\u0645.\n3. \u0628\u0647\u0627\u0631\u0627\u062A \u0643\u0628\u0633\u0629/\u0645\u0646\u062F\u064A + \u0633\u0645\u0646 \u0623\u0648 \u0632\u064A\u062A \u0644\u0644\u062A\u062D\u0645\u064A\u0631.\n\u0643\u0644 \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0644\u064A \u0647\u062A\u062D\u062A\u0627\u062C\u0647\u0627 \u0623\u0647\u064A:",
+    reply: "\u0627\u0644\u0643\u0628\u0633\u0629 \u0627\u0644\u0633\u0639\u0648\u062F\u064A \u0639\u0644\u0649 \u0623\u0635\u0648\u0644\u0647\u0627 \u{1F357}\u{1F35A}:\n\u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631 \u0648\u0627\u0644\u062E\u0637\u0648\u0627\u062A:\n1. \u0623\u0631\u0632 \u0628\u0633\u0645\u062A\u064A \u0647\u0646\u062F\u064A \u0637\u0648\u064A\u0644 \u0627\u0644\u062D\u0628\u0629 (\u0645\u063A\u0633\u0648\u0644 \u0648\u0645\u0646\u0642\u0648\u0639 20 \u062F\u0642\u064A\u0642\u0629).\n2. \u0641\u0631\u0627\u062E \u0623\u0648 \u0644\u062D\u0645 + \u0628\u0635\u0644 + \u062B\u0648\u0645 + \u0637\u0645\u0627\u0637\u0645 \u0648\u0635\u0644\u0635\u0629 \u0637\u0645\u0627\u0637\u0645.\n3. \u0628\u0647\u0627\u0631\u0627\u062A \u0643\u0628\u0633\u0629/\u0645\u0646\u062F\u064A + \u0633\u0645\u0646 \u0623\u0648 \u0632\u064A\u062A + \u0645\u0631\u0642\u0629 \u062F\u062C\u0627\u062C + \u0645\u0644\u062D.\n\u0643\u0644 \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0644\u064A \u0647\u062A\u062D\u062A\u0627\u062C\u0647\u0627 \u0623\u0647\u064A:",
+    replyEn: "Spiced Kabsa / Biryani \u{1F357}\u{1F35A}:\n\u2022 Long-grain Basmati rice + chicken or beef + onions + garlic + tomatoes + tomato paste + Kabsa spices & ghee/oil.\nHere are the essentials in stock:",
     ingredientSpecs: [
-      { term: "\u0628\u0633\u0645\u062A\u064A", allowedCategoryIds: ["cat-pantry"] },
-      { term: "\u0641\u0631\u0627\u062E", allowedCategoryIds: ["cat-frozen"] },
-      { term: "\u0628\u0647\u0627\u0631\u0627\u062A", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0627\u0631\u0632 \u0628\u0633\u0645\u062A\u064A", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0641\u0631\u0627\u062E", allowedCategoryIds: ["cat-frozen"], excludeKeywords: ["\u0644\u0627\u0646\u0634\u0648\u0646", "\u0634\u064A\u0628\u0633\u064A"] },
+      { term: "\u0628\u0647\u0627\u0631\u0627\u062A \u0627\u0644\u0645\u0646\u062F\u064A", allowedCategoryIds: ["cat-pantry"] },
       { term: "\u0635\u0644\u0635\u0647 \u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0641\u0648\u0644", "\u0641\u0627\u0635\u0648\u0644\u064A\u0627\u0621"] },
+      { term: "\u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u0634\u064A\u0631\u0649"] },
+      { term: "\u0628\u0635\u0644", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u0627\u062E\u0636\u0631"], preferredKeywords: ["\u0627\u062D\u0645\u0631", "\u0627\u0628\u064A\u0636"] },
+      { term: "\u062B\u0648\u0645", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u062C\u0628\u0646"] },
       { term: "\u0633\u0645\u0646", allowedCategoryIds: ["cat-pantry"] },
-      { term: "\u0628\u0635\u0644", allowedCategoryIds: ["cat-produce"] }
+      { term: "\u0645\u0631\u0642\u0647 \u062F\u062C\u0627\u062C", allowedCategoryIds: ["cat-pantry"] }
+    ]
+  },
+  {
+    id: "molokhia",
+    keywords: ["\u0645\u0644\u0648\u062E\u064A\u0647", "\u0641\u0631\u0627\u062E", "\u0628\u0627\u0646\u064A\u0647", "molokhia", "chicken", "pane"],
+    excludedCategoryIds: ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks", "cat-bakery"],
+    reply: "\u0623\u0643\u0644\u0629 \u0645\u0635\u0631\u064A\u0629 \u0623\u0635\u064A\u0644\u0629 \u062A\u0641\u062A\u062D \u0627\u0644\u0646\u0641\u0633 \u{1F372}\u{1F33F}:\n\u2022 \u0627\u0644\u0645\u0644\u0648\u062E\u064A\u0629 \u0648\u0627\u0644\u0637\u0634\u0629: \u0645\u0644\u0648\u062E\u064A\u0629 + \u062B\u0648\u0645 \u0645\u0641\u0631\u0648\u0645 + \u0643\u0632\u0628\u0631\u0629 \u062C\u0627\u0641\u0629 \u0645\u0637\u062D\u0648\u0646\u0629 + \u0633\u0645\u0646\u0629 \u0628\u0644\u062F\u064A + \u0645\u0643\u0639\u0628 \u0645\u0631\u0642\u0629 \u062F\u062C\u0627\u062C.\n\u2022 \u0627\u0644\u0623\u0631\u0632 \u0648\u0627\u0644\u0641\u0631\u0627\u062E: \u0641\u0631\u0627\u062E \u0623\u0648 \u0628\u0627\u0646\u064A\u0647 + \u0623\u0631\u0632 \u0645\u0635\u0631\u064A + \u0634\u0639\u0631\u064A\u0629 + \u0632\u064A\u062A \u0648\u0633\u0645\u0646\u0629.\n\u062A\u0641\u0636\u0644 \u0643\u0644 \u0627\u0644\u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629:",
+    replyEn: "Classic Egyptian Molokhia & Chicken \u{1F372}\u{1F33F}:\n\u2022 Molokhia + garlic + ground coriander + ghee + bouillon cubes + crispy chicken/pane + Egyptian rice & vermicelli.\nAvailable items:",
+    ingredientSpecs: [
+      { term: "\u0645\u0644\u0648\u062E\u064A\u0647", allowedCategoryIds: ["cat-frozen", "cat-produce"] },
+      { term: "\u062B\u0648\u0645", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u062C\u0628\u0646"] },
+      { term: "\u0643\u0632\u0628\u0631\u0647 \u062C\u0627\u0641\u0647", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0633\u0645\u0646", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0645\u0631\u0642\u0647 \u062F\u062C\u0627\u062C", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0628\u0627\u0646\u064A\u0647", allowedCategoryIds: ["cat-frozen"] },
+      { term: "\u0641\u0631\u0627\u062E", allowedCategoryIds: ["cat-frozen"] },
+      { term: "\u0627\u0631\u0632 \u0627\u0628\u064A\u0636", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0643\u0641\u062A\u0647", "\u062E\u0644\u0637\u0647", "\u062A\u0648\u0627\u0628\u0644", "\u0628\u0633\u0645\u062A\u064A", "\u0628\u0627\u0644\u0644\u0628\u0646"] },
+      { term: "\u0634\u0639\u0631\u064A\u0647", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0627\u0646\u062F\u0648\u0645\u064A", "\u0646\u0648\u062F\u0644\u0632", "\u0633\u0631\u064A\u0639\u0647"] }
     ]
   },
   {
     id: "breakfast",
-    keywords: ["\u0641\u0637\u0627\u0631", "\u0627\u0641\u0637\u0627\u0631", "\u0641\u0648\u0644", "\u0628\u064A\u0636", "\u062C\u0628\u0646\u0647"],
+    keywords: ["\u0641\u0637\u0627\u0631", "\u0627\u0641\u0637\u0627\u0631", "\u0641\u0648\u0644", "\u0628\u064A\u0636", "\u062C\u0628\u0646\u0647", "\u0633\u062D\u0648\u0631", "breakfast", "cheese", "eggs", "foul"],
     excludedCategoryIds: ["cat-chips", "cat-care"],
-    reply: "\u0623\u062D\u0644\u0649 \u0641\u0637\u0627\u0631 \u0633\u0631\u064A\u0639 \u064A\u0634\u062D\u0646 \u064A\u0648\u0645\u0643 \u26A1\u{1F9C0}:\n\u0645\u0642\u0627\u0636\u064A \u0627\u0644\u0641\u0637\u0627\u0631 \u0627\u0644\u0623\u0633\u0627\u0633\u064A\u0629:\n\u2022 \u062C\u0628\u0646 \u0645\u062A\u0646\u0648\u0639\u0629 (\u0628\u064A\u0636\u0627\u0621\u060C \u0634\u064A\u062F\u0631\u060C \u0631\u0648\u0645\u064A\u060C \u0643\u0631\u064A\u0645\u064A).\n\u2022 \u0644\u0628\u0646 \u0648\u0632\u0628\u0627\u062F\u064A \u0648\u0645\u0631\u0628\u0649 \u0623\u0648 \u0639\u0633\u0644 \u0646\u062D\u0644.\n\u2022 \u0628\u064A\u0636 \u0648\u062A\u0648\u0633\u062A \u0623\u0648 \u0639\u064A\u0634 \u0637\u0627\u0632\u0629 + \u0634\u0627\u064A \u0623\u0648 \u0646\u0633\u0643\u0627\u0641\u064A\u0647.\n\u0627\u062E\u062A\u0631 \u0645\u0646 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0627\u0644\u0637\u0627\u0632\u062C\u0629 \u0627\u0644\u0644\u064A \u0642\u062F\u0627\u0645\u0643:",
+    reply: "\u0623\u062D\u0644\u0649 \u0641\u0637\u0627\u0631 \u0623\u0648 \u0633\u062D\u0648\u0631 \u0645\u0635\u0631\u064A \u0623\u0635\u064A\u0644 \u064A\u0634\u062D\u0646 \u064A\u0648\u0645\u0643 \u26A1\u{1F9C0}:\n\u0645\u0642\u0627\u0636\u064A \u0627\u0644\u0641\u0637\u0627\u0631 \u0627\u0644\u0643\u0627\u0645\u0644\u0629:\n\u2022 \u0641\u0648\u0644 \u0645\u062F\u0645\u0633 + \u0637\u062D\u064A\u0646\u0629 + \u0643\u0645\u0648\u0646 + \u0632\u064A\u062A.\n\u2022 \u062C\u0628\u0646 \u0645\u062A\u0646\u0648\u0639\u0629 + \u0628\u064A\u0636 + \u062D\u0644\u064A\u0628 \u0637\u0627\u0632\u062C + \u062A\u0648\u0633\u062A \u0623\u0648 \u0639\u064A\u0634 + \u0634\u0627\u064A.\n\u0627\u062E\u062A\u0631 \u0645\u0646 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0627\u0644\u0637\u0627\u0632\u062C\u0629 \u0627\u0644\u0644\u064A \u0642\u062F\u0627\u0645\u0643:",
+    replyEn: "Fresh Egyptian Breakfast essentials \u26A1\u{1F9C0}:\n\u2022 Foul beans + tahini + cumin + oil + white cheese + fresh milk + eggs + toast/bread + tea!\nTap to add to your bag:",
     ingredientSpecs: [
-      { term: "\u062C\u0628\u0646\u0647", allowedCategoryIds: ["cat-dairy"] },
-      { term: "\u062D\u0644\u064A\u0628", allowedCategoryIds: ["cat-dairy"] },
-      { term: "\u0628\u064A\u0636", allowedCategoryIds: ["cat-dairy"] },
-      { term: "\u062A\u0648\u0633\u062A", allowedCategoryIds: ["cat-bakery"] },
-      { term: "\u0641\u0648\u0644", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0641\u0648\u0644 \u0645\u062F\u0645\u0633", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u0637\u062D\u064A\u0646\u0647", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0641\u0648\u0644"] },
+      { term: "\u0643\u0645\u0648\u0646 \u0646\u0627\u0639\u0645", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u062C\u0628\u0646"] },
+      { term: "\u062C\u0628\u0646 \u0627\u0628\u064A\u0636", allowedCategoryIds: ["cat-dairy"], excludeKeywords: ["\u0634\u064A\u0628\u0633\u064A", "\u0628\u064A\u0636\u0627\u0621"] },
+      { term: "\u062D\u0644\u064A\u0628 \u0643\u0627\u0645\u0644 \u0627\u0644\u062F\u0633\u0645", allowedCategoryIds: ["cat-dairy"], excludeKeywords: ["\u0631\u0627\u064A\u0628", "\u0634\u0648\u0643\u0648\u0644\u0627\u062A\u0647", "\u0641\u0631\u0627\u0648\u0644\u0647", "\u0645\u0648\u0632", "\u0645\u0643\u062B\u0641"] },
+      { term: "\u0628\u064A\u0636", allowedCategoryIds: ["cat-dairy"], excludeKeywords: ["\u062C\u0628\u0646", "\u062C\u0628\u0646\u0647", "\u0634\u0648\u0643\u0648\u0644\u0627\u062A\u0647", "\u0628\u0633\u0643\u0648\u064A\u062A"] },
+      { term: "\u062A\u0648\u0633\u062A", allowedCategoryIds: ["cat-bakery"], excludeKeywords: ["\u0627\u0631\u0632"] },
       { term: "\u0634\u0627\u064A", allowedCategoryIds: ["cat-drinks"] }
     ]
   },
   {
     id: "snacks",
-    keywords: ["\u0639\u0634\u0627\u0621", "\u0633\u0646\u0627\u0643\u0633", "\u062A\u0633\u0627\u0644\u064A", "\u0634\u064A\u0628\u0633\u064A", "\u0633\u0647\u0631\u0647"],
+    keywords: ["\u0639\u0634\u0627\u0621", "\u0633\u0646\u0627\u0643\u0633", "\u062A\u0633\u0627\u0644\u064A", "\u0634\u064A\u0628\u0633\u064A", "\u0633\u0647\u0631\u0647", "snacks", "chips", "party", "movie night"],
     excludedCategoryIds: ["cat-care"],
     reply: "\u0633\u0647\u0631\u0629 \u0631\u0627\u064A\u0642\u0629 \u0623\u0648 \u062A\u0633\u0627\u0644\u064A \u0633\u0631\u064A\u0639\u0629 \u{1F319}\u{1F37F}:\n\u062C\u0645\u0639\u0646\u0627\u0644\u0643 \u062D\u0627\u062C\u0627\u062A \u0633\u0631\u064A\u0639\u0629 \u0648\u0644\u0630\u064A\u0630\u0629 (\u0633\u0646\u0627\u0643\u0633\u060C \u0623\u062C\u0628\u0627\u0646\u060C \u0639\u0635\u0627\u0626\u0631\u060C \u0648\u0645\u0642\u0631\u0645\u0634\u0627\u062A) \u062A\u0648\u0635\u0644 \u0644\u0643 \u0641\u064A \u062F\u0642\u0627\u0626\u0642:",
+    replyEn: "Chill movie night & quick snacks \u{1F319}\u{1F37F}:\nChips, sodas, biscuits, cheese, and sweet treats delivered fast:",
     ingredientSpecs: [
       { term: "\u0634\u064A\u0628\u0633\u064A", allowedCategoryIds: ["cat-chips"] },
       { term: "\u0628\u064A\u0628\u0633\u064A", allowedCategoryIds: ["cat-drinks"] },
@@ -79494,50 +79842,76 @@ var RECIPE_TEMPLATES = [
   },
   {
     id: "pizza",
-    keywords: ["\u0628\u064A\u062A\u0632\u0627", "\u0641\u0637\u064A\u0631"],
+    keywords: ["\u0628\u064A\u062A\u0632\u0627", "\u0641\u0637\u064A\u0631", "pizza"],
     excludedCategoryIds: ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks"],
-    reply: "\u0628\u064A\u062A\u0632\u0627 \u0628\u064A\u062A\u064A \u0623\u062D\u0644\u0649 \u0645\u0646 \u0627\u0644\u0645\u0637\u0627\u0639\u0645 \u{1F355}:\n\u0627\u0644\u0645\u0642\u0627\u062F\u064A\u0631:\n1. \u062F\u0642\u064A\u0642 \u0641\u0627\u062E\u0631 + \u062E\u0645\u064A\u0631\u0629 \u0641\u0648\u0631\u064A\u0629 + \u0632\u064A\u062A.\n2. \u0635\u0644\u0635\u0629 \u0637\u0645\u0627\u0637\u0645 + \u0641\u0644\u0641\u0644 \u0623\u0644\u0648\u0627\u0646 \u0648\u0632\u064A\u062A\u0648\u0646.\n3. \u062C\u0628\u0646\u0629 \u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627 \u0648\u0634\u064A\u062F\u0631.\n\u0627\u0644\u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0645\u062A\u0627\u062D\u0629 \u0639\u0646\u062F\u0646\u0627:",
+    reply: "\u0628\u064A\u062A\u0632\u0627 \u0628\u064A\u062A\u064A \u0623\u062D\u0644\u0649 \u0645\u0646 \u0627\u0644\u0645\u0637\u0627\u0639\u0645 \u{1F355}:\n\u{1F525} \u0641\u062E\u0645\u0629: \u062F\u0642\u064A\u0642 + \u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627 \u0632\u064A\u0627\u062F\u0629 + \u0632\u064A\u062A\u0648\u0646 + \u0641\u0644\u0641\u0644 \u0623\u0644\u0648\u0627\u0646 + \u0637\u0645\u0627\u0637\u0645 \u0648\u0635\u0644\u0635\u0629 + \u0632\u064A\u062A.\n\u{1F4B0} \u0639\u0644\u0649 \u0642\u062F \u0627\u0644\u0625\u064A\u062F: \u0627\u062E\u0644\u0637 \u0646\u0635 \u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627 \u0645\u0639 \u062C\u0628\u0646\u0629 \u0631\u0648\u0645\u064A \u0648\u0645\u0639\u0644\u0642\u062A\u064A\u0646 \u0632\u064A\u062A \u0641\u064A \u0627\u0644\u0639\u062C\u064A\u0646\u0629!\n\u0627\u0644\u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0645\u062A\u0627\u062D\u0629 \u0639\u0646\u062F\u0646\u0627:",
+    replyEn: "Homemade Pizza night \u{1F355}:\n\u2022 Flour + mozzarella + tomato sauce + fresh tomatoes + olives + bell peppers & oil.\nAvailable ingredients:",
     ingredientSpecs: [
-      { term: "\u062F\u0642\u064A\u0642", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u062F\u0642\u064A\u0642", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0628\u062E\u0627\u062E"] },
       { term: "\u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627", allowedCategoryIds: ["cat-dairy"] },
       { term: "\u0635\u0644\u0635\u0647 \u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0641\u0648\u0644", "\u0641\u0627\u0635\u0648\u0644\u064A\u0627\u0621"] },
+      { term: "\u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u0634\u064A\u0631\u0649"] },
       { term: "\u0632\u064A\u062A\u0648\u0646", allowedCategoryIds: ["cat-pantry", "cat-produce"] },
       { term: "\u0641\u0644\u0641\u0644 \u0627\u0644\u0648\u0627\u0646", allowedCategoryIds: ["cat-produce"] },
-      { term: "\u0632\u064A\u062A", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0632\u064A\u062A\u0648\u0646"] }
+      { term: "\u0628\u0635\u0644", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u0627\u062E\u0636\u0631"] },
+      { term: "\u0632\u064A\u062A \u0639\u0628\u0627\u062F \u0627\u0644\u0634\u0645\u0633", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0632\u064A\u062A\u0648\u0646"] }
     ]
   },
   {
-    id: "molokhia",
-    keywords: ["\u0645\u0644\u0648\u062E\u064A\u0647", "\u0641\u0631\u0627\u062E", "\u0628\u0627\u0646\u064A\u0647"],
-    excludedCategoryIds: ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks", "cat-bakery"],
-    reply: "\u0623\u0643\u0644\u0629 \u0645\u0635\u0631\u064A\u0629 \u0623\u0635\u064A\u0644\u0629 \u062A\u0641\u062A\u062D \u0627\u0644\u0646\u0641\u0633 \u{1F372}\u{1F33F}:\n\u2022 \u0645\u0644\u0648\u062E\u064A\u0629 + \u062B\u0648\u0645 + \u0643\u0632\u0628\u0631\u0629 + \u0633\u0645\u0646\u0629 \u0644\u0644\u0637\u0634\u0629.\n\u2022 \u0641\u0631\u0627\u062E \u0623\u0648 \u0628\u0627\u0646\u064A\u0647 + \u0623\u0631\u0632 \u0645\u0635\u0631\u064A \u0628\u0627\u0644\u0634\u0639\u0631\u064A\u0629.\n\u062A\u0641\u0636\u0644 \u0627\u0644\u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629:",
+    id: "grill",
+    keywords: ["\u0643\u0641\u062A\u0647", "\u0634\u0627\u0648\u0631\u0645\u0627", "\u0628\u0631\u062C\u0631", "\u0645\u0634\u0648\u064A\u0627\u062A", "\u0644\u062D\u0645\u0647", "kofta", "burger", "shawarma", "beef"],
+    excludedCategoryIds: ["cat-chips", "cat-biscuits", "cat-care"],
+    reply: "\u0623\u062D\u0644\u0649 \u0633\u0641\u0631\u0629 \u0645\u0634\u0648\u064A\u0627\u062A \u0648\u0633\u0627\u0646\u062F\u0648\u062A\u0634\u0627\u062A \u0628\u064A\u062A\u064A \u{1F354}\u{1F969}:\n\u2022 \u0644\u062D\u0645 \u0645\u0641\u0631\u0648\u0645 / \u0643\u0641\u062A\u0629 / \u0628\u0631\u062C\u0631 / \u0634\u0627\u0648\u0631\u0645\u0627 \u0641\u0631\u0627\u062E + \u062A\u0648\u0627\u0628\u0644 \u0648\u0633\u0628\u0639 \u0628\u0647\u0627\u0631\u0627\u062A.\n\u2022 \u0639\u064A\u0634 + \u0637\u062D\u064A\u0646\u0629 + \u062E\u0644 \u0623\u0628\u064A\u0636 + \u0637\u0645\u0627\u0637\u0645 \u0648\u0628\u0635\u0644 \u0648\u0641\u0644\u0641\u0644 \u0644\u0644\u0633\u0644\u0637\u0629 \u0648\u0627\u0644\u062A\u062A\u0628\u064A\u0644\u0629.\n\u062A\u0641\u0636\u0644 \u0643\u0644 \u0627\u0644\u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629 \u0639\u0646\u062F\u0646\u0627:",
+    replyEn: "Homemade Grills, Shawarma & Burgers \u{1F354}\u{1F969}:\n\u2022 Beef / kofta / burger / chicken + buns + tahini + white vinegar + spices + tomatoes & onions.\nReady to add:",
     ingredientSpecs: [
-      { term: "\u0645\u0644\u0648\u062E\u064A\u0647", allowedCategoryIds: ["cat-frozen", "cat-produce"] },
-      { term: "\u0628\u0627\u0646\u064A\u0647", allowedCategoryIds: ["cat-frozen"] },
-      { term: "\u0627\u0631\u0632", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0643\u0641\u062A\u0647", "\u062E\u0644\u0637\u0647", "\u062A\u0648\u0627\u0628\u0644", "\u0628\u0633\u0645\u062A\u064A"] },
-      { term: "\u062B\u0648\u0645", allowedCategoryIds: ["cat-produce"] },
-      { term: "\u0633\u0645\u0646", allowedCategoryIds: ["cat-pantry"] },
-      { term: "\u0641\u0631\u0627\u062E", allowedCategoryIds: ["cat-frozen"] }
+      { term: "\u0644\u062D\u0645 \u0645\u0641\u0631\u0648\u0645", allowedCategoryIds: ["cat-frozen"] },
+      { term: "\u0628\u0631\u062C\u0631", allowedCategoryIds: ["cat-frozen"] },
+      { term: "\u0643\u0641\u062A\u0647", allowedCategoryIds: ["cat-frozen"] },
+      { term: "\u0627\u0633\u062A\u0631\u064A\u0628\u0633 \u062F\u062C\u0627\u062C", allowedCategoryIds: ["cat-frozen"] },
+      { term: "\u0639\u064A\u0634", allowedCategoryIds: ["cat-bakery"] },
+      { term: "\u0637\u062D\u064A\u0646\u0647", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0641\u0648\u0644"] },
+      { term: "\u0633\u0628\u0639 \u0628\u0647\u0627\u0631\u0627\u062A", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u062E\u0644 \u0627\u0628\u064A\u0636", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u062E\u0644\u064A\u0637", "\u0645\u062E\u0644\u0644", "\u062A\u0641\u0627\u062D", "\u0632\u064A\u062A"] },
+      { term: "\u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u0634\u064A\u0631\u0649"] },
+      { term: "\u0628\u0635\u0644", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u0627\u062E\u0636\u0631"], preferredKeywords: ["\u0627\u062D\u0645\u0631", "\u0627\u0628\u064A\u0636"] }
+    ]
+  },
+  {
+    id: "healthy",
+    keywords: ["\u062F\u0627\u064A\u062A", "\u0635\u062D\u064A", "\u0633\u0644\u0637\u0647", "\u0641\u0648\u0627\u0643\u0647", "\u062E\u0636\u0627\u0631", "diet", "salad", "healthy", "fruit"],
+    excludedCategoryIds: ["cat-chips", "cat-biscuits", "cat-care"],
+    reply: "\u0623\u0643\u0644 \u0635\u062D\u064A \u0648\u062E\u0641\u064A\u0641 \u064A\u0634\u0628\u0639\u0643 \u0628\u062F\u0648\u0646 \u0633\u0639\u0631\u0627\u062A \u0632\u064A\u0627\u062F\u0629 \u{1F957}\u{1F34E}:\n\u2022 \u062E\u0636\u0627\u0631 \u0641\u0631\u064A\u0634 \u0644\u0644\u0633\u0644\u0637\u0629 + \u0641\u0648\u0627\u0643\u0647 \u0637\u0627\u0632\u062C\u0629 + \u0632\u0628\u0627\u062F\u064A \u0623\u0648 \u062C\u0628\u0646\u0629 \u0642\u0631\u064A\u0634/\u0644\u0627\u064A\u062A + \u0634\u0648\u0641\u0627\u0646.\n\u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0641\u0631\u064A\u0634 \u062F\u0644\u0648\u0642\u062A\u064A:",
+    replyEn: "Fresh & Healthy Picks \u{1F957}\u{1F34E}:\n\u2022 Crisp salad veggies + fresh seasonal fruits + yogurt & light dairy + oats.\nIn stock right now:",
+    ingredientSpecs: [
+      { term: "\u062E\u064A\u0627\u0631", allowedCategoryIds: ["cat-produce"] },
+      { term: "\u0637\u0645\u0627\u0637\u0645", allowedCategoryIds: ["cat-produce"], excludeKeywords: ["\u0634\u064A\u0631\u0649"] },
+      { term: "\u0628\u0635\u0644", allowedCategoryIds: ["cat-produce"] },
+      { term: "\u062A\u0641\u0627\u062D", allowedCategoryIds: ["cat-produce"] },
+      { term: "\u0645\u0648\u0632", allowedCategoryIds: ["cat-produce"] },
+      { term: "\u0632\u0628\u0627\u062F\u064A", allowedCategoryIds: ["cat-dairy"] },
+      { term: "\u0634\u0648\u0641\u0627\u0646", allowedCategoryIds: ["cat-pantry"] }
     ]
   },
   {
     id: "drinks",
-    keywords: ["\u0642\u0647\u0648\u0647", "\u0646\u0633\u0643\u0627\u0641\u064A\u0647", "\u0634\u0627\u064A", "\u0643\u0627\u0643\u0627\u0648", "\u0645\u0634\u0631\u0648\u0628\u0627\u062A", "\u0639\u0635\u064A\u0631"],
+    keywords: ["\u0642\u0647\u0648\u0647", "\u0646\u0633\u0643\u0627\u0641\u064A\u0647", "\u0634\u0627\u064A", "\u0643\u0627\u0643\u0627\u0648", "\u0645\u0634\u0631\u0648\u0628\u0627\u062A", "\u0639\u0635\u064A\u0631", "coffee", "tea", "juice", "drinks"],
     excludedCategoryIds: ["cat-care", "cat-chips"],
-    reply: "\u0648\u0642\u062A\u0643 \u0627\u0644\u0645\u0641\u0636\u0644 \u0645\u0639 \u0623\u062D\u0644\u0649 \u0645\u0634\u0631\u0648\u0628\u0627\u062A \u0633\u0627\u062E\u0646\u0629 \u0648\u0628\u0627\u0631\u062F\u0629 \u2615\u{1F964}:\n\u062C\u0628\u0646\u0627\u0644\u0643 \u0623\u0641\u0636\u0644 \u0623\u0646\u0648\u0627\u0639 \u0627\u0644\u0642\u0647\u0648\u0629 \u0648\u0627\u0644\u0634\u0627\u064A \u0648\u0627\u0644\u0639\u0635\u0627\u0626\u0631 \u0648\u0627\u0644\u0645\u0634\u0631\u0648\u0628\u0627\u062A:",
+    reply: "\u0648\u0642\u062A\u0643 \u0627\u0644\u0645\u0641\u0636\u0644 \u0645\u0639 \u0623\u062D\u0644\u0649 \u0645\u0634\u0631\u0648\u0628\u0627\u062A \u0633\u0627\u062E\u0646\u0629 \u0648\u0628\u0627\u0631\u062F\u0629 \u2615\u{1F964}:\n\u062C\u0628\u0646\u0627\u0644\u0643 \u0623\u0641\u0636\u0644 \u0623\u0646\u0648\u0627\u0639 \u0627\u0644\u0642\u0647\u0648\u0629 \u0648\u0627\u0644\u0634\u0627\u064A \u0648\u0627\u0644\u0639\u0635\u0627\u0626\u0631 \u0648\u0627\u0644\u062D\u0644\u064A\u0628:",
+    replyEn: "Hot & Cold Refreshments \u2615\u{1F964}:\nCoffee, tea, fresh juices, and milk ready to order:",
     ingredientSpecs: [
       { term: "\u0642\u0647\u0648\u0647", allowedCategoryIds: ["cat-drinks"] },
       { term: "\u0646\u0633\u0643\u0627\u0641\u064A\u0647", allowedCategoryIds: ["cat-drinks"] },
       { term: "\u0634\u0627\u064A", allowedCategoryIds: ["cat-drinks"] },
       { term: "\u0639\u0635\u064A\u0631", allowedCategoryIds: ["cat-drinks"] },
-      { term: "\u062D\u0644\u064A\u0628", allowedCategoryIds: ["cat-dairy"] }
+      { term: "\u062D\u0644\u064A\u0628 \u0643\u0627\u0645\u0644 \u0627\u0644\u062F\u0633\u0645", allowedCategoryIds: ["cat-dairy"], excludeKeywords: ["\u0631\u0627\u064A\u0628", "\u0645\u0643\u062B\u0641"] }
     ]
   },
   {
     id: "cleaning",
-    keywords: ["\u0645\u0646\u0638\u0641\u0627\u062A", "\u063A\u0633\u064A\u0644", "\u0635\u0627\u0628\u0648\u0646", "\u0643\u0644\u0648\u0631", "\u062A\u0646\u0638\u064A\u0641", "\u0628\u0631\u0633\u064A\u0644", "\u0627\u0631\u064A\u0627\u0644"],
+    keywords: ["\u0645\u0646\u0638\u0641\u0627\u062A", "\u063A\u0633\u064A\u0644", "\u0635\u0627\u0628\u0648\u0646", "\u0643\u0644\u0648\u0631", "\u062A\u0646\u0638\u064A\u0641", "\u0628\u0631\u0633\u064A\u0644", "\u0627\u0631\u064A\u0627\u0644", "cleaning", "detergent", "soap"],
     excludedCategoryIds: ["cat-chips", "cat-biscuits", "cat-produce", "cat-bakery"],
     reply: "\u062A\u062C\u0647\u064A\u0632\u0627\u062A \u0627\u0644\u0646\u0638\u0627\u0641\u0629 \u0648\u0627\u0644\u063A\u0633\u064A\u0644 \u0643\u0644\u0647\u0627 \u0647\u0646\u0627 \u{1FAE7}\u2728:\n\u062A\u0641\u0636\u0644 \u0623\u0641\u0636\u0644 \u0645\u0646\u062A\u062C\u0627\u062A \u0627\u0644\u0645\u0646\u0638\u0641\u0627\u062A \u0648\u0627\u0644\u0639\u0646\u0627\u064A\u0629 \u0628\u0627\u0644\u0628\u064A\u062A:",
+    replyEn: "Home Care & Laundry Essentials \u{1FAE7}\u2728:\nDetergents, dishwashing liquids, disinfectants, and tissues:",
     ingredientSpecs: [
       { term: "\u0628\u0631\u0633\u064A\u0644", allowedCategoryIds: ["cat-care"] },
       { term: "\u0627\u0631\u064A\u0627\u0644", allowedCategoryIds: ["cat-care"] },
@@ -79549,16 +79923,17 @@ var RECIPE_TEMPLATES = [
   },
   {
     id: "dessert",
-    keywords: ["\u0643\u064A\u0643", "\u062D\u0644\u0648\u064A\u0627\u062A", "\u062A\u0648\u0631\u062A\u0647", "\u0634\u0648\u0643\u0648\u0644\u0627\u062A\u0647", "\u0643\u0631\u064A\u0628", "\u0628\u0627\u0646 \u0643\u064A\u0643"],
+    keywords: ["\u0643\u064A\u0643", "\u062D\u0644\u0648\u064A\u0627\u062A", "\u062A\u0648\u0631\u062A\u0647", "\u0634\u0648\u0643\u0648\u0644\u0627\u062A\u0647", "\u0643\u0631\u064A\u0628", "\u0628\u0627\u0646 \u0643\u064A\u0643", "cake", "dessert", "chocolate", "pancake"],
     excludedCategoryIds: ["cat-chips", "cat-care"],
     reply: "\u0648\u0642\u062A \u0627\u0644\u062D\u0644\u0648! \u0645\u0643\u0648\u0646\u0627\u062A \u0627\u0644\u062D\u0644\u0648\u064A\u0627\u062A \u0648\u0627\u0644\u0643\u064A\u0643 \u0627\u0644\u0644\u0630\u064A\u0630\u0629 \u{1F370}\u{1F36B}:\n1. \u062F\u0642\u064A\u0642 + \u0633\u0643\u0631 + \u0628\u064A\u0643\u0646\u062C \u0628\u0627\u0648\u062F\u0631 + \u0641\u0627\u0646\u064A\u0644\u064A\u0627.\n2. \u062D\u0644\u064A\u0628 + \u0632\u0628\u062F\u0629 \u0623\u0648 \u0632\u064A\u062A + \u0628\u064A\u0636 + \u0643\u0627\u0643\u0627\u0648 \u0623\u0648 \u0634\u0648\u0643\u0648\u0644\u0627\u062A\u0629.\n\u062A\u0641\u0636\u0644 \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629:",
+    replyEn: "Sweet Dessert & Baking Time \u{1F370}\u{1F36B}:\n\u2022 Flour + sugar + milk + butter + chocolate & eggs.\nAdd what you need:",
     ingredientSpecs: [
-      { term: "\u062F\u0642\u064A\u0642", allowedCategoryIds: ["cat-pantry"] },
+      { term: "\u062F\u0642\u064A\u0642", allowedCategoryIds: ["cat-pantry"], excludeKeywords: ["\u0628\u062E\u0627\u062E"] },
       { term: "\u0633\u0643\u0631", allowedCategoryIds: ["cat-pantry"] },
-      { term: "\u062D\u0644\u064A\u0628", allowedCategoryIds: ["cat-dairy"] },
+      { term: "\u062D\u0644\u064A\u0628 \u0643\u0627\u0645\u0644 \u0627\u0644\u062F\u0633\u0645", allowedCategoryIds: ["cat-dairy"], excludeKeywords: ["\u0631\u0627\u064A\u0628", "\u0645\u0643\u062B\u0641"] },
       { term: "\u0632\u0628\u062F\u0647", allowedCategoryIds: ["cat-dairy", "cat-pantry"] },
       { term: "\u0634\u0648\u0643\u0648\u0644\u0627\u062A\u0647", allowedCategoryIds: ["cat-biscuits", "cat-pantry"] },
-      { term: "\u0628\u064A\u0636", allowedCategoryIds: ["cat-dairy"] }
+      { term: "\u0628\u064A\u0636", allowedCategoryIds: ["cat-dairy"], excludeKeywords: ["\u062C\u0628\u0646", "\u0634\u0648\u0643\u0648\u0644\u0627\u062A\u0647", "\u0628\u0633\u0643\u0648\u064A\u062A"] }
     ]
   }
 ];
@@ -79573,15 +79948,30 @@ function matchRecipeTemplate(query) {
 }
 function isSavoryCookingQuery(query) {
   const norm = normalizeArabic(query);
-  return /(محشي|كرنب|ورق عنب|باذنجان|كوسه|بشاميل|كشري|كبسه|برياني|مندي|ملوخيه|طاجن|صينيه|طبخ|غدا|غداء|مكرونه|ارز|شوربه|مسقعه|باميه|فتة|فته|كفته|شاورما|فراخ|لحمه|سمك)/.test(
+  return /(محشي|كرنب|ورق عنب|باذنجان|كوسه|بشاميل|كشري|كشرى|كبسه|برياني|مندي|ملوخيه|طاجن|صينيه|طبخ|غدا|غداء|مكرونه|ارز|شوربه|مسقعه|باميه|فته|كفته|شاورما|فراخ|لحمه|سمك|mahshi|bechamel|koshari|kabsa|molokhia|moussaka|fatta|pasta|dinner|lunch|cook)/.test(
     norm
   );
+}
+function isStoreLogisticsQuery(query) {
+  const norm = normalizeArabic(query);
+  if (/(عندي ايه في السله|السله فيها ايه|في السله|في العربه|عربيتي|my cart|my bag|in my bag|what is in my cart|cart total)/.test(norm)) {
+    return "cart";
+  }
+  if (/(توصيل|شحن|دليفري|مناطق|بتوصلوا|استلام|فرع|فروع|استلم|الريفيه|علم الروم|اسكندريه|الكيلو|بكام التوصيل|الشحن المجاني|delivery|shipping|zones|free delivery|pickup|branch|collect)/.test(norm)) {
+    return "delivery";
+  }
+  if (/(طرق الدفع|بتدفعوا|انستاباي|محفظه|كاش|فاتحين|مواعيد|متاحين|payment|instapay|cash|open now)/.test(norm)) {
+    return "payment";
+  }
+  return null;
 }
 function isCasualChatQuery(query, products) {
   const norm = normalizeArabic(query);
   if (!norm) return true;
-  if (matchRecipeTemplate(query) || isSavoryCookingQuery(query)) return false;
-  if (/(توفر|توفير|وفر|رخيص|ارخص|قد الايد|ميزانيه|سعر|بكام|عروض|خصم|سله|عربه|طلب|مقاضي|اشتري|هات|جيب|عايز اعمل|اكل|فطار|عشا|غدا|شيبسي|جبنه|لبن|زيت|ارز|سكر|شاي|قهوه|منظفات)/.test(norm)) {
+  if (matchRecipeTemplate(query) || isSavoryCookingQuery(query) || isStoreLogisticsQuery(query)) {
+    return false;
+  }
+  if (/(توفر|توفير|وفر|رخيص|ارخص|قد الايد|ميزانيه|سعر|بكام|عروض|خصم|سله|عربه|طلب|مقاضي|اشتري|هات|جيب|عايز اعمل|اكل|فطار|عشا|غدا|شيبسي|جبنه|لبن|زيت|ارز|سكر|شاي|قهوه|منظفات|deal|discount|offer|cheap|budget|save|grocery|milk|bread|rice|oil|sugar)/.test(norm)) {
     return false;
   }
   const directHit = findMatchingProducts(query, products, 1);
@@ -79611,7 +80001,7 @@ function findMatchingProducts(query, products, limit = 6, options = {}) {
     const descWords = cleanedDesc.split(" ");
     let score = 0;
     if (normQuery.length >= 2 && nameNorm.includes(normQuery)) {
-      score += 20;
+      score += 22;
     }
     let matchedTokenCount = 0;
     for (const tok of tokens) {
@@ -79626,7 +80016,7 @@ function findMatchingProducts(query, products, limit = 6, options = {}) {
       }
     }
     if (tokens.length > 1 && matchedTokenCount === tokens.length) {
-      score += 8;
+      score += 10;
     }
     if (score > 0) {
       if (p.featured) score += 1;
@@ -79636,7 +80026,21 @@ function findMatchingProducts(query, products, limit = 6, options = {}) {
   scored.sort((a, b) => b.score - a.score || a.product.price - b.product.price);
   return scored.slice(0, limit).map((item) => item.product);
 }
-function selectCatalogContextForAI(query, products, maxItems = 90, categories = []) {
+function pickBestSpecProduct(spec, products, excludedCats) {
+  const matches = findMatchingProducts(spec.term, products, 10, {
+    allowedCategoryIds: spec.allowedCategoryIds,
+    excludedCategoryIds: excludedCats,
+    excludeKeywords: spec.excludeKeywords
+  });
+  if (matches.length === 0) return [];
+  const preferred = spec.preferredKeywords?.length ? matches.find(
+    (m) => spec.preferredKeywords.some((kw) => normalizeArabic(m.name).includes(normalizeArabic(kw)))
+  ) : void 0;
+  const top = preferred || matches[0];
+  const cheapest = [...matches].sort((a, b) => a.price - b.price)[0];
+  return cheapest && cheapest.id !== top.id ? [top, cheapest] : [top];
+}
+function selectCatalogContextForAI(query, products, maxItems = 85, categories = []) {
   const selected = /* @__PURE__ */ new Map();
   const catNameMap = /* @__PURE__ */ new Map();
   for (const c of categories) {
@@ -79644,28 +80048,43 @@ function selectCatalogContextForAI(query, products, maxItems = 90, categories = 
   }
   const matchedTpl = matchRecipeTemplate(query);
   const savoryCooking = isSavoryCookingQuery(query);
+  const normQuery = normalizeArabic(query);
+  const wantsBudget = /(توفر|توفير|وفر|رخيص|ارخص|قد الايد|ميزانيه|عروض|خصم|budget|cheap|save|deal|discount)/.test(
+    normQuery
+  );
   const excludedForFiller = new Set(
     matchedTpl?.excludedCategoryIds || (savoryCooking ? ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks", "cat-bakery"] : [])
   );
   if (matchedTpl) {
     for (const spec of matchedTpl.ingredientSpecs) {
-      const matches = findMatchingProducts(spec.term, products, 8, {
-        allowedCategoryIds: spec.allowedCategoryIds,
-        excludedCategoryIds: matchedTpl.excludedCategoryIds,
-        excludeKeywords: spec.excludeKeywords
-      });
-      if (matches.length > 0) {
-        selected.set(matches[0].id, matches[0]);
-        const cheapest = [...matches].sort((a, b) => a.price - b.price)[0];
-        if (cheapest) selected.set(cheapest.id, cheapest);
+      const picks = pickBestSpecProduct(spec, products, matchedTpl.excludedCategoryIds);
+      for (const item of picks) {
+        selected.set(item.id, item);
       }
     }
   }
-  const directMatches = findMatchingProducts(query, products, 16, {
+  const directMatches = findMatchingProducts(query, products, 18, {
     excludedCategoryIds: excludedForFiller.size > 0 ? Array.from(excludedForFiller) : void 0
   });
   for (const match of directMatches) {
     selected.set(match.id, match);
+  }
+  const queryTokens = tokenizeQuery(query);
+  if (queryTokens.length > 1) {
+    for (const tok of queryTokens) {
+      const tokenMatches = findMatchingProducts(tok, products, 3, {
+        excludedCategoryIds: excludedForFiller.size > 0 ? Array.from(excludedForFiller) : void 0
+      });
+      for (const m of tokenMatches) {
+        selected.set(m.id, m);
+      }
+    }
+  }
+  if (wantsBudget) {
+    const dealItems = products.filter((p) => p.inStock && !excludedForFiller.has(p.categoryId) && (p.oldPrice && p.oldPrice > p.price || p.price <= 45)).sort((a, b) => a.price - b.price).slice(0, 14);
+    for (const p of dealItems) {
+      selected.set(p.id, p);
+    }
   }
   const preferredCookingCats = ["cat-produce", "cat-pantry", "cat-dairy", "cat-frozen"];
   const seenCats = /* @__PURE__ */ new Map();
@@ -79675,7 +80094,7 @@ function selectCatalogContextForAI(query, products, maxItems = 90, categories = 
     if (excludedForFiller.has(p.categoryId)) continue;
     if (savoryCooking && normalizeArabic(p.name).includes("\u0645\u0648\u0644\u062A\u0648")) continue;
     const isCookingCat = preferredCookingCats.includes(p.categoryId);
-    const catLimit = savoryCooking ? isCookingCat ? 6 : 1 : 4;
+    const catLimit = savoryCooking ? isCookingCat ? 10 : 1 : 6;
     const catCount = seenCats.get(p.categoryId) || 0;
     if (catCount < catLimit && (p.featured || isCookingCat || catCount < 2)) {
       selected.set(p.id, p);
@@ -79691,26 +80110,87 @@ function selectCatalogContextForAI(query, products, maxItems = 90, categories = 
     unit: p.unit
   }));
 }
-function buildLocalZizoResponse(query, products) {
+function buildLocalZizoResponse(query, products, ctx = {}) {
   const norm = normalizeArabic(query);
-  const autoAddIntent = /(اضف|أضف|حطهم|ضيفهم|اشتريهم|اطلبهم).*(سله|عربه|كارت)/.test(norm);
-  if (/(امك|والدتك|ماما|اهلك|اسرتك|اخبارك|عامل ايه|ازيك|عامله ايه)/.test(norm) && !isSavoryCookingQuery(query)) {
+  const lang = ctx.lang || (/[a-zA-Z]{3,}/.test(query) && !/[\u0600-\u06FF]/.test(query) ? "en" : "ar");
+  const currency = ctx.currency || (lang === "en" ? "EGP" : "\u062C.\u0645");
+  const autoAddIntent = /(اضف|أضف|حطهم|ضيفهم|اشتريهم|اطلبهم|add all|add them).*(سله|عربه|كارت|bag|cart)/.test(norm);
+  const logistics = isStoreLogisticsQuery(query);
+  if (logistics === "cart") {
+    const cart = ctx.cart || [];
+    if (cart.length === 0) {
+      return {
+        reply: lang === "en" ? "Your bag is empty right now! Tell me what dish or groceries you need and I will fill it for you with the best prices. \u{1F6D2}" : "\u0627\u0644\u0633\u0644\u0629 \u0641\u0627\u0636\u064A\u0629 \u062D\u0627\u0644\u064A\u0627\u064B \u064A\u0627 \u063A\u0627\u0644\u064A! \u0642\u0648\u0644\u064A \u0646\u0627\u0648\u064A \u062A\u0637\u0628\u062E \u0625\u064A\u0647 \u0623\u0648 \u0645\u062D\u062A\u0627\u062C \u0645\u0642\u0627\u0636\u064A \u0625\u064A\u0647 \u0648\u0647\u0638\u0628\u0637\u0647\u0627\u0644\u0643 \u0628\u0623\u062D\u0644\u0649 \u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0641\u0648\u0631\u0627\u064B. \u{1F6D2}",
+        suggestedProductIds: [],
+        autoAdd: false
+      };
+    }
+    const subtotal = cart.reduce((s, item) => s + item.price * item.quantity, 0);
+    const threshold = ctx.freeDeliveryThreshold || 0;
+    const remaining = threshold > 0 ? Math.max(0, threshold - subtotal) : 0;
+    const summaryLines = cart.slice(0, 6).map((i) => `\u2022 ${i.name} \xD7${i.quantity} (${i.price * i.quantity} ${currency})`).join("\n");
+    const freeNote = threshold > 0 ? remaining > 0 ? lang === "en" ? `
+\u{1F69A} Add ${remaining} ${currency} more to unlock FREE delivery!` : `
+\u{1F69A} \u0628\u0627\u0642\u064A ${remaining} ${currency} \u0628\u0633 \u0648\u062A\u0627\u062E\u062F \u0634\u062D\u0646 \u0645\u062C\u0627\u0646\u064A \u0628\u0627\u0644\u0643\u0627\u0645\u0644!` : lang === "en" ? "\n\u{1F389} Congrats! You unlocked FREE delivery!" : "\n\u{1F389} \u0645\u0628\u0631\u0648\u0643! \u0637\u0644\u0628\u0643 \u0648\u0635\u0644 \u0644\u0644\u0634\u062D\u0646 \u0627\u0644\u0645\u062C\u0627\u0646\u064A!" : "";
     return {
-      reply: "\u0627\u0644\u062D\u0645\u062F \u0644\u0644\u0647 \u0628\u062E\u064A\u0631 \u064A\u0627 \u063A\u0627\u0644\u064A \u0648\u062A\u0633\u0644\u0645 \u0639\u0644\u0649 \u0633\u0624\u0627\u0644\u0643! \u{1F604}\n\u0623\u0646\u0627 \u0632\u064A\u0632\u0648\u060C \u062F\u0627\u064A\u0645\u0627\u064B \u062C\u0627\u0647\u0632 \u0623\u062F\u0631\u062F\u0634 \u0645\u0639\u0627\u0643 \u0623\u0648 \u0623\u0638\u0628\u0637\u0644\u0643 \u0645\u0642\u0627\u0636\u064A \u0627\u0644\u0628\u064A\u062A \u0628\u0623\u062D\u0633\u0646 \u0633\u0639\u0631 \u2014 \u062A\u062D\u0628 \u0646\u0639\u0645\u0644 \u0623\u0643\u0644\u0629 \u062C\u0627\u0645\u062F\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0648\u0644\u0627 \u0646\u0648\u0641\u0631 \u0648\u0646\u0645\u0634\u064A\u0647\u0627 \u0639\u0644\u0649 \u0642\u062F \u0627\u0644\u0625\u064A\u062F\u061F",
+      reply: lang === "en" ? `Here is what is in your bag right now (${cart.reduce((s, i) => s + i.quantity, 0)} items \u2014 Subtotal: ${subtotal} ${currency}):
+${summaryLines}${freeNote}` : `\u062F\u064A \u0627\u0644\u062D\u0627\u062C\u0627\u062A \u0627\u0644\u0644\u064A \u0641\u064A \u0627\u0644\u0633\u0644\u0629 \u062F\u0644\u0648\u0642\u062A\u064A (\u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0641\u0631\u0639\u064A: ${subtotal} ${currency}):
+${summaryLines}${freeNote}`,
       suggestedProductIds: [],
       autoAdd: false
     };
   }
-  if (/^(اهلا|سلام|السلام عليكم|هاي|هلو|صباح الخير|مساء الخير|مرحبا)/.test(norm) && norm.length < 28) {
+  if (logistics === "delivery") {
+    const zones = ctx.deliveryZones || [];
+    const pickups = ctx.pickupLocations || [];
+    const threshold = ctx.freeDeliveryThreshold || 0;
+    const zonesText = zones.map((z) => `\u2022 ${lang === "en" ? z.nameEn || z.name : z.name}: ${z.fee} ${currency} (${lang === "en" ? z.etaEn || z.eta : z.eta})`).join("\n");
+    const pickupText = pickups.map((p) => `\u2022 ${lang === "en" ? p.nameEn || p.name : p.name} \u2014 ${lang === "en" ? p.addressEn || p.address : p.address} (${lang === "en" ? p.hoursEn || p.hours : p.hours})`).join("\n");
+    const freeTxt = threshold > 0 ? lang === "en" ? `
+\u2728 FREE delivery on orders of ${threshold} ${currency} or more!` : `
+\u2728 \u0648\u0627\u0644\u0634\u062D\u0646 \u0645\u062C\u0627\u0646\u064A \u062A\u0645\u0627\u0645\u0627\u064B \u0644\u0623\u064A \u0637\u0644\u0628 \u0628\u0640 ${threshold} ${currency} \u0623\u0648 \u0623\u0643\u062A\u0631!` : "";
+    const pickupBlock = pickupText ? lang === "en" ? `
+
+\u{1F3EC} Free Store Pickup Locations (0 ${currency}):
+${pickupText}` : `
+
+\u{1F3EC} \u0623\u0645\u0627\u0643\u0646 \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u0646 \u0627\u0644\u0641\u0631\u0639 (\u0645\u062C\u0627\u0646\u0627\u064B \u0628\u062F\u0648\u0646 \u0631\u0633\u0648\u0645):
+${pickupText}` : "";
     return {
-      reply: "\u064A\u0627 \u0623\u0647\u0644\u0627\u064B \u0628\u064A\u0643 \u064A\u0627 \u0628\u0627\u0634\u0627! \u0645\u0646\u0648\u0631 \u0627\u0644\u062F\u0646\u064A\u0627 \u0643\u0644\u0647\u0627 \u{1F60A}\n\u0627\u062D\u0643\u064A\u0644\u064A \u0646\u0627\u0648\u064A \u062A\u0637\u0628\u062E \u0625\u064A\u0647 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629\u060C \u0623\u0648 \u0644\u0648 \u0639\u0627\u064A\u0632 \u062A\u0648\u0641\u0631 \u0641\u064A \u0627\u0644\u0645\u064A\u0632\u0627\u0646\u064A\u0629 \u0642\u0648\u0644\u064A \u0645\u0639\u0627\u0643 \u0643\u0627\u0645 \u0623\u0648 \u0639\u0627\u064A\u0632 \u0623\u0643\u0644\u0629 \u0639\u0644\u0649 \u0642\u062F \u0627\u0644\u0625\u064A\u062F \u0648\u0647\u0638\u0628\u0637\u0644\u0643 \u0643\u0644 \u062D\u0627\u062C\u0629!",
+      reply: lang === "en" ? `Our delivery zones & fees \u{1F69A}:
+${zonesText || "No delivery zones currently listed."}${freeTxt}${pickupBlock}` : `\u0645\u0646\u0627\u0637\u0642 \u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0648\u0627\u0644\u0631\u0633\u0648\u0645 \u0639\u0646\u062F\u0646\u0627 \u{1F69A}:
+${zonesText || "\u0644\u0627 \u062A\u0648\u062C\u062F \u0645\u0646\u0627\u0637\u0642 \u062A\u0648\u0635\u064A\u0644 \u0645\u0636\u0627\u0641\u0629 \u062D\u0627\u0644\u064A\u0627\u064B."}${freeTxt}${pickupBlock}`,
       suggestedProductIds: [],
       autoAdd: false
     };
   }
-  if (/(شكرا|تسلم|حبيبي|ممتاز|جامد|عاش)/.test(norm) && norm.length < 30) {
+  if (logistics === "payment") {
+    const openMsg = ctx.isStoreOpen === false ? lang === "en" ? "Store is currently paused for new orders." : "\u0627\u0644\u0645\u062A\u062C\u0631 \u0645\u063A\u0644\u0642 \u0645\u0624\u0642\u062A\u0627\u064B \u062D\u0627\u0644\u064A\u0627\u064B \u0644\u0627\u0633\u062A\u0642\u0628\u0627\u0644 \u0627\u0644\u0637\u0644\u0628\u0627\u062A." : lang === "en" ? "Store is OPEN now and delivering fast!" : "\u0627\u0644\u0645\u062A\u062C\u0631 \u0645\u0641\u062A\u0648\u062D \u0627\u0644\u0622\u0646 \u0648\u062C\u0627\u0647\u0632 \u0644\u062A\u062C\u0647\u064A\u0632 \u0637\u0644\u0628\u0643 \u0641\u0648\u0631\u0627\u064B!";
     return {
-      reply: "\u062D\u0628\u064A\u0628\u064A \u062A\u062D\u062A \u0623\u0645\u0631\u0643 \u0641\u064A \u0623\u064A \u0648\u0642\u062A! \u{1F64C} \u0644\u0648 \u0627\u062D\u062A\u062C\u062A \u0623\u064A \u0648\u0635\u0641\u0629 \u0623\u0648 \u0628\u062F\u0627\u0626\u0644 \u0645\u0648\u0641\u0631\u0629 \u0642\u0648\u0644 \u0644\u064A \u0641\u0648\u0631\u0627\u064B.",
+      reply: lang === "en" ? `${openMsg}
+\u{1F4B3} Payment methods: Cash on delivery, InstaPay, or Mobile Wallet \u2014 and confirmation is super fast via WhatsApp!` : `${openMsg}
+\u{1F4B3} \u0637\u0631\u0642 \u0627\u0644\u062F\u0641\u0639 \u0627\u0644\u0645\u062A\u0627\u062D\u0629: \u0643\u0627\u0634 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645\u060C \u0625\u0646\u0633\u062A\u0627\u0628\u0627\u064A\u060C \u0623\u0648 \u0645\u062D\u0641\u0638\u0629 \u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A\u0629 \u2014 \u0648\u0627\u0644\u062A\u0623\u0643\u064A\u062F \u0641\u0648\u0631\u064A \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628!`,
+      suggestedProductIds: [],
+      autoAdd: false
+    };
+  }
+  if (/(امك|والدتك|ماما|اهلك|اسرتك|اخبارك|عامل ايه|ازيك|عامله ايه|how are you|whats up|sup)/.test(norm) && !isSavoryCookingQuery(query)) {
+    return {
+      reply: lang === "en" ? "Doing awesome, thanks for asking! \u{1F604} I'm Zizo \u2014 ready to chat, help you save money, or prep your whole recipe list. What are we cooking today?" : "\u0627\u0644\u062D\u0645\u062F \u0644\u0644\u0647 \u0628\u062E\u064A\u0631 \u064A\u0627 \u063A\u0627\u0644\u064A \u0648\u062A\u0633\u0644\u0645 \u0639\u0644\u0649 \u0633\u0624\u0627\u0644\u0643! \u{1F604}\n\u0623\u0646\u0627 \u0632\u064A\u0632\u0648\u060C \u062F\u0627\u064A\u0645\u0627\u064B \u062C\u0627\u0647\u0632 \u0623\u062F\u0631\u062F\u0634 \u0645\u0639\u0627\u0643 \u0623\u0648 \u0623\u0638\u0628\u0637\u0644\u0643 \u0645\u0642\u0627\u0636\u064A \u0627\u0644\u0628\u064A\u062A \u0628\u0623\u062D\u0633\u0646 \u0633\u0639\u0631 \u2014 \u062A\u062D\u0628 \u0646\u0639\u0645\u0644 \u0623\u0643\u0644\u0629 \u062C\u0627\u0645\u062F\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0648\u0644\u0627 \u0646\u0648\u0641\u0631 \u0648\u0646\u0645\u0634\u064A\u0647\u0627 \u0639\u0644\u0649 \u0642\u062F \u0627\u0644\u0625\u064A\u062F\u061F",
+      suggestedProductIds: [],
+      autoAdd: false
+    };
+  }
+  if (/^(اهلا|سلام|السلام عليكم|هاي|هلو|صباح الخير|مساء الخير|مرحبا|hi|hello|hey|good morning|good evening)/.test(norm) && norm.length < 32) {
+    return {
+      reply: lang === "en" ? "Hey there! Welcome to the store \u{1F60A}\nTell me what you're cooking today or ask for budget-friendly grocery swaps and I'll pick the best items for you!" : "\u064A\u0627 \u0623\u0647\u0644\u0627\u064B \u0628\u064A\u0643 \u064A\u0627 \u0628\u0627\u0634\u0627! \u0645\u0646\u0648\u0631 \u0627\u0644\u062F\u0646\u064A\u0627 \u0643\u0644\u0647\u0627 \u{1F60A}\n\u0627\u062D\u0643\u064A\u0644\u064A \u0646\u0627\u0648\u064A \u062A\u0637\u0628\u062E \u0625\u064A\u0647 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629\u060C \u0623\u0648 \u0644\u0648 \u0639\u0627\u064A\u0632 \u062A\u0648\u0641\u0631 \u0641\u064A \u0627\u0644\u0645\u064A\u0632\u0627\u0646\u064A\u0629 \u0642\u0648\u0644\u064A \u0645\u0639\u0627\u0643 \u0643\u0627\u0645 \u0623\u0648 \u0639\u0627\u064A\u0632 \u0623\u0643\u0644\u0629 \u0639\u0644\u0649 \u0642\u062F \u0627\u0644\u0625\u064A\u062F \u0648\u0647\u0638\u0628\u0637\u0644\u0643 \u0643\u0644 \u062D\u0627\u062C\u0629!",
+      suggestedProductIds: [],
+      autoAdd: false
+    };
+  }
+  if (/(شكرا|تسلم|حبيبي|ممتاز|جامد|عاش|thanks|thank you|awesome|great)/.test(norm) && norm.length < 30) {
+    return {
+      reply: lang === "en" ? "Anytime! \u{1F64C} Let me know whenever you need recipe ideas or budget-saving tips." : "\u062D\u0628\u064A\u0628\u064A \u062A\u062D\u062A \u0623\u0645\u0631\u0643 \u0641\u064A \u0623\u064A \u0648\u0642\u062A! \u{1F64C} \u0644\u0648 \u0627\u062D\u062A\u062C\u062A \u0623\u064A \u0648\u0635\u0641\u0629 \u0623\u0648 \u0628\u062F\u0627\u0626\u0644 \u0645\u0648\u0641\u0631\u0629 \u0642\u0648\u0644 \u0644\u064A \u0641\u0648\u0631\u0627\u064B.",
       suggestedProductIds: [],
       autoAdd: false
     };
@@ -79719,55 +80199,64 @@ function buildLocalZizoResponse(query, products) {
   if (tpl) {
     const picked = [];
     const seenIds = /* @__PURE__ */ new Set();
-    const prioritizedSpecs = [...tpl.ingredientSpecs].sort((a, b) => {
-      const aHit = norm.includes(normalizeArabic(a.term.split(" ")[0])) ? 1 : 0;
-      const bHit = norm.includes(normalizeArabic(b.term.split(" ")[0])) ? 1 : 0;
-      return bHit - aHit;
-    });
-    for (const spec of prioritizedSpecs) {
-      const matches = findMatchingProducts(spec.term, products, 4, {
-        allowedCategoryIds: spec.allowedCategoryIds,
-        excludedCategoryIds: tpl.excludedCategoryIds,
-        excludeKeywords: spec.excludeKeywords
-      });
-      const preferred = spec.preferredKeywords?.length ? matches.find(
-        (m) => spec.preferredKeywords.some((kw) => normalizeArabic(m.name).includes(normalizeArabic(kw)))
-      ) : void 0;
-      const chosen = preferred || matches[0];
+    for (const spec of tpl.ingredientSpecs) {
+      const picks = pickBestSpecProduct(spec, products, tpl.excludedCategoryIds);
+      const chosen = picks[0];
       if (chosen && !seenIds.has(chosen.id)) {
         seenIds.add(chosen.id);
         picked.push(chosen);
       }
-      if (picked.length >= 6) break;
+      if (picked.length >= 15) break;
     }
     return {
-      reply: tpl.reply,
+      reply: lang === "en" ? tpl.replyEn : tpl.reply,
       suggestedProductIds: picked.map((p) => p.id),
       autoAdd: autoAddIntent
     };
   }
-  const excludedForDirect = isSavoryCookingQuery(query) ? ["cat-chips", "cat-biscuits", "cat-care", "cat-bakery"] : void 0;
-  const directMatches = findMatchingProducts(query, products, 6, {
-    excludedCategoryIds: excludedForDirect
-  });
-  if (directMatches.length > 0) {
+  if (/(توفر|توفير|وفر|قد الايد|رخيص|ارخص|ميزانيه|عروض|خصم|deal|deals|discount|budget|cheap|save|offer)/.test(norm)) {
+    const budgetOffers = products.filter((p) => p.inStock && (p.oldPrice && p.oldPrice > p.price || p.price <= 45)).sort((a, b) => {
+      const aDisc = a.oldPrice && a.oldPrice > a.price ? 1 : 0;
+      const bDisc = b.oldPrice && b.oldPrice > b.price ? 1 : 0;
+      if (aDisc !== bDisc) return bDisc - aDisc;
+      return a.price - b.price;
+    }).slice(0, 8);
     return {
-      reply: `\u0623\u0645\u0631\u0643 \u064A\u0627 \u063A\u0627\u0644\u064A! \u0644\u0642\u064A\u062A\u0644\u0643 \u0623\u0641\u0636\u0644 ${directMatches.length} \u0645\u0646\u062A\u062C\u0627\u062A \u0645\u0637\u0627\u0628\u0642\u0629 \u0644\u0640 "${query.trim()}" \u0641\u064A \u0627\u0644\u0633\u0648\u0628\u0631 \u0645\u0627\u0631\u0643\u062A \u{1F447}:`,
-      suggestedProductIds: directMatches.map((p) => p.id),
-      autoAdd: autoAddIntent
-    };
-  }
-  if (/(توفر|توفير|وفر|قد الايد|رخيص|ارخص|ميزانيه)/.test(norm)) {
-    const budgetOffers = products.filter((p) => p.inStock && (p.oldPrice && p.oldPrice > p.price || p.price <= 40)).sort((a, b) => a.price - b.price).slice(0, 5);
-    return {
-      reply: "\u0623\u0643\u064A\u062F! \u0627\u0644\u062A\u0648\u0641\u064A\u0631 \u0644\u0639\u0628\u062A\u064A \u{1F4B0}\u2728\n\u0644\u0648 \u0639\u0627\u064A\u0632 \u062A\u0648\u0641\u0631 \u0641\u064A \u0645\u0635\u0627\u0631\u064A\u0641 \u0627\u0644\u0623\u0643\u0644:\n\u2022 \u0628\u062F\u0651\u0644 \u0627\u0644\u062C\u0628\u0646 \u0627\u0644\u0645\u0633\u062A\u0648\u0631\u062F\u0629 \u0648\u0627\u0644\u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627 \u0641\u064A \u0627\u0644\u0635\u0648\u0627\u0646\u064A \u0628\u0628\u064A\u0636\u0629 \u0623\u0648 \u0631\u0634\u0629 \u0628\u0642\u0633\u0645\u0627\u0637 \u0644\u0644\u0648\u0634.\n\u2022 \u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0623\u062D\u062C\u0627\u0645 \u0627\u0644\u0627\u0642\u062A\u0635\u0627\u062F\u064A\u0629 \u0648\u0627\u0644\u0633\u0644\u0639 \u0627\u0644\u0644\u064A \u0639\u0644\u064A\u0647\u0627 \u062E\u0635\u0645 \u062F\u0644\u0648\u0642\u062A\u064A.\n\u0648\u062F\u064A \u0623\u0631\u062E\u0635 \u0627\u0644\u0639\u0631\u0648\u0636 \u0648\u0627\u0644\u0623\u0633\u0627\u0633\u064A\u0627\u062A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629 \u062D\u0627\u0644\u064A\u0627\u064B:",
+      reply: lang === "en" ? "Smart saving is my specialty! \u{1F4B0}\u2728\nSwap imported cheeses for eggs or budget packs, and check out our best active deals & value essentials below:" : "\u0623\u0643\u064A\u062F! \u0627\u0644\u062A\u0648\u0641\u064A\u0631 \u0644\u0639\u0628\u062A\u064A \u{1F4B0}\u2728\n\u0644\u0648 \u0639\u0627\u064A\u0632 \u062A\u0648\u0641\u0631 \u0641\u064A \u0645\u0635\u0627\u0631\u064A\u0641 \u0627\u0644\u0623\u0643\u0644:\n\u2022 \u0628\u062F\u0651\u0644 \u0627\u0644\u062C\u0628\u0646 \u0627\u0644\u0645\u0633\u062A\u0648\u0631\u062F\u0629 \u0648\u0627\u0644\u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627 \u0641\u064A \u0627\u0644\u0635\u0648\u0627\u0646\u064A \u0628\u0628\u064A\u0636\u0629 \u0623\u0648 \u0631\u0634\u0629 \u0628\u0642\u0633\u0645\u0627\u0637 \u0644\u0644\u0648\u0634.\n\u2022 \u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0623\u062D\u062C\u0627\u0645 \u0627\u0644\u0627\u0642\u062A\u0635\u0627\u062F\u064A\u0629 \u0648\u0627\u0644\u0633\u0644\u0639 \u0627\u0644\u0644\u064A \u0639\u0644\u064A\u0647\u0627 \u062E\u0635\u0645 \u062F\u0644\u0648\u0642\u062A\u064A.\n\u0648\u062F\u064A \u0623\u0642\u0648\u0649 \u0627\u0644\u0639\u0631\u0648\u0636 \u0648\u0627\u0644\u0623\u0633\u0627\u0633\u064A\u0627\u062A \u0627\u0644\u0645\u0648\u0641\u0631\u0629 \u0627\u0644\u0645\u062A\u0627\u062D\u0629 \u062D\u0627\u0644\u064A\u0627\u064B:",
       suggestedProductIds: budgetOffers.map((p) => p.id),
       autoAdd: false
     };
   }
+  const excludedForDirect = isSavoryCookingQuery(query) ? ["cat-chips", "cat-biscuits", "cat-care", "cat-bakery"] : void 0;
+  const directMatches = findMatchingProducts(query, products, 8, {
+    excludedCategoryIds: excludedForDirect
+  });
+  const tokens = tokenizeQuery(query);
+  const combined = [...directMatches];
+  const seen = new Set(combined.map((p) => p.id));
+  if (tokens.length > 1) {
+    for (const tok of tokens) {
+      const hit = findMatchingProducts(tok, products, 2, { excludedCategoryIds: excludedForDirect });
+      for (const h of hit) {
+        if (!seen.has(h.id)) {
+          seen.add(h.id);
+          combined.push(h);
+        }
+      }
+      if (combined.length >= 12) break;
+    }
+  }
+  if (combined.length > 0) {
+    return {
+      reply: lang === "en" ? `Found ${combined.length} matches for "${query.trim()}" in our store \u{1F447}:` : `\u0623\u0645\u0631\u0643 \u064A\u0627 \u063A\u0627\u0644\u064A! \u0644\u0642\u064A\u062A\u0644\u0643 \u0623\u0641\u0636\u0644 ${combined.length} \u0645\u0646\u062A\u062C\u0627\u062A \u0645\u0637\u0627\u0628\u0642\u0629 \u0644\u0640 "${query.trim()}" \u0641\u064A \u0627\u0644\u0633\u0648\u0628\u0631 \u0645\u0627\u0631\u0643\u062A \u{1F447}:`,
+      suggestedProductIds: combined.slice(0, 12).map((p) => p.id),
+      autoAdd: autoAddIntent
+    };
+  }
   return {
-    reply: `\u0641\u0647\u0645\u062A\u0643 \u064A\u0627 \u063A\u0627\u0644\u064A \u0628\u062E\u0635\u0648\u0635 "${query.trim()}"! \u{1F60A}
-\u0623\u0642\u062F\u0631 \u0623\u0633\u0627\u0639\u062F\u0643 \u062A\u062F\u0628\u0631 \u0645\u0642\u0627\u062F\u064A\u0631 \u0623\u064A \u0623\u0643\u0644\u0629 (\u0633\u0648\u0627\u0621 \u0639\u0627\u064A\u0632\u0647\u0627 \u0641\u062E\u0645\u0629 \u0648\u062C\u0627\u0645\u062F\u0629 \u062C\u062F\u0627\u064B \u0623\u0648 \u0639\u0644\u0649 \u0642\u062F \u0627\u0644\u0625\u064A\u062F \u0648\u0628\u0623\u0642\u0644 \u062A\u0643\u0644\u0641\u0629) \u0623\u0648 \u0623\u0631\u0634\u062D\u0644\u0643 \u0623\u0631\u062E\u0635 \u0627\u0644\u0628\u062F\u0627\u0626\u0644 \u0641\u064A \u0627\u0644\u0633\u0648\u0628\u0631 \u0645\u0627\u0631\u0643\u062A. \u0642\u0648\u0644\u064A \u062A\u062D\u0628 \u0646\u0628\u062F\u0623 \u0628\u0625\u064A\u0647\u061F`,
+    reply: lang === "en" ? `Got it regarding "${query.trim()}"! \u{1F60A}
+I can build your complete recipe list (Koshari, Mahshi, Bechamel, Moussaka, Fatta), check your bag/free-delivery progress, or find any grocery item. What would you like?` : `\u0641\u0647\u0645\u062A\u0643 \u064A\u0627 \u063A\u0627\u0644\u064A \u0628\u062E\u0635\u0648\u0635 "${query.trim()}"! \u{1F60A}
+\u0623\u0642\u062F\u0631 \u0623\u062C\u0647\u0632\u0644\u0643 \u0645\u0642\u0627\u062F\u064A\u0631 \u0623\u064A \u0623\u0643\u0644\u0629 \u0643\u0627\u0645\u0644\u0629 \u0628\u0643\u0644 \u0645\u0643\u0648\u0646\u0627\u062A\u0647\u0627 (\u0643\u0634\u0631\u064A\u060C \u0645\u062D\u0634\u064A\u060C \u0645\u0643\u0631\u0648\u0646\u0629 \u0628\u0634\u0627\u0645\u064A\u0644\u060C \u0645\u0633\u0642\u0639\u0629\u060C \u0641\u062A\u0629\u060C \u0645\u0644\u0648\u062E\u064A\u0629)\u060C \u0623\u062D\u0633\u0628\u0644\u0643 \u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0648\u0627\u0644\u0633\u0644\u0629\u060C \u0623\u0648 \u0623\u0631\u0634\u062D\u0644\u0643 \u0623\u0642\u0648\u0649 \u0627\u0644\u0639\u0631\u0648\u0636. \u062A\u062D\u0628 \u0646\u0628\u062F\u0623 \u0628\u0625\u064A\u0647\u061F`,
     suggestedProductIds: [],
     autoAdd: false
   };
@@ -79849,12 +80338,23 @@ function loadDb() {
         };
       });
       const fallbackZoneMap = new Map(fallback.deliveryZones.map((z) => [z.id, z]));
-      const deliveryZones = (Array.isArray(parsed.deliveryZones) && parsed.deliveryZones.length > 0 ? parsed.deliveryZones : fallback.deliveryZones).map((z) => {
+      const deliveryZones = (Array.isArray(parsed.deliveryZones) ? parsed.deliveryZones : fallback.deliveryZones).map((z) => {
         const fb = fallbackZoneMap.get(z.id);
         return {
           ...z,
           nameEn: z.nameEn || fb?.nameEn || z.name,
           etaEn: z.etaEn || fb?.etaEn || z.eta
+        };
+      });
+      const fallbackPickupMap = new Map(fallback.pickupLocations.map((p) => [p.id, p]));
+      const pickupLocations = (Array.isArray(parsed.pickupLocations) ? parsed.pickupLocations : fallback.pickupLocations).map((p) => {
+        const fb = fallbackPickupMap.get(p.id);
+        return {
+          ...p,
+          nameEn: p.nameEn || fb?.nameEn || p.name,
+          addressEn: p.addressEn || fb?.addressEn || p.address,
+          hours: p.hours || fb?.hours || "\u064A\u0648\u0645\u064A\u0627\u064B 9 \u0635 - 12 \u0645",
+          hoursEn: p.hoursEn || fb?.hoursEn || p.hours || "Daily 9 AM - 12 AM"
         };
       });
       const legacyHero = !rawSettings.heroImage || rawSettings.heroImage.startsWith("/src/assets/") || rawSettings.heroImage.includes("SPAR_varehandel_hyller");
@@ -79879,6 +80379,7 @@ function loadDb() {
         categories,
         products,
         deliveryZones,
+        pickupLocations,
         promoCodes: Array.isArray(parsed.promoCodes) ? parsed.promoCodes : fallback.promoCodes,
         orders: Array.isArray(parsed.orders) ? parsed.orders : fallback.orders,
         adminCredential: parsed.adminCredential ?? fallback.adminCredential ?? null,
@@ -79991,8 +80492,8 @@ function verifyAdminSession(token) {
 }
 function revokeAdminSession(_token) {
 }
-var SAFE_IMAGE_RE = /^(https?:\/\/[^\s"'<>]+|\/src\/assets\/[a-zA-Z0-9_./-]+|\/uploads\/[a-zA-Z0-9_.-]+|(svg|logo):\/\/[a-zA-Z0-9-]+|data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+)$/;
-var SAFE_MEDIA_RE = /^(https?:\/\/[^\s"'<>]+|\/src\/assets\/[a-zA-Z0-9_./-]+|\/uploads\/[a-zA-Z0-9_.-]+|(svg|logo):\/\/[a-zA-Z0-9-]+|data:(image\/(png|jpeg|jpg|webp|gif)|video\/(mp4|webm|quicktime|ogg));base64,[A-Za-z0-9+/=]+)$/;
+var SAFE_IMAGE_RE = /^(https?:\/\/[^\s"'<>]+|\/(?:src\/)?assets\/[a-zA-Z0-9_./-]+|\/uploads\/[a-zA-Z0-9_.-]+|(svg|logo):\/\/[a-zA-Z0-9-]+|data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+)$/;
+var SAFE_MEDIA_RE = /^(https?:\/\/[^\s"'<>]+|\/(?:src\/)?assets\/[a-zA-Z0-9_./-]+|\/uploads\/[a-zA-Z0-9_.-]+|(svg|logo):\/\/[a-zA-Z0-9-]+|data:(image\/(png|jpeg|jpg|webp|gif)|video\/(mp4|webm|quicktime|ogg));base64,[A-Za-z0-9+/=]+)$/;
 function isValidImageSrc(value) {
   if (typeof value !== "string") return false;
   const trimmed = value.trim();
@@ -80021,6 +80522,7 @@ var VALID_GLOWS = ["none", "subtle", "neon"];
 var VALID_LANGS = ["ar", "en"];
 var VALID_STATUSES = ["pending", "preparing", "on_the_way", "delivered", "cancelled"];
 var VALID_PAYMENTS = ["cash", "instapay", "wallet"];
+var VALID_FULFILLMENTS = ["delivery", "pickup"];
 var loginAttempts = /* @__PURE__ */ new Map();
 function checkRateLimit(ip) {
   const now = Date.now();
@@ -80054,7 +80556,14 @@ function getActiveTheme(themes, activeId) {
 }
 var app = express();
 app.set("trust proxy", true);
-app.use(express.json({ limit: "6mb" }));
+var jsonParser = express.json({ limit: "6mb" });
+app.use((req, res, next) => {
+  if (req.path === "/api/admin/upload") {
+    next();
+    return;
+  }
+  jsonParser(req, res, next);
+});
 var IS_SERVERLESS2 = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 app.use((req, _res, next) => {
   if (!IS_SERVERLESS2) {
@@ -80102,7 +80611,9 @@ app.get("/api/store", (_req, res) => {
     themes: db.themes,
     categories: [...db.categories].sort((a, b) => a.sortOrder - b.sortOrder),
     products: db.products,
-    deliveryZones: db.deliveryZones
+    deliveryZones: db.deliveryZones,
+    pickupLocations: db.pickupLocations,
+    promoCodes: db.promoCodes.filter((p) => p.active && p.publicVisible !== false)
   });
 });
 app.post("/api/promo/validate", (req, res) => {
@@ -80141,24 +80652,54 @@ app.post("/api/orders", (req, res) => {
   }
   const customerName = sanitizeText(req.body?.customerName, 80);
   const customerPhone = sanitizeText(req.body?.customerPhone, 30);
+  const fulfillmentRaw = sanitizeText(req.body?.fulfillmentType, 20);
+  const fulfillmentType = VALID_FULFILLMENTS.includes(fulfillmentRaw) ? fulfillmentRaw : "delivery";
+  const pickupLocationId = sanitizeText(req.body?.pickupLocationId, 60);
   const zoneId = sanitizeText(req.body?.zoneId, 60);
-  const address = sanitizeText(req.body?.address, 250);
+  const rawAddress = sanitizeText(req.body?.address, 250);
   const notes = sanitizeText(req.body?.notes, 300);
   const paymentMethodRaw = sanitizeText(req.body?.paymentMethod, 20);
   const promoInput = sanitizeText(req.body?.promoCode, 40).toUpperCase();
   const rawItems = Array.isArray(req.body?.items) ? req.body.items : [];
-  if (!customerName || !customerPhone || !address) {
-    res.status(400).json({ error: "\u064A\u0631\u062C\u0649 \u0625\u062F\u062E\u0627\u0644 \u0627\u0644\u0627\u0633\u0645 \u0648\u0631\u0642\u0645 \u0627\u0644\u0647\u0627\u062A\u0641 \u0648\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644." });
+  if (!customerName || !customerPhone) {
+    res.status(400).json({ error: "\u064A\u0631\u062C\u0649 \u0625\u062F\u062E\u0627\u0644 \u0627\u0644\u0627\u0633\u0645 \u0648\u0631\u0642\u0645 \u0627\u0644\u0647\u0627\u062A\u0641." });
     return;
   }
   if (rawItems.length === 0) {
     res.status(400).json({ error: "\u0633\u0644\u0629 \u0627\u0644\u062A\u0633\u0648\u0642 \u0641\u0627\u0631\u063A\u0629." });
     return;
   }
-  const zone = db.deliveryZones.find((z) => z.id === zoneId) || db.deliveryZones[0];
-  if (!zone) {
-    res.status(400).json({ error: "\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u063A\u064A\u0631 \u0635\u0627\u0644\u062D\u0629." });
-    return;
+  let selectedZoneId = "";
+  let selectedZoneName = "";
+  let finalAddress = rawAddress;
+  let selectedPickupId;
+  let selectedPickupName;
+  let baseZoneFee = 0;
+  if (fulfillmentType === "pickup") {
+    const pickupLoc = db.pickupLocations.find((p) => p.id === pickupLocationId) || db.pickupLocations[0];
+    if (!pickupLoc) {
+      res.status(400).json({ error: "\u0644\u0627 \u062A\u0648\u062C\u062F \u0623\u0645\u0627\u0643\u0646 \u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u062A\u0627\u062D\u0629 \u062D\u0627\u0644\u064A\u0627\u064B." });
+      return;
+    }
+    selectedPickupId = pickupLoc.id;
+    selectedPickupName = pickupLoc.name;
+    selectedZoneId = pickupLoc.id;
+    selectedZoneName = pickupLoc.name;
+    finalAddress = rawAddress || pickupLoc.address;
+    baseZoneFee = 0;
+  } else {
+    if (!rawAddress) {
+      res.status(400).json({ error: "\u064A\u0631\u062C\u0649 \u0625\u062F\u062E\u0627\u0644 \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644." });
+      return;
+    }
+    const zone = db.deliveryZones.find((z) => z.id === zoneId) || db.deliveryZones[0];
+    if (!zone) {
+      res.status(400).json({ error: "\u0645\u0646\u0637\u0642\u0629 \u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u063A\u064A\u0631 \u0635\u0627\u0644\u062D\u0629." });
+      return;
+    }
+    selectedZoneId = zone.id;
+    selectedZoneName = zone.name;
+    baseZoneFee = zone.fee;
   }
   const paymentMethod = VALID_PAYMENTS.includes(paymentMethodRaw) ? paymentMethodRaw : "cash";
   const orderItems = [];
@@ -80185,7 +80726,7 @@ app.post("/api/orders", (req, res) => {
     subtotal += product.price * qty;
   }
   const freeThreshold = db.settings.freeDeliveryThreshold;
-  const deliveryFee = freeThreshold > 0 && subtotal >= freeThreshold ? 0 : zone.fee;
+  const deliveryFee = fulfillmentType === "pickup" ? 0 : freeThreshold > 0 && subtotal >= freeThreshold ? 0 : baseZoneFee;
   let discount = 0;
   let appliedPromo;
   if (promoInput) {
@@ -80202,9 +80743,11 @@ app.post("/api/orders", (req, res) => {
     orderNumber: `ORD-${nextCounter}`,
     customerName,
     customerPhone,
-    zoneId: zone.id,
-    zoneName: zone.name,
-    address,
+    fulfillmentType,
+    ...selectedPickupId ? { pickupLocationId: selectedPickupId, pickupLocationName: selectedPickupName } : {},
+    zoneId: selectedZoneId,
+    zoneName: selectedZoneName,
+    address: finalAddress,
     notes,
     paymentMethod,
     items: orderItems,
@@ -80289,6 +80832,7 @@ app.get("/api/admin/dashboard", requireAdmin, (req, res) => {
     categories: [...db.categories].sort((a, b) => a.sortOrder - b.sortOrder),
     ...compact ? {} : { products: db.products },
     deliveryZones: db.deliveryZones,
+    pickupLocations: db.pickupLocations,
     promoCodes: db.promoCodes,
     orders: db.orders,
     envPasscodeActive: authStatus.envConfigured
@@ -80394,6 +80938,9 @@ app.put("/api/admin/settings", requireAdmin, (req, res) => {
     updatedAt: Date.now(),
     ...db.settings.catalogCleared !== void 0 ? { catalogCleared: db.settings.catalogCleared } : {},
     ...db.settings.deletedProductIds ? { deletedProductIds: db.settings.deletedProductIds } : {},
+    ...db.settings.zonesConfigured !== void 0 ? { zonesConfigured: db.settings.zonesConfigured } : {},
+    ...db.settings.pickupConfigured !== void 0 ? { pickupConfigured: db.settings.pickupConfigured } : {},
+    ...db.settings.promosConfigured !== void 0 ? { promosConfigured: db.settings.promosConfigured } : {},
     uiTextAr: sanitizeUiTextMap(body.uiTextAr, db.settings.uiTextAr),
     uiTextEn: sanitizeUiTextMap(body.uiTextEn, db.settings.uiTextEn)
   };
@@ -80447,7 +80994,11 @@ app.post("/api/admin/themes", requireAdmin, (req, res) => {
   const nextDb = {
     ...db,
     themes: [...db.themes, newTheme],
-    settings: activate ? { ...db.settings, activeThemeId: newTheme.id } : db.settings
+    settings: {
+      ...db.settings,
+      ...activate ? { activeThemeId: newTheme.id } : {},
+      updatedAt: Date.now()
+    }
   };
   saveDb(nextDb);
   res.status(201).json({ theme: newTheme, themes: nextDb.themes, settings: loadDb().settings });
@@ -80490,7 +81041,11 @@ app.put("/api/admin/themes/:id", requireAdmin, (req, res) => {
   };
   const nextThemes = [...db.themes];
   nextThemes[idx] = updated;
-  const nextSettings = body.activate ? { ...db.settings, activeThemeId: updated.id } : db.settings;
+  const nextSettings = {
+    ...db.settings,
+    ...body.activate ? { activeThemeId: updated.id } : {},
+    updatedAt: Date.now()
+  };
   saveDb({ ...db, themes: nextThemes, settings: nextSettings });
   res.json({ theme: updated, themes: nextThemes, settings: loadDb().settings });
 });
@@ -80507,7 +81062,11 @@ app.delete("/api/admin/themes/:id", requireAdmin, (req, res) => {
     return;
   }
   const nextThemes = db.themes.filter((t) => t.id !== id);
-  const nextSettings = db.settings.activeThemeId === id ? { ...db.settings, activeThemeId: nextThemes[0]?.id || "neon-acid-obsidian" } : db.settings;
+  const nextSettings = {
+    ...db.settings,
+    ...db.settings.activeThemeId === id ? { activeThemeId: nextThemes[0]?.id || "neon-acid-obsidian" } : {},
+    updatedAt: Date.now()
+  };
   saveDb({ ...db, themes: nextThemes, settings: nextSettings });
   res.json({ themes: nextThemes, settings: loadDb().settings });
 });
@@ -80563,7 +81122,8 @@ app.post("/api/admin/products", requireAdmin, (req, res) => {
     settings: {
       ...db.settings,
       catalogCleared: false,
-      deletedProductIds: nextDeletedIds
+      deletedProductIds: nextDeletedIds,
+      updatedAt: Date.now()
     }
   });
   res.status(201).json({ product, settings: loadDb().settings });
@@ -80615,7 +81175,11 @@ app.put("/api/admin/products/:id", requireAdmin, (req, res) => {
   };
   const nextProducts = [...db.products];
   nextProducts[idx] = updated;
-  saveDb({ ...db, products: nextProducts });
+  saveDb({
+    ...db,
+    products: nextProducts,
+    settings: { ...db.settings, updatedAt: Date.now() }
+  });
   res.json({ product: updated, settings: loadDb().settings });
 });
 app.delete("/api/admin/products", requireAdmin, (_req, res) => {
@@ -80623,7 +81187,7 @@ app.delete("/api/admin/products", requireAdmin, (_req, res) => {
   saveDb({
     ...db,
     products: [],
-    settings: { ...db.settings, catalogCleared: true, deletedProductIds: [] }
+    settings: { ...db.settings, catalogCleared: true, deletedProductIds: [], updatedAt: Date.now() }
   });
   res.json({ products: [], settings: loadDb().settings });
 });
@@ -80639,10 +81203,68 @@ app.post("/api/admin/catalog/restore", requireAdmin, (_req, res) => {
       ...db.settings,
       catalogCleared: false,
       deletedProductIds: [],
-      catalogVersion: DEFAULT_DATABASE.settings.catalogVersion
+      catalogVersion: DEFAULT_DATABASE.settings.catalogVersion,
+      updatedAt: Date.now()
     }
   });
   res.json({ categories: clonedCategories, products: clonedProducts, settings: loadDb().settings });
+});
+app.post("/api/admin/products/bulk-discount", requireAdmin, (req, res) => {
+  const db = loadDb();
+  const categoryId = sanitizeText(req.body?.categoryId || "all", 60);
+  const clear = Boolean(req.body?.clear);
+  const discountPercent = Number(req.body?.discountPercent);
+  const badge = sanitizeText(req.body?.badge, 30);
+  const badgeEn = sanitizeText(req.body?.badgeEn, 30) || badge;
+  if (!clear && (!Number.isFinite(discountPercent) || discountPercent < 1 || discountPercent > 90)) {
+    res.status(400).json({ error: "\u064A\u0631\u062C\u0649 \u062A\u062D\u062F\u064A\u062F \u0646\u0633\u0628\u0629 \u062E\u0635\u0645 \u0635\u062D\u064A\u062D\u0629 \u0628\u064A\u0646 1% \u0648 90%." });
+    return;
+  }
+  const now = Date.now();
+  const updatedProducts = [];
+  const nextProducts = db.products.map((p) => {
+    if (categoryId !== "all" && p.categoryId !== categoryId) return p;
+    if (clear) {
+      if (!p.oldPrice && !p.badge) return p;
+      const restoredPrice = p.oldPrice && p.oldPrice > p.price ? p.oldPrice : p.price;
+      const cleanBadge = p.badge && (p.badge.includes("\u062E\u0635\u0645") || p.badge === "\u0639\u0631\u0636 \u062E\u0627\u0635") ? void 0 : p.badge;
+      const cleanBadgeEn = p.badgeEn && (p.badgeEn.toLowerCase().includes("off") || p.badgeEn === "Special Offer") ? void 0 : p.badgeEn;
+      const nextProd2 = {
+        ...p,
+        price: Math.round(restoredPrice * 100) / 100,
+        oldPrice: void 0,
+        badge: cleanBadge,
+        badgeEn: cleanBadgeEn,
+        updatedAt: now
+      };
+      updatedProducts.push(nextProd2);
+      return nextProd2;
+    }
+    const basePrice = p.oldPrice && p.oldPrice > p.price ? p.oldPrice : p.price;
+    const rawNewPrice = Math.round(basePrice * (1 - discountPercent / 100) * 100) / 100;
+    const nextPrice = rawNewPrice >= basePrice ? Math.max(1, basePrice - 1) : Math.max(1, rawNewPrice);
+    const nextProd = {
+      ...p,
+      price: nextPrice,
+      oldPrice: Math.round(basePrice * 100) / 100,
+      ...badge ? { badge, badgeEn } : {},
+      updatedAt: now
+    };
+    updatedProducts.push(nextProd);
+    return nextProd;
+  });
+  const nextSettings = { ...db.settings, updatedAt: now };
+  saveDb({
+    ...db,
+    products: nextProducts,
+    settings: nextSettings
+  });
+  res.json({
+    updatedCount: updatedProducts.length,
+    updatedProducts,
+    products: nextProducts,
+    settings: nextSettings
+  });
 });
 app.delete("/api/admin/products/:id", requireAdmin, (req, res) => {
   const db = loadDb();
@@ -80653,7 +81275,7 @@ app.delete("/api/admin/products/:id", requireAdmin, (req, res) => {
   saveDb({
     ...db,
     products: nextProducts,
-    settings: { ...db.settings, deletedProductIds: nextDeleted }
+    settings: { ...db.settings, deletedProductIds: nextDeleted, updatedAt: Date.now() }
   });
   res.json({ deletedId: id, settings: loadDb().settings });
 });
@@ -80672,7 +81294,11 @@ app.post("/api/admin/categories", requireAdmin, (req, res) => {
     sortOrder: db.categories.length + 1
   };
   const nextCategories = [...db.categories, newCat];
-  saveDb({ ...db, categories: nextCategories });
+  saveDb({
+    ...db,
+    categories: nextCategories,
+    settings: { ...db.settings, updatedAt: Date.now() }
+  });
   res.status(201).json({ category: newCat, categories: nextCategories, settings: loadDb().settings });
 });
 app.put("/api/admin/categories/:id", requireAdmin, (req, res) => {
@@ -80698,7 +81324,11 @@ app.put("/api/admin/categories/:id", requireAdmin, (req, res) => {
   };
   const nextCategories = [...db.categories];
   nextCategories[idx] = updated;
-  saveDb({ ...db, categories: nextCategories });
+  saveDb({
+    ...db,
+    categories: nextCategories,
+    settings: { ...db.settings, updatedAt: Date.now() }
+  });
   res.json({ category: updated, categories: nextCategories, settings: loadDb().settings });
 });
 app.delete("/api/admin/categories/:id", requireAdmin, (req, res) => {
@@ -80711,7 +81341,12 @@ app.delete("/api/admin/categories/:id", requireAdmin, (req, res) => {
   const nextCategories = db.categories.filter((c) => c.id !== id);
   const fallbackId = nextCategories[0].id;
   const nextProducts = db.products.map((p) => p.categoryId === id ? { ...p, categoryId: fallbackId } : p);
-  saveDb({ ...db, categories: nextCategories, products: nextProducts });
+  saveDb({
+    ...db,
+    categories: nextCategories,
+    products: nextProducts,
+    settings: { ...db.settings, updatedAt: Date.now() }
+  });
   res.json({ categories: nextCategories, reassignedFromId: id, fallbackCategoryId: fallbackId, settings: loadDb().settings });
 });
 app.post("/api/admin/zones", requireAdmin, (req, res) => {
@@ -80734,7 +81369,11 @@ app.post("/api/admin/zones", requireAdmin, (req, res) => {
     etaEn
   };
   const nextZones = [...db.deliveryZones, zone];
-  saveDb({ ...db, deliveryZones: nextZones });
+  saveDb({
+    ...db,
+    deliveryZones: nextZones,
+    settings: { ...db.settings, zonesConfigured: true, updatedAt: Date.now() }
+  });
   res.status(201).json({ zone, deliveryZones: nextZones, settings: loadDb().settings });
 });
 app.put("/api/admin/zones/:id", requireAdmin, (req, res) => {
@@ -80765,28 +81404,109 @@ app.put("/api/admin/zones/:id", requireAdmin, (req, res) => {
   };
   const nextZones = [...db.deliveryZones];
   nextZones[idx] = updated;
-  saveDb({ ...db, deliveryZones: nextZones });
+  saveDb({
+    ...db,
+    deliveryZones: nextZones,
+    settings: { ...db.settings, zonesConfigured: true, updatedAt: Date.now() }
+  });
   res.json({ zone: updated, deliveryZones: nextZones, settings: loadDb().settings });
 });
 app.delete("/api/admin/zones/:id", requireAdmin, (req, res) => {
   const db = loadDb();
   const id = sanitizeText(req.params.id, 60);
-  if (db.deliveryZones.length <= 1) {
-    res.status(400).json({ error: "\u064A\u062C\u0628 \u0627\u0644\u0625\u0628\u0642\u0627\u0621 \u0639\u0644\u0649 \u0645\u0646\u0637\u0642\u0629 \u062A\u0648\u0635\u064A\u0644 \u0648\u0627\u062D\u062F\u0629 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644." });
+  const nextZones = db.deliveryZones.filter((z) => z.id !== id);
+  saveDb({
+    ...db,
+    deliveryZones: nextZones,
+    settings: { ...db.settings, zonesConfigured: true, updatedAt: Date.now() }
+  });
+  res.json({ deliveryZones: nextZones, settings: loadDb().settings });
+});
+app.post("/api/admin/pickup-locations", requireAdmin, (req, res) => {
+  const db = loadDb();
+  const name = sanitizeText(req.body?.name, 80);
+  const nameEn = sanitizeText(req.body?.nameEn, 80) || name;
+  const address = sanitizeText(req.body?.address, 200);
+  const addressEn = sanitizeText(req.body?.addressEn, 200) || address;
+  const hours = sanitizeText(req.body?.hours, 60) || "\u064A\u0648\u0645\u064A\u0627\u064B 9 \u0635 - 12 \u0645";
+  const hoursEn = sanitizeText(req.body?.hoursEn, 60) || hours;
+  if (!name || !address) {
+    res.status(400).json({ error: "\u064A\u0631\u062C\u0649 \u0625\u062F\u062E\u0627\u0644 \u0627\u0633\u0645 \u0645\u0643\u0627\u0646 \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u0648\u0639\u0646\u0648\u0627\u0646\u0647." });
     return;
   }
-  const nextZones = db.deliveryZones.filter((z) => z.id !== id);
-  saveDb({ ...db, deliveryZones: nextZones });
-  res.json({ deliveryZones: nextZones, settings: loadDb().settings });
+  const location = {
+    id: `pickup-${crypto2.randomUUID().slice(0, 6)}`,
+    name,
+    nameEn,
+    address,
+    addressEn,
+    hours,
+    hoursEn
+  };
+  const nextLocations = [...db.pickupLocations, location];
+  saveDb({
+    ...db,
+    pickupLocations: nextLocations,
+    settings: { ...db.settings, pickupConfigured: true, updatedAt: Date.now() }
+  });
+  res.status(201).json({ location, pickupLocations: nextLocations, settings: loadDb().settings });
+});
+app.put("/api/admin/pickup-locations/:id", requireAdmin, (req, res) => {
+  const db = loadDb();
+  const id = sanitizeText(req.params.id, 60);
+  const idx = db.pickupLocations.findIndex((p) => p.id === id);
+  if (idx === -1) {
+    res.status(404).json({ error: "\u0645\u0643\u0627\u0646 \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F." });
+    return;
+  }
+  const existing = db.pickupLocations[idx];
+  const name = req.body?.name !== void 0 ? sanitizeText(req.body.name, 80) : existing.name;
+  const nameEn = req.body?.nameEn !== void 0 ? sanitizeText(req.body.nameEn, 80) : existing.nameEn;
+  const address = req.body?.address !== void 0 ? sanitizeText(req.body.address, 200) : existing.address;
+  const addressEn = req.body?.addressEn !== void 0 ? sanitizeText(req.body.addressEn, 200) : existing.addressEn;
+  const hours = req.body?.hours !== void 0 ? sanitizeText(req.body.hours, 60) : existing.hours;
+  const hoursEn = req.body?.hoursEn !== void 0 ? sanitizeText(req.body.hoursEn, 60) : existing.hoursEn;
+  if (!name || !address) {
+    res.status(400).json({ error: "\u064A\u0631\u062C\u0649 \u0625\u062F\u062E\u0627\u0644 \u0627\u0633\u0645 \u0645\u0643\u0627\u0646 \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u0648\u0639\u0646\u0648\u0627\u0646\u0647." });
+    return;
+  }
+  const updated = {
+    ...existing,
+    name,
+    nameEn: nameEn || name,
+    address,
+    addressEn: addressEn || address,
+    hours: hours || existing.hours,
+    hoursEn: hoursEn || hours || existing.hoursEn
+  };
+  const nextLocations = [...db.pickupLocations];
+  nextLocations[idx] = updated;
+  saveDb({
+    ...db,
+    pickupLocations: nextLocations,
+    settings: { ...db.settings, pickupConfigured: true, updatedAt: Date.now() }
+  });
+  res.json({ location: updated, pickupLocations: nextLocations, settings: loadDb().settings });
+});
+app.delete("/api/admin/pickup-locations/:id", requireAdmin, (req, res) => {
+  const db = loadDb();
+  const id = sanitizeText(req.params.id, 60);
+  const nextLocations = db.pickupLocations.filter((p) => p.id !== id);
+  saveDb({
+    ...db,
+    pickupLocations: nextLocations,
+    settings: { ...db.settings, pickupConfigured: true, updatedAt: Date.now() }
+  });
+  res.json({ pickupLocations: nextLocations, settings: loadDb().settings });
 });
 app.post("/api/admin/promos", requireAdmin, (req, res) => {
   const db = loadDb();
-  const code = sanitizeText(req.body?.code, 30).toUpperCase();
+  const code = sanitizeText(req.body?.code, 30).toUpperCase().replace(/[^A-Z0-9_-]/g, "");
   const type = req.body?.type === "fixed" ? "fixed" : "percent";
   const value = Number(req.body?.value);
   const minOrder = Math.max(0, Number(req.body?.minOrder ?? 0));
-  if (!code || !Number.isFinite(value) || value <= 0) {
-    res.status(400).json({ error: "\u064A\u0631\u062C\u0649 \u0625\u062F\u062E\u0627\u0644 \u0643\u0648\u062F \u062E\u0635\u0645 \u0648\u0642\u064A\u0645\u0629 \u0635\u062D\u064A\u062D\u0629." });
+  if (code.length < 2 || !Number.isFinite(value) || value <= 0) {
+    res.status(400).json({ error: "\u064A\u0631\u062C\u0649 \u0625\u062F\u062E\u0627\u0644 \u0643\u0648\u062F \u062E\u0635\u0645 \u0635\u062D\u064A\u062D (\u062D\u0631\u0641\u0627\u0646 \u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0627\u0646 \u0623\u0648 \u0623\u0631\u0642\u0627\u0645 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644) \u0648\u0642\u064A\u0645\u0629 \u0635\u062D\u064A\u062D\u0629." });
     return;
   }
   if (type === "percent" && value > 90) {
@@ -80798,32 +81518,88 @@ app.post("/api/admin/promos", requireAdmin, (req, res) => {
     return;
   }
   const promo = {
-    id: `promo-${crypto2.randomUUID().slice(0, 6)}`,
+    id: code,
     code,
     type,
     value: Math.round(value),
     minOrder: Math.round(minOrder),
-    active: true
+    active: req.body?.active !== false,
+    publicVisible: req.body?.publicVisible !== false
   };
   const nextPromos = [...db.promoCodes, promo];
-  saveDb({ ...db, promoCodes: nextPromos });
-  res.status(201).json({ promoCodes: nextPromos });
+  const nextSettings = { ...db.settings, promosConfigured: true, updatedAt: Date.now() };
+  saveDb({ ...db, promoCodes: nextPromos, settings: nextSettings });
+  res.status(201).json({ promo, promoCodes: nextPromos, settings: nextSettings });
+});
+app.put("/api/admin/promos/:id", requireAdmin, (req, res) => {
+  const db = loadDb();
+  const id = sanitizeText(req.params.id, 60);
+  const idUpper = id.toUpperCase();
+  const idx = db.promoCodes.findIndex((p) => p.id === id || p.code.toUpperCase() === idUpper);
+  if (idx === -1) {
+    res.status(404).json({ error: "\u0643\u0648\u062F \u0627\u0644\u062E\u0635\u0645 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F." });
+    return;
+  }
+  const existing = db.promoCodes[idx];
+  const rawCode = req.body?.code !== void 0 ? sanitizeText(req.body.code, 30).toUpperCase().replace(/[^A-Z0-9_-]/g, "") : existing.code;
+  const type = req.body?.type === "fixed" ? "fixed" : req.body?.type === "percent" ? "percent" : existing.type;
+  const value = req.body?.value !== void 0 ? Number(req.body.value) : existing.value;
+  const minOrder = req.body?.minOrder !== void 0 ? Math.max(0, Number(req.body.minOrder) || 0) : existing.minOrder;
+  const active = typeof req.body?.active === "boolean" ? req.body.active : existing.active;
+  const publicVisible = typeof req.body?.publicVisible === "boolean" ? req.body.publicVisible : existing.publicVisible !== false;
+  if (rawCode.length < 2 || !Number.isFinite(value) || value <= 0) {
+    res.status(400).json({ error: "\u064A\u0631\u062C\u0649 \u0625\u062F\u062E\u0627\u0644 \u0643\u0648\u062F \u062E\u0635\u0645 \u0635\u062D\u064A\u062D \u0648\u0642\u064A\u0645\u0629 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0635\u0641\u0631." });
+    return;
+  }
+  if (type === "percent" && value > 90) {
+    res.status(400).json({ error: "\u0646\u0633\u0628\u0629 \u0627\u0644\u062E\u0635\u0645 \u0644\u0627 \u064A\u0645\u0643\u0646 \u0623\u0646 \u062A\u062A\u062C\u0627\u0648\u0632 90%." });
+    return;
+  }
+  if (db.promoCodes.some((p, i) => i !== idx && p.code.toUpperCase() === rawCode)) {
+    res.status(409).json({ error: "\u0647\u0630\u0627 \u0627\u0644\u0643\u0648\u062F \u0645\u0633\u062A\u062E\u062F\u0645 \u0628\u0627\u0644\u0641\u0639\u0644 \u0641\u064A \u0643\u0648\u0628\u0648\u0646 \u0622\u062E\u0631." });
+    return;
+  }
+  const updated = {
+    id: rawCode,
+    code: rawCode,
+    type,
+    value: Math.round(value),
+    minOrder: Math.round(minOrder),
+    active,
+    publicVisible
+  };
+  const nextPromos = [...db.promoCodes];
+  nextPromos[idx] = updated;
+  const nextSettings = { ...db.settings, promosConfigured: true, updatedAt: Date.now() };
+  saveDb({ ...db, promoCodes: nextPromos, settings: nextSettings });
+  res.json({ promo: updated, oldId: existing.id, promoCodes: nextPromos, settings: nextSettings });
 });
 app.patch("/api/admin/promos/:id", requireAdmin, (req, res) => {
   const db = loadDb();
   const id = sanitizeText(req.params.id, 60);
-  const nextPromos = db.promoCodes.map(
-    (p) => p.id === id ? { ...p, active: typeof req.body?.active === "boolean" ? req.body.active : !p.active } : p
-  );
-  saveDb({ ...db, promoCodes: nextPromos });
-  res.json({ promoCodes: nextPromos });
+  const idUpper = id.toUpperCase();
+  const nextPromos = db.promoCodes.map((p) => {
+    if (p.id === id || p.code.toUpperCase() === idUpper) {
+      return {
+        ...p,
+        active: typeof req.body?.active === "boolean" ? req.body.active : p.active,
+        publicVisible: typeof req.body?.publicVisible === "boolean" ? req.body.publicVisible : req.body?.toggleVisible ? !(p.publicVisible !== false) : p.publicVisible
+      };
+    }
+    return p;
+  });
+  const nextSettings = { ...db.settings, promosConfigured: true, updatedAt: Date.now() };
+  saveDb({ ...db, promoCodes: nextPromos, settings: nextSettings });
+  res.json({ promoCodes: nextPromos, settings: nextSettings });
 });
 app.delete("/api/admin/promos/:id", requireAdmin, (req, res) => {
   const db = loadDb();
   const id = sanitizeText(req.params.id, 60);
-  const nextPromos = db.promoCodes.filter((p) => p.id !== id);
-  saveDb({ ...db, promoCodes: nextPromos });
-  res.json({ promoCodes: nextPromos });
+  const idUpper = id.toUpperCase();
+  const nextPromos = db.promoCodes.filter((p) => p.id !== id && p.code.toUpperCase() !== idUpper);
+  const nextSettings = { ...db.settings, promosConfigured: true, updatedAt: Date.now() };
+  saveDb({ ...db, promoCodes: nextPromos, settings: nextSettings });
+  res.json({ promoCodes: nextPromos, settings: nextSettings });
 });
 app.patch("/api/admin/orders/:id", requireAdmin, (req, res) => {
   const db = loadDb();
@@ -80901,7 +81677,7 @@ async function callOpenAICompatibleProvider(params) {
   }
 }
 app.post("/api/ai/assistant", async (req, res) => {
-  const prompt = sanitizeText(req.body?.prompt, 600);
+  const prompt = sanitizeText(req.body?.prompt ?? req.body?.message, 600);
   if (!prompt) {
     res.status(400).json({ error: "\u064A\u0631\u062C\u0649 \u0643\u062A\u0627\u0628\u0629 \u0631\u0633\u0627\u0644\u0629." });
     return;
@@ -80926,36 +81702,104 @@ ${text}`.slice(0, 450);
   }
   const history = normalizedHistory.slice(-6);
   const db = loadDb();
+  const reqLang = req.body?.lang === "en" ? "en" : req.body?.lang === "ar" ? "ar" : void 0;
+  const promptLooksEnglish = /[a-zA-Z]{2,}/.test(prompt) && !/[\u0600-\u06FF]/.test(prompt);
+  const promptLooksArabic = /[\u0600-\u06FF]/.test(prompt);
+  const effectiveLang = promptLooksArabic ? "ar" : promptLooksEnglish ? "en" : reqLang || "ar";
+  const rawCart = Array.isArray(req.body?.cart) ? req.body.cart : [];
+  const cleanCart = rawCart.slice(0, 25).map((item) => ({
+    productId: sanitizeText(item?.productId, 80),
+    name: sanitizeText(item?.name, 100),
+    price: Math.max(0, Number(item?.price) || 0),
+    quantity: Math.max(1, Math.min(99, Math.floor(Number(item?.quantity) || 1)))
+  })).filter((item) => Boolean(item.name));
+  const rawStoreCtx = req.body?.storeContext && typeof req.body.storeContext === "object" ? req.body.storeContext : {};
+  const rawZones = Array.isArray(rawStoreCtx.deliveryZones) ? rawStoreCtx.deliveryZones : null;
+  const zones = rawZones ? rawZones.slice(0, 20).map((z) => ({
+    id: sanitizeText(z?.id, 60),
+    name: sanitizeText(z?.name, 60),
+    nameEn: sanitizeText(z?.nameEn, 60) || sanitizeText(z?.name, 60),
+    fee: Math.max(0, Number(z?.fee) || 0),
+    eta: sanitizeText(z?.eta, 40) || "30 \u062F\u0642\u064A\u0642\u0629",
+    etaEn: sanitizeText(z?.etaEn, 40) || sanitizeText(z?.eta, 40) || "30 mins"
+  })) : db.deliveryZones;
+  const rawPickups = Array.isArray(rawStoreCtx.pickupLocations) ? rawStoreCtx.pickupLocations : null;
+  const pickupLocations = rawPickups ? rawPickups.slice(0, 20).map((p) => ({
+    id: sanitizeText(p?.id, 60),
+    name: sanitizeText(p?.name, 80),
+    nameEn: sanitizeText(p?.nameEn, 80) || sanitizeText(p?.name, 80),
+    address: sanitizeText(p?.address, 200),
+    addressEn: sanitizeText(p?.addressEn, 200) || sanitizeText(p?.address, 200),
+    hours: sanitizeText(p?.hours, 60) || "\u064A\u0648\u0645\u064A\u0627\u064B 9 \u0635 - 12 \u0645",
+    hoursEn: sanitizeText(p?.hoursEn, 60) || sanitizeText(p?.hours, 60) || "Daily 9 AM - 12 AM"
+  })) : db.pickupLocations;
+  const freeThreshold = typeof rawStoreCtx.freeDeliveryThreshold === "number" ? Math.max(0, rawStoreCtx.freeDeliveryThreshold) : db.settings.freeDeliveryThreshold;
+  const currency = sanitizeText(rawStoreCtx.currency, 16) || (effectiveLang === "en" ? db.settings.currencyEn : db.settings.currency);
+  const storeName = sanitizeText(rawStoreCtx.storeName, 60) || (effectiveLang === "en" ? db.settings.storeNameEn : db.settings.storeName);
+  const isStoreOpen = typeof rawStoreCtx.isStoreOpen === "boolean" ? rawStoreCtx.isStoreOpen : db.settings.isStoreOpen;
+  const zizoCtx = {
+    lang: effectiveLang,
+    cart: cleanCart,
+    deliveryZones: zones,
+    pickupLocations,
+    freeDeliveryThreshold: freeThreshold,
+    currency,
+    storeName,
+    isStoreOpen
+  };
   const hasGemini = Boolean(process.env.GEMINI_API_KEY?.trim());
   const hasGroq = Boolean(process.env.GROQ_API_KEY?.trim());
   const hasOpenAI = Boolean(process.env.OPENAI_API_KEY?.trim());
   const hasOpenRouter = Boolean(process.env.OPENROUTER_API_KEY?.trim());
   if (!hasGemini && !hasGroq && !hasOpenAI && !hasOpenRouter) {
-    res.json({ ...buildLocalZizoResponse(prompt, db.products), engine: "smart-local" });
+    res.json({ ...buildLocalZizoResponse(prompt, db.products, zizoCtx), engine: "smart-local" });
     return;
   }
   try {
-    const casualChat = isCasualChatQuery(prompt, db.products);
-    const productCatalogSummary = casualChat ? [] : selectCatalogContextForAI(prompt, db.products, 32, db.categories);
+    const logisticsQuery = isStoreLogisticsQuery(prompt);
+    const casualChat = isCasualChatQuery(prompt, db.products) && !logisticsQuery;
+    const productCatalogSummary = casualChat ? [] : selectCatalogContextForAI(prompt, db.products, 85, db.categories);
     const productById = new Map(db.products.map((p) => [p.id, p]));
     const matchedTpl = matchRecipeTemplate(prompt);
     const savoryCooking = isSavoryCookingQuery(prompt);
     const excludedCats = new Set(
       matchedTpl?.excludedCategoryIds || (savoryCooking ? ["cat-chips", "cat-biscuits", "cat-care", "cat-drinks", "cat-bakery"] : [])
     );
-    const compactCatalogText = productCatalogSummary.length > 0 ? productCatalogSummary.map((item) => `${item.id}|${item.name}|${item.price} ${db.settings.currency}|${item.unit}`).join("\n") : "\u0644\u0627 \u064A\u0644\u0632\u0645 \u062A\u0631\u0634\u064A\u062D \u0645\u0646\u062A\u062C\u0627\u062A \u0644\u0647\u0630\u0647 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u062F\u0631\u062F\u0634\u064A\u0629 \u0625\u0644\u0627 \u0644\u0648 \u0637\u0644\u0628 \u0627\u0644\u0639\u0645\u064A\u0644 \u0645\u0646\u062A\u062C\u0627\u064B.";
-    const systemInstruction = `\u0623\u0646\u062A "\u0632\u064A\u0632\u0648"\u060C \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0630\u0643\u064A \u0648\u062E\u0641\u064A\u0641 \u0627\u0644\u0638\u0644 \u0648\u062E\u0628\u064A\u0631 \u0627\u0644\u0637\u0628\u062E \u0648\u0627\u0644\u062A\u0648\u0641\u064A\u0631 \u0644\u0645\u062A\u062C\u0631 "${db.settings.storeName}" (\u0627\u0644\u0639\u0645\u0644\u0629: ${db.settings.currency}).
-\u0623\u062C\u0628 \u062F\u0627\u0626\u0645\u0627\u064B \u0628\u0635\u064A\u063A\u0629 JSON \u0645\u0637\u0627\u0628\u0642\u0629 \u0644\u0644\u0645\u062E\u0637\u0637: { "reply": string, "suggestedProductIds": string[], "autoAdd": boolean }.
-\u0642\u0648\u0627\u0639\u062F \u0623\u0633\u0627\u0633\u064A\u0629:
-1. \u062F\u0631\u062F\u0634\u0629 \u0637\u0628\u064A\u0639\u064A\u0629 \u0648\u0630\u0643\u064A\u0629 \u0628\u0627\u0644\u0644\u0647\u062C\u0629 \u0627\u0644\u0645\u0635\u0631\u064A\u0629 \u0627\u0644\u0648\u062F\u0648\u062F\u0629 (\u0623\u0648 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629 \u0644\u0648 \u0643\u062A\u0628 \u0628\u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629): \u0627\u0641\u0647\u0645 \u0643\u0644\u0627\u0645 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0648\u0633\u064A\u0627\u0642 \u0627\u0644\u0645\u062D\u0627\u062F\u062B\u0629 \u0648\u0631\u062F \u0628\u0634\u0643\u0644 \u0637\u0628\u064A\u0639\u064A \u0648\u0630\u0643\u064A \u0648\u062F\u0645\u0647 \u062E\u0641\u064A\u0641 \u0644\u0648 \u0628\u064A\u062F\u0631\u062F\u0634 \u0623\u0648 \u0628\u064A\u0633\u0623\u0644 \u0633\u0624\u0627\u0644 \u0639\u0627\u0645 \u0623\u0648 \u0628\u064A\u0647\u0632\u0631 (\u0632\u064A "\u0623\u0645\u0643 \u0639\u0627\u0645\u0644\u0629 \u0625\u064A\u0647\u061F" \u0623\u0648 \u0623\u064A \u0643\u0644\u0627\u0645 \u0639\u0627\u062F\u064A) \u062F\u0648\u0646 \u0625\u0642\u062D\u0627\u0645 \u0645\u0646\u062A\u062C\u0627\u062A \u0644\u0627 \u0639\u0644\u0627\u0642\u0629 \u0644\u0647\u0627\u060C \u0648\u0627\u062C\u0639\u0644 suggestedProductIds = [] \u0641\u064A \u0627\u0644\u062F\u0631\u062F\u0634\u0629 \u0627\u0644\u0639\u0627\u062F\u064A\u0629.
-2. \u0627\u0644\u062A\u0648\u0641\u064A\u0631 \u0648\u0627\u0644\u0628\u062F\u0627\u0626\u0644 \u0627\u0644\u0630\u0643\u064A\u0629 \u0641\u064A \u0627\u0644\u0648\u0635\u0641\u0627\u062A (\u0645\u0647\u0645 \u062C\u062F\u0627\u064B!): \u0644\u0645\u0627 \u064A\u0633\u0623\u0644 \u0639\u0646 \u0623\u0643\u0644\u0629 \u0623\u0648 \u0645\u0642\u0627\u0636\u064A (\u0632\u064A \u0645\u0643\u0631\u0648\u0646\u0629 \u0628\u0634\u0627\u0645\u064A\u0644\u060C \u0645\u062D\u0634\u064A\u060C \u0643\u0634\u0631\u064A\u060C \u0628\u064A\u062A\u0632\u0627\u060C \u0641\u0637\u0627\u0631)\u060C \u0627\u062F\u0651\u064A\u0644\u0647 \u062E\u064A\u0627\u0631\u064A\u0646 \u0648\u0627\u0636\u062D\u064A\u0646 \u0648\u0645\u062E\u062A\u0635\u0631\u064A\u0646:
-   - \u{1F525} \u0644\u0648 \u0639\u0627\u064A\u0632\u0647\u0627 \u062C\u0627\u0645\u062F\u0629 \u062C\u062F\u0627\u064B \u0648\u0645\u0638\u0628\u0648\u0637\u0629 \u0639\u0644\u0649 \u0627\u0644\u0622\u062E\u0631: \u064A\u0632\u0648\u062F \u0625\u064A\u0647 (\u0645\u062B\u0644\u0627\u064B \u0645\u0648\u062A\u0632\u0627\u0631\u064A\u0644\u0627\u060C \u0643\u0631\u064A\u0645\u0629\u060C \u0633\u0645\u0646\u0629 \u0628\u0644\u062F\u064A\u060C \u0644\u062D\u0645\u0629 \u0632\u064A\u0627\u062F\u0629).
-   - \u{1F4B0} \u0644\u0648 \u0639\u0627\u064A\u0632\u0647\u0627 \u0639\u0644\u0649 \u0642\u062F \u0627\u0644\u0625\u064A\u062F \u0648\u064A\u0648\u0641\u0631 \u0641\u0644\u0648\u0633\u0647: \u064A\u0634\u064A\u0644 \u0625\u064A\u0647 \u0623\u0648 \u064A\u0628\u062F\u0651\u0644 \u0625\u064A\u0647 \u0628\u0623\u0631\u062E\u0635 \u0628\u062F\u064A\u0644 \u0645\u062A\u0627\u062D \u0645\u0646 \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C \u0645\u0639 \u0630\u0643\u0631 \u0627\u0644\u0633\u0639\u0631 \u0648\u0627\u0644\u062A\u0648\u0641\u064A\u0631 \u0627\u0644\u0645\u062A\u0648\u0642\u0639!
-3. \u0631\u0634\u0651\u062D \u0641\u064A suggestedProductIds \u0641\u0642\u0637 \u0645\u0639\u0631\u0641\u0627\u062A \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A (IDs) \u0627\u0644\u0645\u0648\u062C\u0648\u062F\u0629 \u062D\u0631\u0641\u064A\u0627\u064B \u0641\u064A \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0631\u0641\u0642\u0629 (\u062D\u062A\u0649 6 \u0645\u0646\u062A\u062C\u0627\u062A \u0645\u0646\u0627\u0633\u0628\u0629 \u062A\u0645\u0627\u0645\u0627\u064B). \u0645\u0645\u0646\u0648\u0639 \u062A\u0631\u0634\u064A\u062D \u0634\u064A\u0628\u0633\u064A \u0623\u0648 \u0628\u0633\u0643\u0648\u064A\u062A \u0623\u0648 \u0645\u0648\u0644\u062A\u0648 \u0644\u0648 \u0627\u0644\u0623\u0643\u0644\u0629 \u0637\u0628\u062E.
-4. \u0627\u062C\u0639\u0644 autoAdd = true \u0641\u0642\u0637 \u0644\u0648 \u0637\u0644\u0628 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0635\u0631\u0627\u062D\u0629 \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0644\u0644\u0639\u0631\u0628\u0629 \u0627\u0644\u0622\u0646.`;
-    const userPromptText = casualChat ? `\u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u0639\u0645\u064A\u0644: "${prompt}"` : `\u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u0639\u0645\u064A\u0644: "${prompt}"
+    const compactCatalogText = productCatalogSummary.length > 0 ? productCatalogSummary.map((item) => `${item.id}|${item.name}|${item.price} ${currency}|${item.unit}`).join("\n") : "\u0644\u0627 \u064A\u0644\u0632\u0645 \u062A\u0631\u0634\u064A\u062D \u0645\u0646\u062A\u062C\u0627\u062A \u0644\u0647\u0630\u0647 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0625\u0644\u0627 \u0644\u0648 \u0637\u0644\u0628 \u0627\u0644\u0639\u0645\u064A\u0644 \u0645\u0646\u062A\u062C\u0627\u064B.";
+    const cartSubtotal = cleanCart.reduce((sum, i) => sum + i.price * i.quantity, 0);
+    const remainingFree = freeThreshold > 0 ? Math.max(0, freeThreshold - cartSubtotal) : 0;
+    const cartSummaryText = cleanCart.length > 0 ? `\u0645\u062D\u062A\u0648\u064A\u0627\u062A \u0633\u0644\u0629 \u0627\u0644\u0639\u0645\u064A\u0644 \u0627\u0644\u062D\u0627\u0644\u064A\u0629 (${cleanCart.reduce((s, i) => s + i.quantity, 0)} \u0642\u0637\u0639\u0629\u060C \u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0641\u0631\u0639\u064A: ${cartSubtotal} ${currency}\u060C \u0645\u062A\u0628\u0642\u064A \u0644\u0644\u0634\u062D\u0646 \u0627\u0644\u0645\u062C\u0627\u0646\u064A: ${remainingFree} ${currency}):
+` + cleanCart.map((i) => `- ${i.name} \xD7${i.quantity} (${i.price * i.quantity} ${currency})`).join("\n") : "\u0627\u0644\u0633\u0644\u0629 \u0627\u0644\u062D\u0627\u0644\u064A\u0629 \u0644\u0644\u0639\u0645\u064A\u0644: \u0641\u0627\u0631\u063A\u0629.";
+    const zonesText = zones.map(
+      (z) => effectiveLang === "en" ? `${z.nameEn || z.name} (${z.fee} ${currency}, ${z.etaEn || z.eta})` : `${z.name} (${z.fee} ${currency}\u060C ${z.eta})`
+    ).join(" | ");
+    const pickupsText = pickupLocations.map(
+      (p) => effectiveLang === "en" ? `${p.nameEn || p.name} (${p.addressEn || p.address}, ${p.hoursEn || p.hours})` : `${p.name} (${p.address}\u060C ${p.hours})`
+    ).join(" | ");
+    const languageDirective = effectiveLang === "en" ? 'STRICT LANGUAGE RULE: The customer is using English. You MUST write "reply" 100% in natural, friendly English. Do NOT reply in Arabic.' : 'STRICT LANGUAGE RULE: \u0627\u0643\u062A\u0628 \u062D\u0642\u0644 "reply" \u0628\u0627\u0644\u0644\u0647\u062C\u0629 \u0627\u0644\u0645\u0635\u0631\u064A\u0629 \u0627\u0644\u0648\u062F\u0648\u062F\u0629 \u0648\u062E\u0641\u064A\u0641\u0629 \u0627\u0644\u0638\u0644.';
+    const systemInstruction = `You are "Zizo" (\u0632\u064A\u0632\u0648), the smart, accurate Egyptian culinary & grocery assistant for "${storeName}" (currency: ${currency}).
+${languageDirective}
+Store status right now: ${isStoreOpen ? "Open and taking orders" : "Temporarily closed"}.
+Delivery zones: ${zonesText || "None configured"} \u2014 Free shipping from ${freeThreshold} ${currency}.
+Free Store Pickup Locations (0 delivery fee): ${pickupsText || "None configured"}.
+Payment: Cash / InstaPay / Wallet with WhatsApp confirmation.
+${cartSummaryText}
 
-\u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A \u0627\u0644\u0645\u062A\u0648\u0641\u0631\u0629 (id|\u0627\u0644\u0627\u0633\u0645|\u0627\u0644\u0633\u0639\u0631|\u0627\u0644\u0648\u062D\u062F\u0629):
+Always respond with JSON matching schema: { "reply": string, "suggestedProductIds": string[], "autoAdd": boolean }.
+Core Rules:
+1. Natural conversation: If chatting or joking, respond warmly without pushing unrelated products, and set suggestedProductIds = []. Also set suggestedProductIds = [] for delivery/payment/cart status questions.
+2. COMPLETE & AUTHENTIC RECIPE INGREDIENTS (CRITICAL): Never forget essential ingredients! For example:
+   - Koshari (\u0643\u0634\u0631\u064A): MUST include Egyptian white rice, brown lentils (\u0639\u062F\u0633 \u0628\u062C\u0628\u0629), vermicelli (\u0634\u0639\u0631\u064A\u0629), spaghetti, small pasta (\u0645\u0631\u0645\u0631\u064A\u0629/\u062E\u0648\u0627\u062A\u0645), chickpeas (\u062D\u0645\u0635), red/white onions (\u0628\u0635\u0644 \u0623\u062D\u0645\u0631/\u0623\u0628\u064A\u0636 \u2014 NEVER green onions!), fresh garlic (\u062B\u0648\u0645), fresh tomatoes + tomato paste, white vinegar (\u062E\u0644 \u0623\u0628\u064A\u0636), cumin (\u0643\u0645\u0648\u0646), chili powder (\u0634\u0637\u0629), cooking oil (NEVER butter/\u0632\u0628\u062F\u0629!), and salt.
+   - Mahshi (\u0645\u062D\u0634\u064A): Egyptian rice, fresh herbs (\u062E\u0636\u0631\u0629 \u0645\u062D\u0634\u064A), stuffed veggies (\u0628\u0627\u0630\u0646\u062C\u0627\u0646/\u0643\u0648\u0633\u0629/\u0641\u0644\u0641\u0644/\u0643\u0631\u0646\u0628/\u0648\u0631\u0642 \u0639\u0646\u0628), onions, garlic, tomatoes + paste, cumin, bouillon, oil/ghee.
+   - Bechamel (\u0628\u0634\u0627\u0645\u064A\u0644): Penne pasta, minced beef, full-cream milk, flour or Bechamel mix, onions, tomato paste, ghee/butter, mozzarella, black pepper, eggs.
+3. Budget vs. Deluxe tips: Give both \u{1F525} Deluxe option and \u{1F4B0} Budget-saver swaps using real catalog names & prices.
+4. Store logistics: Answer bag, delivery areas/fees, pickup branches, and payment accurately from context above.
+5. Product selection: In "suggestedProductIds", include ALL relevant matching in-stock product IDs from the provided list (up to 15 items for full recipes so nothing is missing!). NEVER recommend chips, biscuits, Molto, butter for Koshari, or instant noodles for regular vermicelli.
+6. NEVER include internal product IDs (like "prod-1374") inside the "reply" text! Put IDs strictly in "suggestedProductIds".
+7. Set autoAdd = true ONLY if the user explicitly asked to add items to the cart right now.`;
+    const userPromptText = casualChat ? `${effectiveLang === "en" ? "[Reply in English]\n" : ""}Customer message: "${prompt}"` : `${effectiveLang === "en" ? "[Reply in English]\n" : ""}Customer message: "${prompt}"
+
+Available catalog items (id|name|price|unit):
 ${compactCatalogText}`;
     let rawJsonText = "{}";
     let usedEngine = "gemini";
@@ -80981,34 +81825,51 @@ ${compactCatalogText}`;
       const jsonSchema = {
         type: Type.OBJECT,
         properties: {
-          reply: { type: Type.STRING, description: "Smart, natural Egyptian Arabic reply" },
+          reply: { type: Type.STRING, description: "Complete, natural reply strictly matching user language, with NO raw prod-xxxx IDs" },
           suggestedProductIds: {
             type: Type.ARRAY,
             items: { type: Type.STRING },
-            description: "Up to 6 exact product IDs from the provided list, or empty array for general chat"
+            description: "Up to 15 exact product IDs from the provided catalog list covering all recipe ingredients, or empty array for casual/logistics chat"
           },
           autoAdd: { type: Type.BOOLEAN, description: "True only if user explicitly asked to add items now" }
         },
         required: ["reply", "suggestedProductIds", "autoAdd"]
       };
-      const callGeminiModel = async (model, withThinkingLow) => {
-        return ai.models.generateContent({
-          model,
-          contents,
-          config: {
-            systemInstruction,
-            ...withThinkingLow ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {},
-            responseMimeType: "application/json",
-            responseSchema: jsonSchema
+      const withTimeout = (promise, ms, label) => new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+        promise.then(
+          (val) => {
+            clearTimeout(timer);
+            resolve(val);
+          },
+          (err) => {
+            clearTimeout(timer);
+            reject(err);
           }
-        });
+        );
+      });
+      const callGeminiModel = async (model, withThinkingLow, timeoutMs) => {
+        return withTimeout(
+          ai.models.generateContent({
+            model,
+            contents,
+            config: {
+              systemInstruction,
+              ...withThinkingLow ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {},
+              responseMimeType: "application/json",
+              responseSchema: jsonSchema
+            }
+          }),
+          timeoutMs,
+          model
+        );
       };
       let response;
       try {
-        response = await callGeminiModel("gemini-3.1-flash-lite", false);
-      } catch (fastErr) {
-        console.warn("gemini-3.1-flash-lite busy/failed, falling back to gemini-4-hydrogen:", fastErr);
-        response = await callGeminiModel("gemini-4-hydrogen", true);
+        response = await callGeminiModel("gemini-4-hydrogen", true, 9500);
+      } catch (primaryErr) {
+        console.warn("gemini-4-hydrogen busy/failed, falling back to gemini-3.1-flash-lite:", primaryErr);
+        response = await callGeminiModel("gemini-3.1-flash-lite", false, 6e3);
       }
       rawJsonText = response.text || "{}";
       usedEngine = "gemini";
@@ -81051,22 +81912,36 @@ ${compactCatalogText}`;
       if (!prod || !prod.inStock) return false;
       if (excludedCats.has(prod.categoryId)) return false;
       if (savoryCooking && normalizeArabic(prod.name).includes("\u0645\u0648\u0644\u062A\u0648")) return false;
+      if (matchedTpl?.id === "koshari") {
+        const normName = normalizeArabic(prod.name);
+        if (normName.includes("\u0632\u0628\u062F\u0647") || normName.includes("\u0628\u0635\u0644 \u0627\u062E\u0636\u0631") || normName.includes("\u0627\u0646\u062F\u0648\u0645\u064A")) {
+          return false;
+        }
+      }
       return true;
     }) : [];
-    const fallbackLocal = buildLocalZizoResponse(prompt, db.products);
-    const directMatches = casualChat ? [] : findMatchingProducts(prompt, db.products, 5, {
+    const fallbackLocal = buildLocalZizoResponse(prompt, db.products, zizoCtx);
+    const directMatches = casualChat || logisticsQuery ? [] : findMatchingProducts(prompt, db.products, 8, {
       excludedCategoryIds: excludedCats.size > 0 ? Array.from(excludedCats) : void 0
     }).map((p) => p.id);
-    const finalSuggested = validSuggested.length > 0 ? Array.from(new Set(validSuggested)).slice(0, 6) : matchedTpl ? fallbackLocal.suggestedProductIds : directMatches;
+    let finalSuggested;
+    if (matchedTpl) {
+      finalSuggested = Array.from(/* @__PURE__ */ new Set([...validSuggested, ...fallbackLocal.suggestedProductIds])).slice(0, 15);
+    } else if (validSuggested.length > 0) {
+      finalSuggested = Array.from(new Set(validSuggested)).slice(0, 12);
+    } else {
+      finalSuggested = directMatches;
+    }
+    const cleanReplyText = typeof parsed.reply === "string" && parsed.reply.trim() ? parsed.reply.replace(/\s*\(\s*prod-[a-z0-9_-]+\s*\)/gi, "").replace(/\s*\[\s*prod-[a-z0-9_-]+\s*\]/gi, "").replace(/\bprod-[a-z0-9_-]+\b/gi, "").replace(/\s{2,}/g, " ").trim() : fallbackLocal.reply;
     res.json({
-      reply: typeof parsed.reply === "string" && parsed.reply.trim() ? parsed.reply : fallbackLocal.reply,
+      reply: cleanReplyText || fallbackLocal.reply,
       suggestedProductIds: finalSuggested,
       autoAdd: Boolean(parsed.autoAdd),
       engine: usedEngine
     });
   } catch (err) {
     console.error("AI assistant error:", err);
-    res.json({ ...buildLocalZizoResponse(prompt, db.products), engine: "smart-local" });
+    res.json({ ...buildLocalZizoResponse(prompt, db.products, zizoCtx), engine: "smart-local" });
   }
 });
 var app_default = app;
