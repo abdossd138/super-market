@@ -144,10 +144,22 @@ export function loadDb(): DatabaseState {
       const refreshCatalogCountCopy = needsCatalogUpgrade && (rawSettings.announcementText?.includes('4314') || !rawSettings.announcementText);
       const refreshHeroSubCopy = needsCatalogUpgrade && (rawSettings.heroSubheadline?.includes('4314') || !rawSettings.heroSubheadline);
 
+      const isLegacyBrand =
+        !rawSettings.storeName ||
+        ['تيصما عبده', 'TeSma Abdo', 'by 3bdo', 'زست ماركت', 'Zest Market'].includes(rawSettings.storeName);
+
       state = {
         settings: {
           ...fallback.settings,
           ...rawSettings,
+          ...(isLegacyBrand
+            ? {
+                storeName: fallback.settings.storeName,
+                storeNameEn: fallback.settings.storeNameEn,
+                footerNote: fallback.settings.footerNote,
+                footerNoteEn: fallback.settings.footerNoteEn,
+              }
+            : {}),
           heroImage: upgradedHeroImage,
           announcementText: needsCopyUpgrade || refreshCatalogCountCopy ? fallback.settings.announcementText : (rawSettings.announcementText ?? fallback.settings.announcementText),
           announcementTextEn: needsCopyUpgrade || refreshCatalogCountCopy ? fallback.settings.announcementTextEn : (rawSettings.announcementTextEn ?? fallback.settings.announcementTextEn),

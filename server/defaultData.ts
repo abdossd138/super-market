@@ -294,8 +294,8 @@ export const BUILTIN_THEMES: ThemePreset[] = [
 
 export const DEFAULT_DATABASE: DatabaseState = {
   "settings": {
-    "storeName": "تيصما عبده",
-    "storeNameEn": "TeSma Abdo",
+    "storeName": "عبده",
+    "storeNameEn": "Abdo",
     "storeLogo": "logo://bolt",
     "defaultLang": "ar",
     "announcementText": "توصيل سريع في مرسى مطروح",
@@ -319,8 +319,8 @@ export const DEFAULT_DATABASE: DatabaseState = {
     "isStoreOpen": true,
     "instagramHandle": "",
     "tiktokHandle": "",
-    "footerNote": "سوبر ماركت تيصما عبده — مرسى مطروح",
-    "footerNoteEn": "TeSma Abdo Supermarket — Marsa Matrouh",
+    "footerNote": "عبده — من صنع عبده",
+    "footerNoteEn": "Abdo — Created by Abdo",
     "activeThemeId": "neon-acid-obsidian",
     "catalogVersion": 8
   },

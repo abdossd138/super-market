@@ -1,7 +1,7 @@
 {
   "settings": {
-    "storeName": "تيصما عبده",
-    "storeNameEn": "TeSma Abdo",
+    "storeName": "عبده",
+    "storeNameEn": "Abdo",
     "storeLogo": "logo://bolt",
     "defaultLang": "ar",
     "announcementText": "توصيل سريع في مرسى مطروح",
@@ -25,11 +25,11 @@
     "isStoreOpen": true,
     "instagramHandle": "",
     "tiktokHandle": "",
-    "footerNote": "سوبر ماركت تيصما عبده — مرسى مطروح",
-    "footerNoteEn": "TeSma Abdo Supermarket — Marsa Matrouh",
+    "footerNote": "عبده — من صنع عبده",
+    "footerNoteEn": "Abdo — Created by Abdo",
     "activeThemeId": "neon-acid-obsidian",
     "catalogVersion": 8,
-    "updatedAt": 1764706800000
+    "updatedAt": 1764720000000
   },
   "themes": [
     {

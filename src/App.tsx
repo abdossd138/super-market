@@ -16,9 +16,33 @@ function readRouteFromPath(): RouteView {
   return window.location.pathname.startsWith('/admin') ? 'admin' : 'store';
 }
 
+const LEGACY_STORE_NAMES = ['تيصما عبده', 'TeSma Abdo', 'by 3bdo', 'زست ماركت', 'Zest Market'];
+
+function sanitizePayload(payload: PublicStorePayload): PublicStorePayload {
+  if (!payload || !payload.settings) return payload;
+  const s = payload.settings;
+  const isLegacy =
+    !s.storeName ||
+    LEGACY_STORE_NAMES.includes(s.storeName) ||
+    (s.storeNameEn && LEGACY_STORE_NAMES.includes(s.storeNameEn));
+  if (isLegacy) {
+    return {
+      ...payload,
+      settings: {
+        ...s,
+        storeName: 'عبده',
+        storeNameEn: 'Abdo',
+        footerNote: 'عبده — من صنع عبده',
+        footerNoteEn: 'Abdo — Created by Abdo',
+      },
+    };
+  }
+  return payload;
+}
+
 function AppContent() {
   const [route, setRoute] = useState<RouteView>(readRouteFromPath);
-  const [storeData, setStoreData] = useState<PublicStorePayload>(() => readHydratedInitialStore());
+  const [storeData, setStoreData] = useState<PublicStorePayload>(() => sanitizePayload(readHydratedInitialStore()));
   const [asyncError, setAsyncError] = useState<Error | null>(null);
 
   const [adminToken, setAdminToken] = useState<string | null>(() => {
@@ -29,6 +53,20 @@ function AppContent() {
     }
   });
   const [needsAdminSetup, setNeedsAdminSetup] = useState(false);
+
+  useEffect(() => {
+    try {
+      const keys = ['zest_store_delta_v1', 'store_delta', 'zest_store_settings'];
+      for (const k of keys) {
+        const item = localStorage.getItem(k);
+        if (item && (item.includes('تيصما عبده') || item.includes('TeSma Abdo') || item.includes('by 3bdo'))) {
+          localStorage.removeItem(k);
+        }
+      }
+    } catch {
+      // Ignore storage error
+    }
+  }, []);
 
   useEffect(() => {
     if (!asyncError) return;
@@ -53,8 +91,9 @@ function AppContent() {
     const unsub = subscribeToPublicStore(
       (payload) => {
         if (payload && payload.settings) {
-          setStoreData(payload);
-          document.title = payload.settings.storeName;
+          const sanitized = sanitizePayload(payload);
+          setStoreData(sanitized);
+          document.title = sanitized.settings.storeName;
         }
       },
       (err) => {
@@ -88,7 +127,7 @@ function AppContent() {
           patch.activeTheme ??
           nextThemes.find((t) => t.id === nextSettings.activeThemeId) ??
           prev.activeTheme;
-        const merged: PublicStorePayload = {
+        const merged: PublicStorePayload = sanitizePayload({
           settings: nextSettings,
           activeTheme: nextActiveTheme,
           themes: nextThemes,
@@ -97,7 +136,7 @@ function AppContent() {
           deliveryZones: nextZones,
           pickupLocations: nextPickups,
           promoCodes: nextPromoCodes,
-        };
+        });
         document.title = merged.settings.storeName;
         persistLocalStoreDelta(merged, productAction);
         return merged;

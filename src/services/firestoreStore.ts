@@ -258,7 +258,11 @@ function readLocalDelta(): LocalStoreDelta | null {
     const parsed = JSON.parse(raw) as LocalStoreDelta;
     if (!parsed || typeof parsed.updatedAt !== 'number') return null;
     const minCatalogVersion = DEFAULT_DATABASE.settings.catalogVersion || 8;
-    if ((parsed.settings?.catalogVersion || 1) < minCatalogVersion) {
+    const legacyNames = ['تيصما عبده', 'TeSma Abdo', 'by 3bdo', 'Zest Market', 'زست ماركت'];
+    if (
+      (parsed.settings?.catalogVersion || 1) < minCatalogVersion ||
+      (parsed.settings?.storeName && legacyNames.includes(parsed.settings.storeName))
+    ) {
       window.localStorage.removeItem(LOCAL_DELTA_KEY);
       return null;
     }
@@ -273,7 +277,21 @@ export function applyDeltaToStorePayload(
   delta: LocalStoreDelta | null
 ): PublicStorePayload {
   if (!delta) return base;
-  const settings = delta.settings ? { ...base.settings, ...delta.settings } : base.settings;
+  const rawSettings = delta.settings ? { ...base.settings, ...delta.settings } : base.settings;
+  const legacyNames = ['تيصما عبده', 'TeSma Abdo', 'by 3bdo', 'زست ماركت', 'Zest Market'];
+  const isLegacy =
+    !rawSettings.storeName ||
+    legacyNames.includes(rawSettings.storeName) ||
+    (rawSettings.storeNameEn && legacyNames.includes(rawSettings.storeNameEn));
+  const settings = isLegacy
+    ? {
+        ...rawSettings,
+        storeName: DEFAULT_DATABASE.settings.storeName,
+        storeNameEn: DEFAULT_DATABASE.settings.storeNameEn,
+        footerNote: DEFAULT_DATABASE.settings.footerNote,
+        footerNoteEn: DEFAULT_DATABASE.settings.footerNoteEn,
+      }
+    : rawSettings;
   const themes = delta.themes && delta.themes.length > 0 ? delta.themes : base.themes;
   const categories =
     delta.categories && delta.categories.length > 0
@@ -468,23 +486,25 @@ async function fetchPublicCloudOverrides(): Promise<CloudOverridesResult | null>
       !rawCfg.heroImage ||
       rawCfg.heroImage.startsWith('/src/assets/') ||
       rawCfg.heroImage.includes('SPAR_varehandel_hyller');
+    const legacyNames = ['تيصما عبده', 'TeSma Abdo', 'by 3bdo', 'زست ماركت', 'Zest Market'];
     const isLegacyBrand =
-      cloudCatalogOutdated &&
-      (rawCfg.storeName === 'زست ماركت' || rawCfg.storeNameEn === 'Zest Market');
+      !rawCfg.storeName ||
+      legacyNames.includes(rawCfg.storeName) ||
+      (rawCfg.storeNameEn && legacyNames.includes(rawCfg.storeNameEn));
 
     const settings: StoreSettings = {
       ...DEFAULT_DATABASE.settings,
       ...rawCfg,
+      ...(isLegacyBrand
+        ? {
+            storeName: DEFAULT_DATABASE.settings.storeName,
+            storeNameEn: DEFAULT_DATABASE.settings.storeNameEn,
+            footerNote: DEFAULT_DATABASE.settings.footerNote,
+            footerNoteEn: DEFAULT_DATABASE.settings.footerNoteEn,
+          }
+        : {}),
       ...(cloudCatalogOutdated
         ? {
-            ...(isLegacyBrand
-              ? {
-                  storeName: DEFAULT_DATABASE.settings.storeName,
-                  storeNameEn: DEFAULT_DATABASE.settings.storeNameEn,
-                  footerNote: DEFAULT_DATABASE.settings.footerNote,
-                  footerNoteEn: DEFAULT_DATABASE.settings.footerNoteEn,
-                }
-              : {}),
             heroImage: legacyHero ? DEFAULT_DATABASE.settings.heroImage : rawCfg.heroImage || '',
             announcementText: DEFAULT_DATABASE.settings.announcementText,
             announcementTextEn: DEFAULT_DATABASE.settings.announcementTextEn,
@@ -613,9 +633,22 @@ export function subscribeToPublicStore(
             !cloudCfg.heroImage ||
             cloudCfg.heroImage.startsWith('/src/assets/') ||
             cloudCfg.heroImage.includes('SPAR_varehandel_hyller');
+          const legacyNames = ['تيصما عبده', 'TeSma Abdo', 'by 3bdo', 'زست ماركت', 'Zest Market'];
+          const isLegacyBrand =
+            !cloudCfg.storeName ||
+            legacyNames.includes(cloudCfg.storeName) ||
+            (cloudCfg.storeNameEn && legacyNames.includes(cloudCfg.storeNameEn));
           settings = {
             ...DEFAULT_DATABASE.settings,
             ...cloudCfg,
+            ...(isLegacyBrand
+              ? {
+                  storeName: DEFAULT_DATABASE.settings.storeName,
+                  storeNameEn: DEFAULT_DATABASE.settings.storeNameEn,
+                  footerNote: DEFAULT_DATABASE.settings.footerNote,
+                  footerNoteEn: DEFAULT_DATABASE.settings.footerNoteEn,
+                }
+              : {}),
             ...(cloudCatalogOutdated
               ? {
                   heroImage: legacyHero ? DEFAULT_DATABASE.settings.heroImage : cloudCfg.heroImage || '',
@@ -745,13 +778,33 @@ export function subscribeToPublicStore(
     const cloudUpdatedAt = cloud?.updatedAt || 0;
     const localUpdatedAt = localDelta?.updatedAt || 0;
 
-    const basePayload: PublicStorePayload =
-      json && json.settings
+    const legacyNames = ['تيصما عبده', 'TeSma Abdo', 'by 3bdo', 'زست ماركت', 'Zest Market'];
+    const jsonSettings = json?.settings;
+    const isLegacyServer =
+      jsonSettings &&
+      (!jsonSettings.storeName ||
+        legacyNames.includes(jsonSettings.storeName) ||
+        (jsonSettings.storeNameEn && legacyNames.includes(jsonSettings.storeNameEn)));
+
+    const sanitizedJsonSettings: StoreSettings | undefined = jsonSettings
+      ? isLegacyServer
         ? {
-            settings: json.settings,
+            ...jsonSettings,
+            storeName: DEFAULT_DATABASE.settings.storeName,
+            storeNameEn: DEFAULT_DATABASE.settings.storeNameEn,
+            footerNote: DEFAULT_DATABASE.settings.footerNote,
+            footerNoteEn: DEFAULT_DATABASE.settings.footerNoteEn,
+          }
+        : jsonSettings
+      : undefined;
+
+    const basePayload: PublicStorePayload =
+      json && sanitizedJsonSettings
+        ? {
+            settings: sanitizedJsonSettings,
             activeTheme:
               json.activeTheme ||
-              (json.themes || BUILTIN_THEMES).find((t) => t.id === json.settings.activeThemeId) ||
+              (json.themes || BUILTIN_THEMES).find((t) => t.id === sanitizedJsonSettings.activeThemeId) ||
               BUILTIN_THEMES[0],
             themes: json.themes?.length ? json.themes : BUILTIN_THEMES,
             categories: json.categories?.length ? json.categories : DEFAULT_DATABASE.categories,
